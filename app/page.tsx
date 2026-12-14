@@ -3,8 +3,8 @@ import { Footer } from "@/components/landing/Footer";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
 import { ProblemSection } from "@/components/landing/ProblemSection";
-import { UpcomingPlaceholders } from "@/components/landing/UpcomingPlaceholders";
 import { CoffeeBook } from "@/components/menu/CoffeeBook";
+import { TastingClubForm } from "@/components/waitlist/TastingClubForm";
 
 export default function HomePage() {
   return (
@@ -15,7 +15,7 @@ export default function HomePage() {
         <HowItWorksSection />
         <AiBaristaTeaser />
         <CoffeeBook />
-        <UpcomingPlaceholders />
+        <TastingClubForm />
       </main>
       <Footer />
     </>

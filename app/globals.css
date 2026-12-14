@@ -19,6 +19,9 @@
   --accent-border: rgba(166, 98, 48, 0.36);
   --border: rgba(66, 42, 26, 0.14);
   --ring: #8c4819;
+  --danger: #9f2d20;
+  --danger-soft: rgba(159, 45, 32, 0.1);
+  --danger-border: rgba(159, 45, 32, 0.35);
 
   /* Liquid glass tokens */
   --glass-bg: rgba(255, 250, 244, 0.68);
@@ -81,6 +84,9 @@
   --accent-border: rgba(240, 171, 98, 0.38);
   --border: rgba(245, 235, 221, 0.14);
   --ring: #f0ab62;
+  --danger: #f28b7d;
+  --danger-soft: rgba(242, 139, 125, 0.14);
+  --danger-border: rgba(242, 139, 125, 0.4);
 
   /* Liquid glass tokens */
   --glass-bg: rgba(34, 23, 16, 0.68);
@@ -121,6 +127,9 @@
   --color-accent-border: var(--accent-border);
   --color-border: var(--border);
   --color-ring: var(--ring);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
 }

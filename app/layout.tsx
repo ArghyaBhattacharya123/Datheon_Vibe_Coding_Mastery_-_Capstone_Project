@@ -18,10 +18,28 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const SITE_TITLE = `${BRAND_NAME} — Mood & Taste Coffee Discovery`;
+const SITE_DESCRIPTION =
+  "An interactive digital coffeehouse that helps everyday drinkers discover espresso, filter, and café classics by mood and flavor.";
+
 export const metadata: Metadata = {
-  title: `${BRAND_NAME} — Coffee Discovery & AI Barista`,
-  description:
-    "An interactive digital coffeehouse that helps you find a drink that suits your mood and taste.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    type: "website",
+    siteName: BRAND_NAME,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({

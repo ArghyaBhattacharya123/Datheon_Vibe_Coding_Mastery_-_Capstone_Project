@@ -1,5 +1,11 @@
 # Project Prompts
 
+## System Prompt & Design Direction
+
+**Product Concept:** Brewpath is an interactive digital coffeehouse built for everyday coffee drinkers who usually default to the same latte or cappuccino and want to explore new drinks by mood and taste without feeling lost in café jargon. Task 1 delivers a responsive landing experience, an interactive 18-drink Coffee Book, an AI Barista diagnostic preview, and a Tasting Club preview waitlist (before later tasks connect Supabase, the Gemini API, and Vercel deployment).
+
+**Design Direction:** Warm, tactile, and editorial—pairing characterful serif headings (`Fraunces`) with clean body copy (`Plus Jakarta Sans`) across two CSS-variable palettes (**Oat Milk / Daylight** and **Dark Roast Espresso / Night**). Liquid-glass surfaces are reserved for a few focal elements (sticky navbar, hero vessel card, sample match, and Tasting Club frame) while editorial cards and 3D Coffee Book pages use solid surfaces for mobile smoothness, accessible contrast, keyboard navigation, and `prefers-reduced-motion` parity.
+
 ## Part 1
 
 ```text
@@ -112,4 +118,32 @@ TECHNICAL RULES
 
 DONE WHEN
 All 18 drinks are reachable by button, swipe and keyboard, the flip has no flicker or mirrored text at 360px and desktop, and the build passes. Commit.
+```
+
+
+## Part 5
+
+```text
+Read AGENTS.md first. Append this whole prompt to docs/PROMPT.md under "Part 5".
+
+TASK A: "Join the Tasting Club" form
+- Fields: name, email, favorite coffee mood (chips: Bold, Creamy, Sweet, Surprise me), consent checkbox.
+- Validate with zod on the client. Inline errors linked to fields, checked on blur and on submit; move focus to the first error.
+- States: idle, submitting, success, error. Block double submits.
+- Put submission in one function, lib/waitlist.ts, so Supabase can replace it later. For now it is a demo: simulate a short delay and do not store or send the data anywhere.
+- The success message must be honest: say this is a preview and the signup is not saved yet. Add a small coffee-themed celebration that respects reduced motion.
+
+TASK B: Footer and metadata
+Add a simple footer, page title, description, social preview metadata and a coffee favicon.
+
+TASK C: Documentation
+- README.md: what the product is, Task 1 features, tech stack, folder structure, how to run, screenshots of both themes, and a table mapping all four tasks with only Task 1 marked done.
+- .env.example with a comment that Task 1 needs no variables.
+- Check docs/PROMPT.md holds all five prompts, and add a short opening system prompt section summarizing the product concept and design direction.
+
+TASK D: Final QA
+Test in the browser at 360, 768 and 1440px, in both themes, by keyboard only, and with reduced motion. Run Lighthouse if available and fix serious accessibility or performance problems. Run lint and a production build. Report what you tested, what you fixed and anything still broken.
+
+TASK E: Git
+Commit, then push to a public GitHub repository named Datheon_Vibe_Coding_Mastery_-_Capstone_Project. Confirm no secrets or node_modules are included. If sign-in is needed, stop and tell me exactly what to do.
 ```
