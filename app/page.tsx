@@ -4,6 +4,7 @@ import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
 import { ProblemSection } from "@/components/landing/ProblemSection";
 import { UpcomingPlaceholders } from "@/components/landing/UpcomingPlaceholders";
+import { CoffeeBook } from "@/components/menu/CoffeeBook";
 
 export default function HomePage() {
   return (
@@ -13,6 +14,7 @@ export default function HomePage() {
         <ProblemSection />
         <HowItWorksSection />
         <AiBaristaTeaser />
+        <CoffeeBook />
         <UpcomingPlaceholders />
       </main>
       <Footer />

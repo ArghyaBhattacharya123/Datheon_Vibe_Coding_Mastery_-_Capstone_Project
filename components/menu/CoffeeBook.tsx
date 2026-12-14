@@ -1,0 +1,482 @@
+"use client";
+
+import {
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, ArrowRight, BookOpen, Search, X } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { CoffeeBookPageCard } from "@/components/menu/CoffeeBookPageCard";
+import {
+  COFFEES,
+  COFFEE_CHAPTERS,
+  type CoffeeCategory,
+  type CoffeeEntry,
+} from "@/data/coffees";
+
+function subscribeDesktopMedia(callback: () => void) {
+  const media = window.matchMedia("(min-width: 768px)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+function getDesktopMediaSnapshot() {
+  return window.matchMedia("(min-width: 768px)").matches;
+}
+
+export function CoffeeBook() {
+  const prefersReducedMotion = useReducedMotion() ?? false;
+  const isDesktop = useSyncExternalStore(
+    subscribeDesktopMedia,
+    getDesktopMediaSnapshot,
+    () => false,
+  );
+
+  const [chapter, setChapter] = useState<CoffeeCategory>("hot");
+  const [drinkIndex, setDrinkIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [flippedSlugs, setFlippedSlugs] = useState<Record<string, boolean>>({});
+  const [query, setQuery] = useState("");
+
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const perSpread = isDesktop ? 2 : 1;
+
+  const chapterDrinks = useMemo(
+    () => COFFEES.filter((drink) => drink.category === chapter),
+    [chapter],
+  );
+
+  const activeChapterMeta = useMemo(
+    () => COFFEE_CHAPTERS.find((item) => item.id === chapter)!,
+    [chapter],
+  );
+
+  const spreadStart = useMemo(() => {
+    const clamped = Math.min(drinkIndex, Math.max(0, chapterDrinks.length - 1));
+    return Math.floor(clamped / perSpread) * perSpread;
+  }, [drinkIndex, chapterDrinks.length, perSpread]);
+
+  const visibleDrinks = useMemo(
+    () => chapterDrinks.slice(spreadStart, spreadStart + perSpread),
+    [chapterDrinks, spreadStart, perSpread],
+  );
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const searchMatches = useMemo(() => {
+    if (!normalizedQuery) return [];
+    return COFFEES.filter((drink) => {
+      const haystack = [
+        drink.name,
+        drink.description,
+        drink.roast,
+        drink.origin,
+        ...drink.flavorNotes,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+  }, [normalizedQuery]);
+
+  const canGoPrev = spreadStart > 0;
+  const canGoNext = spreadStart + perSpread < chapterDrinks.length;
+
+  function stepPage(delta: -1 | 1) {
+    setDirection(delta);
+    setDrinkIndex((prev) => {
+      const currentSpread = Math.floor(
+        Math.min(prev, Math.max(0, chapterDrinks.length - 1)) / perSpread,
+      ) * perSpread;
+      const nextSpread = currentSpread + delta * perSpread;
+      const maxSpread =
+        Math.floor(Math.max(0, chapterDrinks.length - 1) / perSpread) *
+        perSpread;
+      return Math.max(0, Math.min(maxSpread, nextSpread));
+    });
+  }
+
+  function handleSelectChapter(nextChapter: CoffeeCategory) {
+    if (nextChapter === chapter) return;
+    const currentOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === chapter);
+    const nextOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === nextChapter);
+    setDirection(nextOrder >= currentOrder ? 1 : -1);
+    setChapter(nextChapter);
+    setDrinkIndex(0);
+  }
+
+  function jumpToDrink(drink: CoffeeEntry) {
+    const drinksInCategory = COFFEES.filter(
+      (item) => item.category === drink.category,
+    );
+    const targetIdx = drinksInCategory.findIndex(
+      (item) => item.slug === drink.slug,
+    );
+    if (targetIdx === -1) return;
+
+    const currentOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === chapter);
+    const nextOrder = COFFEE_CHAPTERS.findIndex(
+      (c) => c.id === drink.category,
+    );
+    const nextDir =
+      drink.category !== chapter
+        ? nextOrder >= currentOrder
+          ? 1
+          : -1
+        : targetIdx >= spreadStart
+          ? 1
+          : -1;
+
+    setDirection(nextDir);
+    setChapter(drink.category);
+    setDrinkIndex(targetIdx);
+  }
+
+  function handleToggleFlip(slug: string) {
+    setFlippedSlugs((prev) => ({
+      ...prev,
+      [slug]: !prev[slug],
+    }));
+  }
+
+  function handleBookKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const target = event.target;
+    if (
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement
+    ) {
+      return;
+    }
+
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      if (canGoNext) stepPage(1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      if (canGoPrev) stepPage(-1);
+    }
+  }
+
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.target instanceof Element && event.target.closest("button, a, input")) {
+      swipeStartRef.current = null;
+      return;
+    }
+    swipeStartRef.current = { x: event.clientX, y: event.clientY };
+  }
+
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+    if (!swipeStartRef.current) return;
+    const dx = event.clientX - swipeStartRef.current.x;
+    const dy = event.clientY - swipeStartRef.current.y;
+    swipeStartRef.current = null;
+
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (dx < 0 && canGoNext) {
+      stepPage(1);
+    } else if (dx > 0 && canGoPrev) {
+      stepPage(-1);
+    }
+  }
+
+  const startPageNum = spreadStart + 1;
+  const endPageNum = Math.min(
+    spreadStart + visibleDrinks.length,
+    chapterDrinks.length,
+  );
+  const pageCounterText =
+    startPageNum === endPageNum
+      ? `Page ${startPageNum} of ${chapterDrinks.length}`
+      : `Pages ${startPageNum}–${endPageNum} of ${chapterDrinks.length}`;
+
+  const spreadKey = `${chapter}-${spreadStart}-${perSpread}`;
+
+  return (
+    <section
+      id="coffee-book"
+      aria-labelledby="coffee-book-heading"
+      className="reveal-up scroll-mt-28 border-t border-border pt-12"
+    >
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <BookOpen className="h-4 w-4 text-accent-text" aria-hidden="true" />
+            <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
+              The Coffee Book
+            </p>
+          </div>
+          <h2
+            id="coffee-book-heading"
+            className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
+          >
+            Flip through {COFFEES.length} classic &amp; modern drinks
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-fg-muted sm:text-base">
+            Turn pages by button, swipe, or arrow keys—then flip any drink for
+            roast, ratio, caffeine, bitterness, and allergens.
+          </p>
+        </div>
+
+        {/* Search box */}
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (searchMatches.length > 0) {
+              jumpToDrink(searchMatches[0]);
+            }
+          }}
+          className="relative w-full lg:max-w-xs"
+        >
+          <label htmlFor="coffee-book-search" className="sr-only">
+            Search Coffee Book drinks
+          </label>
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted"
+            aria-hidden="true"
+          />
+          <input
+            id="coffee-book-search"
+            type="search"
+            value={query}
+            onChange={(event) => {
+              const nextVal = event.target.value;
+              setQuery(nextVal);
+              const trimmed = nextVal.trim().toLowerCase();
+              if (trimmed) {
+                const firstMatch = COFFEES.find((drink) =>
+                  [
+                    drink.name,
+                    drink.description,
+                    drink.roast,
+                    drink.origin,
+                    ...drink.flavorNotes,
+                  ]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(trimmed),
+                );
+                if (firstMatch) {
+                  jumpToDrink(firstMatch);
+                }
+              }
+            }}
+            placeholder="Search drink, flavor, or origin..."
+            className="min-h-11 w-full rounded-full border border-border bg-bg-elevated pl-10 pr-10 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear coffee search"
+              className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-fg-muted hover:bg-accent-soft hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </form>
+      </div>
+
+      {/* Chapter tabs */}
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="tablist"
+          aria-label="Coffee Book chapters"
+          className="flex flex-wrap gap-2"
+        >
+          {COFFEE_CHAPTERS.map((tab) => {
+            const count = COFFEES.filter((c) => c.category === tab.id).length;
+            const selected = chapter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                type="button"
+                aria-selected={selected}
+                onClick={() => handleSelectChapter(tab.id)}
+                className={
+                  selected
+                    ? "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-accent-border bg-accent px-4 py-1.5 text-sm font-medium text-accent-ink shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                    : "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-bg-elevated px-4 py-1.5 text-sm font-medium text-fg-muted transition-colors hover:border-accent-border hover:text-fg motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                }
+              >
+                <span>{tab.label}</span>
+                {tab.badge && (
+                  <span className="rounded-full border border-current/25 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                    18+
+                  </span>
+                )}
+                <span className="text-xs opacity-75">({count})</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="text-xs text-fg-muted sm:text-sm">
+          {activeChapterMeta.description}
+        </p>
+      </div>
+
+      {/* Search jump pills when query matches */}
+      {normalizedQuery && searchMatches.length > 0 && (
+        <div
+          aria-live="polite"
+          className="mt-4 flex flex-wrap items-center gap-2"
+        >
+          <span className="text-xs font-medium text-fg-muted">
+            {searchMatches.length} match{searchMatches.length === 1 ? "" : "es"}:
+          </span>
+          {searchMatches.slice(0, 6).map((match) => {
+            const isCurrentlyVisible = visibleDrinks.some(
+              (v) => v.slug === match.slug,
+            );
+            return (
+              <Chip
+                key={match.slug}
+                variant="outline"
+                selected={isCurrentlyVisible}
+                onClick={() => jumpToDrink(match)}
+              >
+                {match.name}
+              </Chip>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Book cover + spread container */}
+      <div
+        role="region"
+        aria-roledescription="book"
+        aria-label="Coffee Book pages. Use Left and Right arrow keys or swipe to turn pages."
+        tabIndex={0}
+        onKeyDown={handleBookKeyDown}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        className="book-cover mt-5 rounded-3xl p-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:p-6"
+      >
+        {normalizedQuery && searchMatches.length === 0 ? (
+          <div className="book-page-front flex min-h-[320px] flex-col items-center justify-center rounded-2xl p-6 text-center">
+            <p className="font-serif text-2xl font-semibold text-fg">
+              No drinks matched &ldquo;{query.trim()}&rdquo;
+            </p>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-fg-muted">
+              Try searching for a flavor like &ldquo;caramel&rdquo; or
+              &ldquo;cocoa&rdquo;, a style like &ldquo;cold brew&rdquo;, or
+              clear your search to browse every chapter.
+            </p>
+            <Button
+              variant="primary"
+              size="sm"
+              className="mt-5"
+              onClick={() => setQuery("")}
+            >
+              Clear search
+            </Button>
+          </div>
+        ) : (
+          <div className="book-perspective relative py-1">
+            {/* Subtle center spine on desktop 2-page spreads */}
+            <div
+              aria-hidden="true"
+              className="book-spine-shadow pointer-events-none absolute inset-y-2 left-1/2 z-20 hidden w-4 -translate-x-1/2 md:block"
+            />
+
+            <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+              <motion.div
+                key={spreadKey}
+                custom={direction}
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : {
+                        opacity: 0.25,
+                        rotateY: direction > 0 ? 16 : -16,
+                      }
+                }
+                animate={
+                  prefersReducedMotion
+                    ? { opacity: 1 }
+                    : {
+                        opacity: 1,
+                        rotateY: 0,
+                      }
+                }
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : {
+                        opacity: 0,
+                        rotateY: direction > 0 ? -16 : 16,
+                      }
+                }
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0.16 }
+                    : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+                }
+                style={
+                  prefersReducedMotion
+                    ? undefined
+                    : { transformPerspective: 1400 }
+                }
+                className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
+              >
+                {visibleDrinks.map((drink, offset) => (
+                  <CoffeeBookPageCard
+                    key={drink.slug}
+                    coffee={drink}
+                    pageNumber={spreadStart + offset + 1}
+                    isFlipped={Boolean(flippedSlugs[drink.slug])}
+                    onToggleFlip={handleToggleFlip}
+                  />
+                ))}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        )}
+
+        {/* Book navigation bar */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => stepPage(-1)}
+            disabled={!canGoPrev}
+            aria-label="Previous Coffee Book page"
+            className="border border-border bg-bg-elevated"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Previous</span>
+          </Button>
+
+          <p
+            aria-live="polite"
+            className="order-first w-full text-center text-xs font-medium tracking-wide text-fg-muted sm:order-none sm:w-auto sm:text-sm"
+          >
+            <span className="font-semibold text-fg">{pageCounterText}</span>
+            <span className="mx-2 opacity-50">·</span>
+            <span>{activeChapterMeta.label}</span>
+          </p>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => stepPage(1)}
+            disabled={!canGoNext}
+            aria-label="Next Coffee Book page"
+            className="border border-border bg-bg-elevated"
+          >
+            <span>Next</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}

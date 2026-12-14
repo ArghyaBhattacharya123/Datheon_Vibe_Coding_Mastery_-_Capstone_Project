@@ -78,3 +78,38 @@ Warm, tactile and editorial, not a generic SaaS template. Vary section layouts. 
 DONE WHEN
 The page looks deliberate at 360, 768 and 1440px in both themes, both hero buttons scroll correctly without the sticky navbar covering headings, and the build passes. Commit.
 ```
+
+
+## Part 4
+
+```text
+Read AGENTS.md first. Append this whole prompt to docs/PROMPT.md under "Part 4".
+
+TASK: Build the Coffee Book section on the landing page.
+
+DATA (data/coffees.ts, typed)
+Fields: slug, name, category (hot | cold | alcoholic), description, flavorNotes, roast, ratio, origin, caffeine (none | low | medium | high), bitterness (1-5), allergens (dairy | egg | nuts).
+Use exactly these 18 drinks:
+- Hot: Espresso, Americano, Cortado, Flat White, Indian Filter Coffee (Kaapi), Vietnamese Egg Coffee
+- Cold: Cold Brew, Iced Latte, Espresso Tonic, Vietnamese Iced Coffee, Affogato, Flash Brew
+- Alcoholic: Irish Coffee, Espresso Martini, Carajillo, Caffè Corretto, White Russian, Coffee Negroni
+Write accurate, concise entries. If an origin or ratio is disputed or unknown, say so or leave it out. List anything you are unsure about so I can check it.
+
+BEHAVIOR
+1. Three chapter tabs: Hot & Warm, Cold & Iced, Alcoholic (marked 18+ / legal drinking age).
+2. Desktop: an open book, two-page spread. Mobile: one page at a time.
+3. A 3D page turn with motion using rotateY. Each drink shows name and short description first; a "Details" button flips to flavor notes, roast, ratio, origin, caffeine, bitterness and allergens.
+4. Previous/Next buttons, swipe, arrow keys while the book has focus, and a page counter.
+5. A search box that jumps to a drink, with a friendly empty state.
+
+TECHNICAL RULES
+- Flipping faces need solid backgrounds, not backdrop blur, plus backface-visibility hidden including the -webkit- prefix.
+- Render only the nearby pages.
+- Hidden faces must not be focusable or read by screen readers.
+- Rapid clicking must not break the page order.
+- With reduced motion, use a simple fade.
+- The structure must allow adding 100+ drinks later by editing only the data file.
+
+DONE WHEN
+All 18 drinks are reachable by button, swipe and keyboard, the flip has no flicker or mirrored text at 360px and desktop, and the build passes. Commit.
+```
