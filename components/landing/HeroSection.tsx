@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowDown, BookOpen } from "lucide-react";
 import { BRAND_NAME } from "@/lib/site";
 import { buttonClasses } from "@/components/ui/Button";
@@ -28,22 +29,22 @@ export function HeroSection() {
 
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <a
-            href="#tasting-club"
+            href="#auth-gateway"
             className={buttonClasses({
               variant: "primary",
               size: "lg",
               className: "group w-full sm:w-auto",
             })}
           >
-            <span>Join the Tasting Club</span>
+            <span>Enter Tasting Room</span>
             <ArrowDown
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </a>
 
-          <a
-            href="#coffee-book"
+          <Link
+            href="/explore"
             className={buttonClasses({
               variant: "glass",
               size: "lg",
@@ -55,7 +56,7 @@ export function HeroSection() {
               aria-hidden="true"
             />
             <span>Flip through the Coffee Book</span>
-          </a>
+          </Link>
         </div>
       </div>
 

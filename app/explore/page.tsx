@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { ExploreWorkspaceBar } from "@/components/explore/ExploreWorkspaceBar";
+import { AiBaristaTeaser } from "@/components/landing/AiBaristaTeaser";
+import { Footer } from "@/components/landing/Footer";
+import { CoffeeBook } from "@/components/menu/CoffeeBook";
+import { BRAND_NAME } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: `Coffee Book & Discovery — ${BRAND_NAME}`,
+  description:
+    "Flip through 18 classic, cold, and spirited coffee drinks and jump directly into custom ordering.",
+};
+
+export default function ExplorePage() {
+  return (
+    <>
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-8 sm:gap-14 sm:px-6 sm:py-12">
+        <ExploreWorkspaceBar />
+        <CoffeeBook />
+        <AiBaristaTeaser showOrderCta />
+      </main>
+      <Footer />
+    </>
+  );
+}

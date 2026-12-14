@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { RotateCw } from "lucide-react";
+import { ArrowRight, RotateCw } from "lucide-react";
 import { Chip } from "@/components/ui/Chip";
 import { COFFEE_CHAPTERS, type CoffeeEntry } from "@/data/coffees";
 
@@ -32,6 +33,7 @@ export function CoffeeBookPageCard({
 
   const chapterMeta = COFFEE_CHAPTERS.find((c) => c.id === coffee.category);
   const formattedPage = String(pageNumber).padStart(2, "0");
+  const orderHref = `/order?drink=${encodeURIComponent(coffee.slug)}`;
 
   function handleFlip(target: "details" | "overview") {
     onToggleFlip(coffee.slug);
@@ -45,7 +47,7 @@ export function CoffeeBookPageCard({
   }
 
   const frontContent = (
-    <div className="flex h-full flex-col justify-between gap-5">
+    <div className="flex h-full flex-col justify-between gap-4">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-medium uppercase tracking-widest text-accent-text">
@@ -66,29 +68,37 @@ export function CoffeeBookPageCard({
       </div>
 
       <div className="border-t border-border pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-medium text-fg-muted">
-            {coffee.flavorNotes.slice(0, 2).join(" · ")}
-          </span>
+        <p className="text-xs font-medium text-fg-muted">
+          {coffee.flavorNotes.slice(0, 2).join(" · ")}
+        </p>
 
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <button
             ref={frontButtonRef}
             type="button"
             onClick={() => handleFlip("details")}
             aria-expanded={isFlipped}
             aria-label={`View tasting details for ${coffee.name}`}
-            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-4 py-1.5 text-sm font-medium text-accent-text transition-colors hover:bg-accent hover:text-accent-ink motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1.5 text-sm font-medium text-accent-text transition-colors hover:bg-accent hover:text-accent-ink motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             <span>Details</span>
             <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
+
+          <Link
+            href={orderHref}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-accent-border bg-accent px-4 py-1.5 text-sm font-medium text-accent-ink shadow-sm transition-colors hover:bg-accent-hover motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          >
+            <span>Order This Drink</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </div>
   );
 
   const backContent = (
-    <div className="flex h-full flex-col justify-between gap-4">
+    <div className="flex h-full flex-col justify-between gap-3.5">
       <div className="min-w-0">
         <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
           <div className="min-w-0">
@@ -121,7 +131,7 @@ export function CoffeeBookPageCard({
           ))}
         </div>
 
-        <dl className="mt-3.5 grid grid-cols-1 gap-2 text-xs sm:text-[13px]">
+        <dl className="mt-3 grid grid-cols-1 gap-1.5 text-xs sm:text-[13px]">
           <div className="flex flex-col gap-0.5">
             <dt className="font-semibold uppercase tracking-wider text-fg-muted">
               Roast
@@ -143,44 +153,56 @@ export function CoffeeBookPageCard({
         </dl>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
-        <span className="font-medium text-fg">
-          {CAFFEINE_LABELS[coffee.caffeine]}
-        </span>
-
-        <div className="flex items-center gap-1.5">
-          <span className="text-fg-muted">Bitterness:</span>
-          <span
-            className="inline-flex items-center gap-1"
-            aria-label={`Bitterness ${coffee.bitterness} out of 5`}
-          >
-            {[1, 2, 3, 4, 5].map((level) => (
-              <span
-                key={level}
-                aria-hidden="true"
-                className={
-                  level <= coffee.bitterness
-                    ? "h-2 w-2 rounded-full bg-accent"
-                    : "h-2 w-2 rounded-full border border-border"
-                }
-              />
-            ))}
+      <div className="flex flex-col gap-2.5 border-t border-border pt-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-medium text-fg">
+            {CAFFEINE_LABELS[coffee.caffeine]}
           </span>
+
+          <div className="flex items-center gap-1.5">
+            <span className="text-fg-muted">Bitterness:</span>
+            <span
+              className="inline-flex items-center gap-1"
+              aria-label={`Bitterness ${coffee.bitterness} out of 5`}
+            >
+              {[1, 2, 3, 4, 5].map((level) => (
+                <span
+                  key={level}
+                  aria-hidden="true"
+                  className={
+                    level <= coffee.bitterness
+                      ? "h-2 w-2 rounded-full bg-accent"
+                      : "h-2 w-2 rounded-full border border-border"
+                  }
+                />
+              ))}
+            </span>
+          </div>
         </div>
 
-        <span className="w-full text-fg-muted">
-          Allergens:{" "}
-          <strong className="font-medium text-fg">
-            {coffee.allergens.length > 0 ? coffee.allergens.join(", ") : "None"}
-          </strong>
-        </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-fg-muted">
+            Allergens:{" "}
+            <strong className="font-medium text-fg">
+              {coffee.allergens.length > 0 ? coffee.allergens.join(", ") : "None"}
+            </strong>
+          </span>
+
+          <Link
+            href={orderHref}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-accent-border bg-accent px-3.5 py-1 text-xs font-medium text-accent-ink shadow-sm transition-colors hover:bg-accent-hover motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          >
+            <span>Order This Drink</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </div>
   );
 
   if (prefersReducedMotion) {
     return (
-      <article className="relative h-[430px] w-full sm:h-[410px]">
+      <article className="relative h-[465px] w-full sm:h-[445px]">
         <motion.div
           key={isFlipped ? "back" : "front"}
           initial={{ opacity: 0 }}
@@ -197,7 +219,7 @@ export function CoffeeBookPageCard({
   }
 
   return (
-    <article className="book-perspective relative h-[440px] w-full sm:h-[420px]">
+    <article className="book-perspective relative h-[475px] w-full sm:h-[450px]">
       <motion.div
         className="book-3d relative h-full w-full"
         animate={{ rotateY: isFlipped ? 180 : 0 }}

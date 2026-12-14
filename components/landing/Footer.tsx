@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BRAND_NAME, NAV_LINKS } from "@/lib/site";
 
 export function Footer() {
@@ -17,12 +18,12 @@ export function Footer() {
           <ul className="flex flex-wrap items-center gap-5">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a
+                <Link
                   href={link.href}
                   className="rounded-md px-1 py-0.5 text-sm text-fg-muted transition-colors hover:text-fg motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

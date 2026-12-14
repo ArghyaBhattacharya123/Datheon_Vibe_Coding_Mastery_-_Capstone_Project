@@ -2,14 +2,12 @@
 
 An interactive digital coffeehouse built for everyday coffee drinkers who usually order the same latte or cappuccino and want to explore espresso, filter, and café classics by mood and taste without feeling lost.
 
-## Task 1 Features
+## Task 1 Features (3-Page Flow)
 
-- **Dual Theme System (`next-themes`):** Class-based light (**Oat Milk / Daylight**) and dark (**Dark Roast Espresso / Night**) palettes defaulting to system preference with no theme flash or hydration warnings.
-- **Animated `SunToggle` & `SkyBackground`:** Miniature sky button where the sun sets below the horizon and a crescent moon with stars rises over 600ms (animating `transform` and `opacity` only), paired with fixed morning and night sky layers that crossfade via `opacity` and switch instantly under `prefers-reduced-motion`.
-- **Sticky Liquid-Glass Navigation:** Single-constant brand logo (`Brewpath` in `lib/site.ts`), section links (`How It Works`, `Coffee Book`, `Tasting Club`), theme toggle, and an accessible 360px mobile menu that closes on link tap or `Escape`.
-- **Editorial Landing Page:** Asymmetric hero with custom SVG/CSS steaming coffee cup illustration, 3-card problem breakdown, 3-step *How It Works* rail, and a static *AI Barista* diagnostic preview (`Preview: coming soon`).
-- **Interactive Coffee Book (`18` Drinks):** Three chapters (`Hot & Warm`, `Cold & Iced`, `Alcoholic` marked `18+ / Legal drinking age`), two-page desktop spreads vs. single-page mobile view, 3D `rotateY` page turns and solid-surface `Details` card flips with `inert` hidden faces, Previous/Next controls, swipe, arrow-key support, and live search with empty state.
-- **Tasting Club Preview Waitlist:** Client-side Zod validation on blur and submit, inline field-linked errors with focus-first-error handling, `idle` / `submitting` / `success` / `error` states, double-submit protection, and an honest preview celebration via `lib/waitlist.ts` (no data stored yet).
+- **`/` — Overview & Penetrable Sign-In / Sign-Up Gateway:** Hero with custom SVG/CSS steaming coffee cup illustration, 3-card problem breakdown, 3-step *How It Works* rail, static *AI Barista* diagnostic preview (`Preview: coming soon`), and a liquid-glass Sign In / Create Account card with Zod validation and a one-click **Quick Demo Enter** (`localStorage` mock session) routing to `/explore`.
+- **`/explore` — Coffee Discovery Workspace:** Workspace header displaying the signed-in explorer name (or `Guest Explorer`), quick navigation to `/order`, and `Sign Out`; the full 18-drink interactive **Coffee Book** (`Hot & Warm`, `Cold & Iced`, `Alcoholic` marked `18+`) with 3D `rotateY` page turns, solid-surface `Details` card flips (`inert` hidden faces), swipe/keyboard/search support, and **Order This Drink** buttons on both faces; plus the *AI Barista* preview with **Order Sample Match**.
+- **`/order` — Mock Order & Checkout Gateway:** Reads `?drink=<slug>` from the URL (defaulting to the first catalog drink) with a full 18-drink selector, interactive customization chips (`Size`, `Milk`, `Sweetness`, `Temperature`, `Barista Note`), simulated price breakdown, a 600ms mock checkout transition to an Order Confirmation card (`BP-XXXX`), and local persistence in `brewpath_mock_orders`.
+- **Shared Theme & Sticky Glass Navbar:** `next-themes` (`Oat Milk / Daylight` and `Dark Roast Espresso / Night`), `SkyBackground`, animated `SunToggle`, active-route highlighting across `/`, `/explore`, and `/order`, and `prefers-reduced-motion` support.
 
 ## Tech Stack
 
@@ -22,26 +20,30 @@ An interactive digital coffeehouse built for everyday coffee drinkers who usuall
 
 ```text
 ├── app/
+│   ├── explore/page.tsx     # /explore Coffee Book workspace
+│   ├── order/page.tsx       # /order mock checkout gateway
 │   ├── globals.css          # Theme palettes, liquid glass, 3D book & reduced-motion rules
 │   ├── icon.svg             # Coffee cup favicon
 │   ├── layout.tsx           # Fonts, metadata, ThemeProvider, SkyBackground, Navbar
 │   ├── opengraph-image.png  # Social preview card
-│   └── page.tsx             # Landing page composition
+│   └── page.tsx             # / landing & penetrable auth gateway
 ├── components/
-│   ├── landing/             # Navbar, HeroSection, CoffeeCupIllustration, ProblemSection, HowItWorksSection, AiBaristaTeaser, Footer
+│   ├── explore/             # ExploreWorkspaceBar
+│   ├── landing/             # Navbar, HeroSection, CoffeeCupIllustration, ProblemSection, HowItWorksSection, AiBaristaTeaser, AuthGatewayCard, Footer
 │   ├── menu/                # CoffeeBook, CoffeeBookPageCard
+│   ├── order/               # OrderGateway
 │   ├── theme/               # ThemeProvider, SkyBackground, SunToggle
-│   ├── ui/                  # GlassCard, Button, Chip
-│   └── waitlist/            # TastingClubForm
+│   └── ui/                  # GlassCard, Button, Chip
 ├── data/
 │   └── coffees.ts           # Typed catalog of 18 coffee & coffee-cocktail entries
 ├── docs/
-│   ├── PROMPT.md            # System direction and Parts 1–5 prompts
+│   ├── PROMPT.md            # System direction and Parts 1–6 prompts
 │   └── screenshots/         # Light & dark theme captures
 ├── lib/
+│   ├── auth.ts              # Zod auth schemas & localStorage mock session helpers
 │   ├── cn.ts                # Class name utility
-│   ├── site.ts              # Brand name & navigation constants
-│   └── waitlist.ts          # Zod schema & demo Tasting Club submit handler
+│   ├── orders.ts            # Mock pricing, customization options & brewpath_mock_orders helpers
+│   └── site.ts              # Brand name & navigation route constants
 ├── .env.example             # Environment variable template (none needed for Task 1)
 └── AGENTS.md                # Project engineering & verification rules
 ```
@@ -77,7 +79,7 @@ npm run start
 
 | Task | Scope | Status |
 | ---- | ----- | ------ |
-| **Task 1** | Responsive landing page, Oat Milk / Dark Roast theme system, interactive Coffee Book (18 drinks), Tasting Club preview waitlist | **Done** |
-| **Task 2** | Supabase database persistence for Tasting Club signups and tasting journal entries | Planned |
+| **Task 1** | 3-page frontend flow (`/`, `/explore`, `/order`), Oat Milk / Dark Roast theme system, interactive Coffee Book (18 drinks), mock auth & local order gateway | **Done** |
+| **Task 2** | Supabase database persistence for auth, tasting journal, and saved orders | Planned |
 | **Task 3** | Gemini API integration for the live conversational AI Barista | Planned |
 | **Task 4** | Production deployment and environment configuration on Vercel | Planned |

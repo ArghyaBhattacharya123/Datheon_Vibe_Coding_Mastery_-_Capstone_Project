@@ -147,3 +147,34 @@ Test in the browser at 360, 768 and 1440px, in both themes, by keyboard only, an
 TASK E: Git
 Commit, then push to a public GitHub repository named Datheon_Vibe_Coding_Mastery_-_Capstone_Project. Confirm no secrets or node_modules are included. If sign-in is needed, stop and tell me exactly what to do.
 ```
+
+
+## Part 6 — 3-Page Frontend Flow Refactor (`/`, `/explore`, `/order`)
+
+```text
+Refactor Task 1 into a 3-Page Frontend Flow (/, /explore, /order) — React / Next.js Only (No Backend Yet):
+Read AGENTS.md, README.md, and docs/PROMPT.md to preserve our existing Next.js 16.5.1, Tailwind CSS v4, next-themes, SkyBackground, SunToggle, liquid-glass tokens, and data/coffees.ts Coffee Book components.
+
+Re-architect the frontend into three separate routes while keeping the shared SkyBackground, SunToggle, and liquid-glass Navbar across all pages:
+
+Page 1 — / (Landing, Product Story & Penetrable Sign-Up / Sign-In):
+- Keep the Hero, Problems Detected & Solved, How the Website Works, and How the AI Barista Chatbot Works sections clearly laid out on this landing page.
+- Replace the bottom waitlist form with a sleek liquid-glass Sign In / Sign Up gateway card (with tabs for Sign In and Create Account, name, email, password, and Zod validation).
+- Since there is no backend yet, make it penetrable: submitting valid form inputs (or clicking a "Quick Demo Enter" link) saves a lightweight mock user object ({ name, email, signedIn: true }) in localStorage and navigates directly to /explore.
+
+Page 2 — /explore (Main Coffee Discovery Workspace):
+- Move the full interactive Coffee Book (CoffeeBook + 3D flip cards) onto /explore so it acts as the main product workspace.
+- Add a clean top workspace bar showing the signed-in user's name (fallback "Guest Explorer"), quick navigation to /order, and a "Sign Out" button that clears localStorage and returns to /.
+- Add an "Order This Drink" button on every coffee card (both front/back of the flip card) that navigates to /order?drink=<slug>.
+- Keep the interactive AI Barista preview section on /explore so users can also click "Order Sample Match" to go to /order.
+
+Page 3 — /order (Mock Order & Checkout Gateway):
+- Build a dedicated order gateway page that reads ?drink=<slug> from the URL (defaulting to the first drink in COFFEES if none is passed, with a drink selector dropdown so any of the catalog drinks can be chosen).
+- Include interactive customization chips (Size: Regular / Large, Milk: Whole / Oat / Almond / None, Sweetness: 0% / 50% / 100%, Temperature, and Barista Note) plus a mock order summary card with simulated price breakdown.
+- Clicking "Place Mock Order" runs a brief 600ms processing state and transitions into a crisp Order Placed Confirmation Card displaying a generated Order ID (e.g., BP-8492), customized drink summary, estimated prep time, and actions to "Place Another Order" or "Back to Coffee Book (/explore)".
+- Also save the completed mock order to a localStorage array (brewpath_mock_orders) so we can later inspect or sync it when we add the backend.
+
+Navbar & Verification:
+- Update Navbar.tsx links to point cleanly across the 3 pages (Overview /, Coffee Book /explore, Order Gateway /order) with active route highlighting, while keeping SunToggle intact.
+- Archive this prompt in docs/PROMPT.md, run npm run lint and npm run build, verify all 3 routes at 360px and 1440px in both Oat Milk and Dark Roast themes with zero console errors, and commit/push to main.
+```

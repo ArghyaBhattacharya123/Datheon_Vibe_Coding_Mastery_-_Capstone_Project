@@ -1,7 +1,7 @@
 export const BRAND_NAME = "Brewpath";
 
 export const NAV_LINKS = [
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "Coffee Book", href: "#coffee-book" },
-  { label: "Tasting Club", href: "#tasting-club" },
+  { label: "Overview", href: "/" },
+  { label: "Coffee Book", href: "/explore" },
+  { label: "Order Gateway", href: "/order" },
 ] as const;

@@ -1,10 +1,9 @@
 import { AiBaristaTeaser } from "@/components/landing/AiBaristaTeaser";
+import { AuthGatewayCard } from "@/components/landing/AuthGatewayCard";
 import { Footer } from "@/components/landing/Footer";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
 import { ProblemSection } from "@/components/landing/ProblemSection";
-import { CoffeeBook } from "@/components/menu/CoffeeBook";
-import { TastingClubForm } from "@/components/waitlist/TastingClubForm";
 
 export default function HomePage() {
   return (
@@ -14,8 +13,7 @@ export default function HomePage() {
         <ProblemSection />
         <HowItWorksSection />
         <AiBaristaTeaser />
-        <CoffeeBook />
-        <TastingClubForm />
+        <AuthGatewayCard />
       </main>
       <Footer />
     </>

@@ -1,4 +1,6 @@
-import { MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, MessageCircle } from "lucide-react";
+import { buttonClasses } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { GlassCard } from "@/components/ui/GlassCard";
 
@@ -19,7 +21,11 @@ const SAMPLE_EXCHANGES = [
 
 const MATCH_NOTES = ["Toasted Hazelnut", "Soft Caramel", "Silky Texture"] as const;
 
-export function AiBaristaTeaser() {
+export function AiBaristaTeaser({
+  showOrderCta = false,
+}: {
+  showOrderCta?: boolean;
+}) {
   return (
     <section
       aria-labelledby="ai-barista-heading"
@@ -116,6 +122,22 @@ export function AiBaristaTeaser() {
                 </Chip>
               ))}
             </div>
+
+            {showOrderCta && (
+              <div className="mt-5">
+                <Link
+                  href="/order?drink=cortado"
+                  className={buttonClasses({
+                    variant: "primary",
+                    size: "sm",
+                    className: "w-full sm:w-auto",
+                  })}
+                >
+                  <span>Order Sample Match</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
           </div>
         </GlassCard>
       </div>
