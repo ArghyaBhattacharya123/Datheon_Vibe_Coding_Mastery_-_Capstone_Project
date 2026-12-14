@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { CoffeeVisual } from "@/components/ui/CoffeeVisual";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { COFFEES, COFFEE_CHAPTERS, type CoffeeEntry } from "@/data/coffees";
 import {
@@ -181,6 +182,15 @@ function OrderGatewayContent({
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Est. prep: {confirmedOrder.prepTime}</span>
               </div>
+            </div>
+
+            <div className="mt-4 flex justify-center">
+              <CoffeeVisual
+                slug={confirmedOrder.drinkSlug}
+                category={confirmedOrder.category}
+                name={confirmedOrder.drinkName}
+                size="sm"
+              />
             </div>
 
             <dl className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -389,6 +399,15 @@ function OrderGatewayContent({
               >
                 {chapterMeta?.badge ?? chapterMeta?.label}
               </Chip>
+            </div>
+
+            <div className="py-1">
+              <CoffeeVisual
+                slug={selectedCoffee.slug}
+                category={selectedCoffee.category}
+                name={selectedCoffee.name}
+                size="md"
+              />
             </div>
 
             <ul className="flex flex-col gap-1.5 text-sm text-fg-muted">

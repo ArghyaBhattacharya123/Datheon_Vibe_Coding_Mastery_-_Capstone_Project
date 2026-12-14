@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, RotateCw } from "lucide-react";
 import { Chip } from "@/components/ui/Chip";
+import { CoffeeVisual } from "@/components/ui/CoffeeVisual";
 import { COFFEE_CHAPTERS, type CoffeeEntry } from "@/data/coffees";
 
 interface CoffeeBookPageCardProps {
@@ -64,13 +65,24 @@ export function CoffeeBookPageCard({
           </Chip>
         </div>
 
-        <p className="mt-3 text-[11px] font-medium uppercase tracking-wider text-fg-muted">
-          {coffee.subCategory}
-        </p>
+        <div className="mt-3 flex items-center gap-3.5 sm:gap-4">
+          <CoffeeVisual
+            slug={coffee.slug}
+            category={coffee.category}
+            name={coffee.name}
+            size="sm"
+            className="mx-0"
+          />
 
-        <h3 className="mt-1.5 font-serif text-2xl font-semibold tracking-tight text-fg sm:text-[1.7rem]">
-          {coffee.name}
-        </h3>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-fg-muted">
+              {coffee.subCategory}
+            </p>
+            <h3 className="mt-1 font-serif text-xl font-semibold tracking-tight text-fg sm:text-[1.6rem]">
+              {coffee.name}
+            </h3>
+          </div>
+        </div>
 
         <p className="mt-3 text-sm leading-relaxed text-fg-muted sm:text-base">
           {coffee.description}

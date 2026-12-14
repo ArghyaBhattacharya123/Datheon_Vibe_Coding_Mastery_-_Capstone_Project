@@ -3,8 +3,8 @@ import { ArrowDown, BookOpen } from "lucide-react";
 import { BRAND_NAME } from "@/lib/site";
 import { buttonClasses } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { CoffeeVisual } from "@/components/ui/CoffeeVisual";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { CoffeeCupIllustration } from "@/components/landing/CoffeeCupIllustration";
 
 export function HeroSection() {
   return (
@@ -69,8 +69,14 @@ export function HeroSection() {
             <Chip variant="outline">Warm · Silky</Chip>
           </div>
 
-          <div className="my-4">
-            <CoffeeCupIllustration />
+          <div className="my-3">
+            <CoffeeVisual
+              slug="default-hot"
+              category="hot"
+              name="Warm morning coffee"
+              size="lg"
+              priority
+            />
           </div>
 
           <div className="border-t border-border pt-4">

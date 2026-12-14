@@ -195,3 +195,10 @@ Strict Rules for Every Added Entry:
 - Verify Coffee Book & Build: Confirm that CoffeeBook dynamically computes chapter counts, pagination spreads, sub-category filters, and live search jump pills across the full ~111 entries without performance lag or layout overflow.
 - Archive & Commit: Append this prompt to docs/PROMPT.md, run npm run lint and npm run build (must exit 0), verify in headless Chrome at 360px and 1440px, and commit/push to main.
 ```
+
+
+## Part 8 — Batch 1 Editorial Coffee Illustrations & `<CoffeeVisual />`
+
+```text
+Generated 6 editorial watercolor-and-ink illustrations (default-hot, default-cold, default-alcoholic, cortado, vietnamese-egg-coffee, affogato), processed to transparent PNGs in public/images/coffees/ via rembg, and wired <CoffeeVisual /> across /, /explore, and /order with fallback chain: /images/coffees/<slug>.png -> /images/coffees/default-<category>.png -> CoffeeCupIllustration SVG.
+```
