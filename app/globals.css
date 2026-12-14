@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Oat Milk / Daylight (default) */
+:root,
+.light {
+  --bg: #faf4eb;
+  --bg-elevated: #f2e8da;
+  --bg-glow-1: rgba(206, 139, 84, 0.24);
+  --bg-glow-2: rgba(164, 108, 66, 0.14);
+  --fg: #24160e;
+  --fg-muted: #5c483a;
+  --accent: #c98047;
+  --accent-hover: #b86f38;
+  --accent-ink: #1b0f08;
+  --accent-text: #8c4819;
+  --accent-soft: rgba(201, 128, 71, 0.16);
+  --accent-border: rgba(166, 98, 48, 0.36);
+  --border: rgba(66, 42, 26, 0.14);
+  --ring: #8c4819;
+
+  /* Liquid glass tokens */
+  --glass-bg: rgba(255, 250, 244, 0.68);
+  --glass-bg-hover: rgba(255, 250, 244, 0.84);
+  --glass-bg-fallback: #f5ece0;
+  --glass-border: rgba(112, 74, 44, 0.18);
+  --glass-specular: rgba(255, 255, 255, 0.82);
+  --glass-shadow:
+    0 12px 32px -12px rgba(45, 26, 14, 0.14),
+    0 2px 6px rgba(45, 26, 14, 0.06);
+
+  /* Sky background & SunToggle tokens */
+  --sky-morning-gradient:
+    radial-gradient(circle at 18% 12%, rgba(236, 182, 126, 0.36), transparent 46%),
+    radial-gradient(circle at 82% 24%, rgba(214, 152, 98, 0.22), transparent 50%),
+    radial-gradient(circle at 50% 90%, rgba(201, 128, 71, 0.16), transparent 55%),
+    linear-gradient(180deg, #fcf8f2 0%, #f7efe3 52%, #efe2d0 100%);
+  --sky-night-gradient:
+    radial-gradient(circle at 22% 16%, rgba(223, 145, 66, 0.22), transparent 44%),
+    radial-gradient(circle at 80% 78%, rgba(138, 76, 30, 0.22), transparent 52%),
+    linear-gradient(180deg, #0d0806 0%, #150e0a 54%, #1e130c 100%);
+  --toggle-day-bg: linear-gradient(180deg, #dfebf4 0%, #f5e6d2 78%, #ecccb0 100%);
+  --toggle-night-bg: linear-gradient(180deg, #120d14 0%, #1c130e 72%, #2c1c12 100%);
+  --toggle-sun: #e5933a;
+  --toggle-sun-glow: rgba(229, 147, 58, 0.45);
+  --toggle-moon: #f7ebd9;
+  --toggle-star: #f7ebd9;
+  --toggle-horizon-day: rgba(162, 106, 62, 0.34);
+  --toggle-horizon-night: rgba(223, 145, 66, 0.28);
+}
+
+/* Dark Roast Espresso / Night */
+.dark {
+  --bg: #120c08;
+  --bg-elevated: #1c130d;
+  --bg-glow-1: rgba(217, 138, 60, 0.2);
+  --bg-glow-2: rgba(145, 82, 32, 0.16);
+  --fg: #f5ebdd;
+  --fg-muted: #c7b5a3;
+  --accent: #df9142;
+  --accent-hover: #eb9f52;
+  --accent-ink: #140c07;
+  --accent-text: #f0ab62;
+  --accent-soft: rgba(223, 145, 66, 0.18);
+  --accent-border: rgba(240, 171, 98, 0.38);
+  --border: rgba(245, 235, 221, 0.14);
+  --ring: #f0ab62;
+
+  /* Liquid glass tokens */
+  --glass-bg: rgba(34, 23, 16, 0.68);
+  --glass-bg-hover: rgba(45, 31, 22, 0.82);
+  --glass-bg-fallback: #211710;
+  --glass-border: rgba(245, 235, 221, 0.15);
+  --glass-specular: rgba(255, 226, 194, 0.24);
+  --glass-shadow:
+    0 16px 38px -12px rgba(0, 0, 0, 0.65),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+
+  body {
+    background-color: transparent;
+    color: var(--fg);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+  }
+}
+
+.coffeehouse-backdrop {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 15%, var(--bg-glow-1), transparent 48%),
+    radial-gradient(circle at 85% 80%, var(--bg-glow-2), transparent 52%);
+}
+
+.sky-morning {
+  background-image: var(--sky-morning-gradient);
+}
+
+.sky-night {
+  background-image: var(--sky-night-gradient);
+}
+
+.toggle-sky-day {
+  background-image: var(--toggle-day-bg);
+}
+
+.toggle-sky-night {
+  background-image: var(--toggle-night-bg);
+}
+
+.toggle-sun {
+  background-color: var(--toggle-sun);
+  box-shadow: 0 0 10px 2px var(--toggle-sun-glow);
+}
+
+.toggle-moon {
+  color: var(--toggle-moon);
+}
+
+.toggle-star {
+  background-color: var(--toggle-star);
+}
+
+.toggle-horizon {
+  background-color: var(--toggle-horizon-day);
+}
+
+.dark .toggle-horizon {
+  background-color: var(--toggle-horizon-night);
+}
+
+/* Liquid glass surface with solid fallback when backdrop-filter is unsupported */
+.liquid-glass {
+  background-color: var(--glass-bg-fallback);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-specular),
+    var(--glass-shadow);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  .liquid-glass-interactive:hover {
+    background-color: var(--glass-bg-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
