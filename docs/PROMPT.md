@@ -54,3 +54,27 @@ TASK: Theme system and navigation.
 DONE WHEN
 The theme survives a refresh, the toggle works by keyboard, both themes are readable, the menu works at 360px, the console has no errors, and the build passes. Commit.
 ```
+
+
+## Part 3
+
+```text
+Read AGENTS.md first. Append this whole prompt to docs/PROMPT.md under "Part 3".
+
+TASK: Build the landing page content. The goal is to get visitors to explore the coffee book and join the Tasting Club.
+
+AUDIENCE: people who usually order the same latte or cappuccino and want to try something new without feeling lost.
+
+SECTIONS, in order:
+1. Hero: a short, specific headline about finding your coffee by mood and taste; one supporting sentence; primary button "Join the Tasting Club" (scrolls to the form); secondary button "Flip through the Coffee Book". Add a coffee cup drawn with SVG/CSS with gentle steam. No stock photos or remote images.
+2. The problem: three short cards (too many names, not knowing what is in them, not knowing what suits your mood).
+3. How It Works: three steps (answer a few questions, get a match, save it to your journal).
+4. AI Barista teaser: a static sample chat with three diagnostic questions and a sample recommendation card. Label it clearly "Preview: coming soon".
+5. Placeholder anchors for Coffee Book and Tasting Club, to be built next.
+
+DESIGN
+Warm, tactile and editorial, not a generic SaaS template. Vary section layouts. Use blur on only a few elements so phones stay smooth. Add subtle reveal and hover micro-interactions; content must still show if animation does not run.
+
+DONE WHEN
+The page looks deliberate at 360, 768 and 1440px in both themes, both hero buttons scroll correctly without the sticky navbar covering headings, and the build passes. Commit.
+```

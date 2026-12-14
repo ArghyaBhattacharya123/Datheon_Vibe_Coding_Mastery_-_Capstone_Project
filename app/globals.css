@@ -48,6 +48,17 @@
   --toggle-star: #f7ebd9;
   --toggle-horizon-day: rgba(162, 106, 62, 0.34);
   --toggle-horizon-night: rgba(223, 145, 66, 0.28);
+
+  /* Editorial surfaces & coffee cup SVG tokens */
+  --card-editorial-bg: rgba(255, 250, 243, 0.88);
+  --cup-ceramic: #fffaf3;
+  --cup-ceramic-shade: #e9dac6;
+  --cup-saucer: #e2cfb8;
+  --cup-rim: #c9b299;
+  --cup-espresso: #4b2a17;
+  --cup-crema: #c98047;
+  --cup-foam: #faf2e6;
+  --cup-steam: rgba(140, 72, 25, 0.34);
 }
 
 /* Dark Roast Espresso / Night */
@@ -76,6 +87,17 @@
   --glass-shadow:
     0 16px 38px -12px rgba(0, 0, 0, 0.65),
     0 2px 6px rgba(0, 0, 0, 0.4);
+
+  /* Editorial surfaces & coffee cup SVG tokens */
+  --card-editorial-bg: rgba(29, 20, 14, 0.9);
+  --cup-ceramic: #2a1d15;
+  --cup-ceramic-shade: #1c130d;
+  --cup-saucer: #231811;
+  --cup-rim: #4b3526;
+  --cup-espresso: #26140b;
+  --cup-crema: #df9142;
+  --cup-foam: #f3e4d0;
+  --cup-steam: rgba(240, 171, 98, 0.42);
 }
 
 @theme inline {
@@ -99,6 +121,8 @@
   html {
     background-color: var(--bg);
     color: var(--fg);
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
   }
 
   body {
@@ -180,6 +204,69 @@
   }
 }
 
+/* Warm tactile surface without backdrop-blur for smooth mobile scrolling */
+.editorial-card {
+  background-color: var(--card-editorial-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px -14px rgba(32, 18, 10, 0.18);
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-up {
+  animation: reveal-up 540ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.reveal-delay-1 {
+  animation-delay: 80ms;
+}
+
+.reveal-delay-2 {
+  animation-delay: 160ms;
+}
+
+.reveal-delay-3 {
+  animation-delay: 240ms;
+}
+
+@keyframes steam-float {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scaleX(0.95);
+  }
+  30% {
+    opacity: 0.75;
+  }
+  70% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scaleX(1.06);
+  }
+}
+
+.cup-steam {
+  animation: steam-float 3.4s ease-in-out infinite;
+}
+
+.cup-steam-delay-1 {
+  animation-delay: 0.9s;
+}
+
+.cup-steam-delay-2 {
+  animation-delay: 1.8s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -188,5 +275,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .reveal-up {
+    animation: none !important;
+  }
+
+  .cup-steam {
+    animation: none !important;
+    opacity: 0.45;
   }
 }
