@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw coffee image staging (processed transparent PNGs live in public/images/coffees/)
+/raw-coffee-images/
