@@ -61,6 +61,12 @@ def main() -> int:
         default="",
         help="Optional comma-separated output slugs for --grid mode.",
     )
+    parser.add_argument(
+        "--input",
+        type=str,
+        default=None,
+        help="Optional single image filename or path to process instead of all files in raw-coffee-images/.",
+    )
     args = parser.parse_args()
 
     grid_dims: tuple[int, int] | None = None
@@ -80,11 +86,21 @@ def main() -> int:
     raw_dir.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    sources = sorted(
-        p
-        for p in raw_dir.iterdir()
-        if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS
-    )
+    if args.input:
+        candidate = Path(args.input)
+        src_path = candidate if candidate.is_absolute() else (repo_root / candidate)
+        if not src_path.exists():
+            src_path = raw_dir / args.input
+        if not src_path.is_file():
+            print(f"Input file not found: {args.input}", file=sys.stderr)
+            return 1
+        sources = [src_path]
+    else:
+        sources = sorted(
+            p
+            for p in raw_dir.iterdir()
+            if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS
+        )
 
     if not sources:
         print(f"No images found in {raw_dir}")
