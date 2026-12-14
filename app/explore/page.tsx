@@ -8,7 +8,7 @@ import { BRAND_NAME } from "@/lib/site";
 export const metadata: Metadata = {
   title: `Coffee Book & Discovery — ${BRAND_NAME}`,
   description:
-    "Flip through 18 classic, cold, and spirited coffee drinks and jump directly into custom ordering.",
+    "Flip through 111 classic, cold, and spirited coffee drinks and jump directly into custom ordering.",
 };
 
 export default function ExplorePage() {

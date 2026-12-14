@@ -5,8 +5,8 @@ An interactive digital coffeehouse built for everyday coffee drinkers who usuall
 ## Task 1 Features (3-Page Flow)
 
 - **`/` — Overview & Penetrable Sign-In / Sign-Up Gateway:** Hero with custom SVG/CSS steaming coffee cup illustration, 3-card problem breakdown, 3-step *How It Works* rail, static *AI Barista* diagnostic preview (`Preview: coming soon`), and a liquid-glass Sign In / Create Account card with Zod validation and a one-click **Quick Demo Enter** (`localStorage` mock session) routing to `/explore`.
-- **`/explore` — Coffee Discovery Workspace:** Workspace header displaying the signed-in explorer name (or `Guest Explorer`), quick navigation to `/order`, and `Sign Out`; the full 18-drink interactive **Coffee Book** (`Hot & Warm`, `Cold & Iced`, `Alcoholic` marked `18+`) with 3D `rotateY` page turns, solid-surface `Details` card flips (`inert` hidden faces), swipe/keyboard/search support, and **Order This Drink** buttons on both faces; plus the *AI Barista* preview with **Order Sample Match**.
-- **`/order` — Mock Order & Checkout Gateway:** Reads `?drink=<slug>` from the URL (defaulting to the first catalog drink) with a full 18-drink selector, interactive customization chips (`Size`, `Milk`, `Sweetness`, `Temperature`, `Barista Note`), simulated price breakdown, a 600ms mock checkout transition to an Order Confirmation card (`BP-XXXX`), and local persistence in `brewpath_mock_orders`.
+- **`/explore` — Coffee Discovery Workspace:** Workspace header displaying the signed-in explorer name (or `Guest Explorer`), quick navigation to `/order`, and `Sign Out`; the full 111-drink interactive **Coffee Book** (`Hot & Warm`, `Cold & Iced`, `Alcoholic` marked `18+`) with sub-category filters, 3D `rotateY` page turns, solid-surface `Details` card flips (`inert` hidden faces), swipe/keyboard/search support, and **Order This Drink** buttons on both faces; plus the *AI Barista* preview with **Order Sample Match**.
+- **`/order` — Mock Order & Checkout Gateway:** Reads `?drink=<slug>` from the URL (defaulting to the first catalog drink) with a full 111-drink selector, interactive customization chips (`Size`, `Milk`, `Sweetness`, `Temperature`, `Barista Note`), simulated price breakdown, a 600ms mock checkout transition to an Order Confirmation card (`BP-XXXX`), and local persistence in `brewpath_mock_orders`.
 - **Shared Theme & Sticky Glass Navbar:** `next-themes` (`Oat Milk / Daylight` and `Dark Roast Espresso / Night`), `SkyBackground`, animated `SunToggle`, active-route highlighting across `/`, `/explore`, and `/order`, and `prefers-reduced-motion` support.
 
 ## Tech Stack
@@ -35,7 +35,7 @@ An interactive digital coffeehouse built for everyday coffee drinkers who usuall
 │   ├── theme/               # ThemeProvider, SkyBackground, SunToggle
 │   └── ui/                  # GlassCard, Button, Chip
 ├── data/
-│   └── coffees.ts           # Typed catalog of 18 coffee & coffee-cocktail entries
+│   └── coffees.ts           # Typed catalog of 111 coffee & coffee-cocktail entries
 ├── docs/
 │   ├── PROMPT.md            # System direction and Parts 1–6 prompts
 │   └── screenshots/         # Light & dark theme captures
@@ -79,7 +79,7 @@ npm run start
 
 | Task | Scope | Status |
 | ---- | ----- | ------ |
-| **Task 1** | 3-page frontend flow (`/`, `/explore`, `/order`), Oat Milk / Dark Roast theme system, interactive Coffee Book (18 drinks), mock auth & local order gateway | **Done** |
+| **Task 1** | 3-page frontend flow (`/`, `/explore`, `/order`), Oat Milk / Dark Roast theme system, interactive Coffee Book (111 drinks), mock auth & local order gateway | **Done** |
 | **Task 2** | Supabase database persistence for auth, tasting journal, and saved orders | Planned |
 | **Task 3** | Gemini API integration for the live conversational AI Barista | Planned |
 | **Task 4** | Production deployment and environment configuration on Vercel | Planned |

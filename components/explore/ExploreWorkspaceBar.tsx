@@ -7,6 +7,7 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { clearMockUser, useMockUser } from "@/lib/auth";
+import { COFFEES } from "@/data/coffees";
 
 export function ExploreWorkspaceBar() {
   const router = useRouter();
@@ -40,7 +41,7 @@ export function ExploreWorkspaceBar() {
               </Chip>
             </div>
             <p className="mt-0.5 text-sm text-fg-muted">
-              Browse all 18 drinks or jump straight to custom ordering.
+              Browse all {COFFEES.length} drinks or jump straight to custom ordering.
             </p>
           </div>
         </div>

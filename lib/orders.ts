@@ -39,19 +39,8 @@ const BASE_PRICE_BY_CATEGORY: Record<CoffeeCategory, number> = {
   alcoholic: 11.5,
 };
 
-const ICED_ALCOHOLIC_SLUGS = new Set([
-  "espresso-martini",
-  "carajillo",
-  "white-russian",
-  "coffee-negroni",
-]);
-
 export function getDefaultTemperature(coffee: CoffeeEntry): OrderTemperature {
-  if (coffee.category === "cold") return "Iced";
-  if (coffee.category === "alcoholic" && ICED_ALCOHOLIC_SLUGS.has(coffee.slug)) {
-    return "Iced";
-  }
-  return "Hot";
+  return coffee.temperature === "cold" ? "Iced" : "Hot";
 }
 
 export function getDefaultMilk(coffee: CoffeeEntry): OrderMilk {

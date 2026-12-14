@@ -178,3 +178,20 @@ Navbar & Verification:
 - Update Navbar.tsx links to point cleanly across the 3 pages (Overview /, Coffee Book /explore, Order Gateway /order) with active route highlighting, while keeping SunToggle intact.
 - Archive this prompt in docs/PROMPT.md, run npm run lint and npm run build, verify all 3 routes at 360px and 1440px in both Oat Milk and Dark Roast themes with zero console errors, and commit/push to main.
 ```
+
+
+## Part 7 — Full 111-Drink Coffee Taxonomy Expansion
+
+```text
+Expand data/coffees.ts with the Full ~111-Drink Coffee Taxonomy (Deduplicating Existing Entries):
+Read AGENTS.md, data/coffees.ts, components/menu/CoffeeBook.tsx, and docs/PROMPT.md.
+
+Your task is to populate COFFEES in data/coffees.ts with all drinks from the complete 3-chapter catalog below while skipping any drink already present in data/coffees.ts (match by slug or normalized name so there are zero duplicate entries or duplicate slugs).
+
+Strict Rules for Every Added Entry:
+- Exact Schema & Fields: Match the existing CoffeeEntry TypeScript interface in data/coffees.ts (slug, name, category, chapter / sub-category, temperature, description, bitterness 1–5, body, caffeine, milk, allergens, ratio, roast, origin).
+- Allergen Safety: Accurately tag allergens ("dairy", "egg", "nuts") for every drink—specifically flagging "egg" on egg-based drinks (Cà Phê Trứng / Vietnamese Egg Coffee, Kaisermelange) and "nuts" on nut-liqueur or almond-syrup drinks (Amaretto Coffee, Nutty Irishman / Frangelico).
+- Trademark Hygiene: List the blended ice entry as Ice-Blended Coffee (not "Frappuccino") so no trademarked brand name appears as the primary drink title.
+- Verify Coffee Book & Build: Confirm that CoffeeBook dynamically computes chapter counts, pagination spreads, sub-category filters, and live search jump pills across the full ~111 entries without performance lag or layout overflow.
+- Archive & Commit: Append this prompt to docs/PROMPT.md, run npm run lint and npm run build (must exit 0), verify in headless Chrome at 360px and 1440px, and commit/push to main.
+```

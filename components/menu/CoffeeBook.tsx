@@ -39,6 +39,7 @@ export function CoffeeBook() {
   );
 
   const [chapter, setChapter] = useState<CoffeeCategory>("hot");
+  const [subCategory, setSubCategory] = useState<string>("all");
   const [drinkIndex, setDrinkIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [flippedSlugs, setFlippedSlugs] = useState<Record<string, boolean>>({});
@@ -47,9 +48,28 @@ export function CoffeeBook() {
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const perSpread = isDesktop ? 2 : 1;
 
-  const chapterDrinks = useMemo(
+  const allInChapter = useMemo(
     () => COFFEES.filter((drink) => drink.category === chapter),
     [chapter],
+  );
+
+  const subCategories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const drink of allInChapter) {
+      counts.set(drink.subCategory, (counts.get(drink.subCategory) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, count]) => ({
+      name,
+      count,
+    }));
+  }, [allInChapter]);
+
+  const chapterDrinks = useMemo(
+    () =>
+      subCategory === "all"
+        ? allInChapter
+        : allInChapter.filter((drink) => drink.subCategory === subCategory),
+    [allInChapter, subCategory],
   );
 
   const activeChapterMeta = useMemo(
@@ -73,9 +93,13 @@ export function CoffeeBook() {
     return COFFEES.filter((drink) => {
       const haystack = [
         drink.name,
+        drink.subCategory,
         drink.description,
         drink.roast,
         drink.origin,
+        drink.milk,
+        drink.temperature,
+        drink.body,
         ...drink.flavorNotes,
       ]
         .join(" ")
@@ -102,11 +126,19 @@ export function CoffeeBook() {
   }
 
   function handleSelectChapter(nextChapter: CoffeeCategory) {
-    if (nextChapter === chapter) return;
+    if (nextChapter === chapter && subCategory === "all") return;
     const currentOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === chapter);
     const nextOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === nextChapter);
     setDirection(nextOrder >= currentOrder ? 1 : -1);
     setChapter(nextChapter);
+    setSubCategory("all");
+    setDrinkIndex(0);
+  }
+
+  function handleSelectSubCategory(nextSub: string) {
+    if (nextSub === subCategory) return;
+    setDirection(1);
+    setSubCategory(nextSub);
     setDrinkIndex(0);
   }
 
@@ -134,6 +166,7 @@ export function CoffeeBook() {
 
     setDirection(nextDir);
     setChapter(drink.category);
+    setSubCategory("all");
     setDrinkIndex(targetIdx);
   }
 
@@ -252,9 +285,13 @@ export function CoffeeBook() {
                 const firstMatch = COFFEES.find((drink) =>
                   [
                     drink.name,
+                    drink.subCategory,
                     drink.description,
                     drink.roast,
                     drink.origin,
+                    drink.milk,
+                    drink.temperature,
+                    drink.body,
                     ...drink.flavorNotes,
                   ]
                     .join(" ")
@@ -321,6 +358,33 @@ export function CoffeeBook() {
           {activeChapterMeta.description}
         </p>
       </div>
+
+      {/* Sub-category filter chips */}
+      {subCategories.length > 1 && (
+        <div
+          role="group"
+          aria-label="Filter chapter by sub-category"
+          className="mt-3.5 flex flex-wrap items-center gap-2"
+        >
+          <Chip
+            variant="outline"
+            selected={subCategory === "all"}
+            onClick={() => handleSelectSubCategory("all")}
+          >
+            All ({allInChapter.length})
+          </Chip>
+          {subCategories.map((sub) => (
+            <Chip
+              key={sub.name}
+              variant="outline"
+              selected={subCategory === sub.name}
+              onClick={() => handleSelectSubCategory(sub.name)}
+            >
+              {sub.name} ({sub.count})
+            </Chip>
+          ))}
+        </div>
+      )}
 
       {/* Search jump pills when query matches */}
       {normalizedQuery && searchMatches.length > 0 && (

@@ -21,6 +21,12 @@ const CAFFEINE_LABELS: Record<CoffeeEntry["caffeine"], string> = {
   high: "High caffeine",
 };
 
+const BODY_LABELS: Record<CoffeeEntry["body"], string> = {
+  light: "Light body",
+  medium: "Medium body",
+  full: "Full body",
+};
+
 export function CoffeeBookPageCard({
   coffee,
   pageNumber,
@@ -58,7 +64,11 @@ export function CoffeeBookPageCard({
           </Chip>
         </div>
 
-        <h3 className="mt-5 font-serif text-2xl font-semibold tracking-tight text-fg sm:text-[1.75rem]">
+        <p className="mt-3 text-[11px] font-medium uppercase tracking-wider text-fg-muted">
+          {coffee.subCategory}
+        </p>
+
+        <h3 className="mt-1.5 font-serif text-2xl font-semibold tracking-tight text-fg sm:text-[1.7rem]">
           {coffee.name}
         </h3>
 
@@ -69,7 +79,9 @@ export function CoffeeBookPageCard({
 
       <div className="border-t border-border pt-4">
         <p className="text-xs font-medium text-fg-muted">
-          {coffee.flavorNotes.slice(0, 2).join(" · ")}
+          {coffee.flavorNotes.slice(0, 2).join(" · ")} ·{" "}
+          {coffee.temperature === "hot" ? "Served Hot" : "Served Cold"} ·{" "}
+          {BODY_LABELS[coffee.body]}
         </p>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -98,12 +110,12 @@ export function CoffeeBookPageCard({
   );
 
   const backContent = (
-    <div className="flex h-full flex-col justify-between gap-3.5">
+    <div className="flex h-full flex-col justify-between gap-3">
       <div className="min-w-0">
-        <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
+        <div className="flex items-start justify-between gap-2 border-b border-border pb-2.5">
           <div className="min-w-0">
             <span className="text-[11px] font-medium uppercase tracking-widest text-accent-text">
-              Tasting Notes
+              {coffee.subCategory}
             </span>
             <h3 className="font-serif text-xl font-semibold text-fg">
               {coffee.name}
@@ -123,15 +135,32 @@ export function CoffeeBookPageCard({
           </button>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Flavor notes">
+        <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Flavor notes">
           {coffee.flavorNotes.map((note) => (
-            <Chip key={note} variant="accent" className="px-2.5 py-1 text-xs">
+            <Chip key={note} variant="accent" className="px-2.5 py-0.5 text-xs">
               {note}
             </Chip>
           ))}
         </div>
 
         <dl className="mt-3 grid grid-cols-1 gap-1.5 text-xs sm:text-[13px]">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <dt className="font-semibold uppercase tracking-wider text-fg-muted">
+                Temp &amp; Body
+              </dt>
+              <dd className="text-fg">
+                {coffee.temperature === "hot" ? "Hot" : "Cold"} ·{" "}
+                {BODY_LABELS[coffee.body]}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold uppercase tracking-wider text-fg-muted">
+                Milk
+              </dt>
+              <dd className="text-fg">{coffee.milk}</dd>
+            </div>
+          </div>
           <div className="flex flex-col gap-0.5">
             <dt className="font-semibold uppercase tracking-wider text-fg-muted">
               Roast
@@ -153,7 +182,7 @@ export function CoffeeBookPageCard({
         </dl>
       </div>
 
-      <div className="flex flex-col gap-2.5 border-t border-border pt-3 text-xs">
+      <div className="flex flex-col gap-2 border-t border-border pt-2.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-medium text-fg">
             {CAFFEINE_LABELS[coffee.caffeine]}
@@ -183,7 +212,13 @@ export function CoffeeBookPageCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-fg-muted">
             Allergens:{" "}
-            <strong className="font-medium text-fg">
+            <strong
+              className={
+                coffee.allergens.length > 0
+                  ? "font-semibold text-accent-text"
+                  : "font-medium text-fg"
+              }
+            >
               {coffee.allergens.length > 0 ? coffee.allergens.join(", ") : "None"}
             </strong>
           </span>
@@ -202,7 +237,7 @@ export function CoffeeBookPageCard({
 
   if (prefersReducedMotion) {
     return (
-      <article className="relative h-[465px] w-full sm:h-[445px]">
+      <article className="relative h-[495px] w-full sm:h-[470px]">
         <motion.div
           key={isFlipped ? "back" : "front"}
           initial={{ opacity: 0 }}
@@ -219,7 +254,7 @@ export function CoffeeBookPageCard({
   }
 
   return (
-    <article className="book-perspective relative h-[475px] w-full sm:h-[450px]">
+    <article className="book-perspective relative h-[505px] w-full sm:h-[475px]">
       <motion.div
         className="book-3d relative h-full w-full"
         animate={{ rotateY: isFlipped ? 180 : 0 }}
