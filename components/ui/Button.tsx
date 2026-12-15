@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
 export type ButtonVariant = "primary" | "glass" | "ghost";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -19,6 +19,7 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
+  xs: "min-h-10 px-2.5 py-1.5 text-xs sm:px-3.5 sm:text-sm",
   sm: "min-h-10 px-4 py-2 text-sm",
   md: "min-h-11 px-5 py-2.5 text-sm sm:text-base",
   lg: "min-h-12 px-6 py-3 text-base",

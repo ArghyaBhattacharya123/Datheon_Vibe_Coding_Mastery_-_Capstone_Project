@@ -264,3 +264,15 @@ Apply vertical hierarchy globally to every coffee card in CoffeeBookPageCard.tsx
 
 Verify zero horizontal overflow and clean spacing across 360px mobile and 1440px desktop in both Oat Milk / Daylight and Dark Roast Espresso / Night themes, confirm Details flip preserves inert and aria-hidden, run npm run lint and npm run build, verify in headless Chrome, and commit/push to main.
 ```
+
+
+## Part 13 — Tap-to-Flip Coffee Cards & Add to Cart Bar
+
+```text
+Update CoffeeBookPageCard Interaction: Tap-to-Flip Card & Replace Details/Overview with Add to Cart + Order This Drink:
+1. Remove Details and Overview flip buttons from front and back faces.
+2. Front Face: Make the centered <CoffeeVisual /> stage interactive (<button> trigger with aria-label="Flip card to view details for <Drink Name>") so clicking/tapping the illustration flips the card (rotateY(180deg)).
+3. Back Face: Allow clicking/tapping the interactive header strip or card body outside of action buttons (aria-label="Flip card back to overview for <Drink Name>") to flip smoothly back to the front, preserving inert, aria-hidden, keyboard activation (Enter/Space), and focus handoff.
+4. Bottom Action Bar: Left button is Add to Cart (secondary/glass Button calling e.stopPropagation(), persisting { slug, name, category, temperature, quantity } in localStorage key brewpath_cart with "Added ✓" feedback for ~1.2s); right button is Order This Drink -> linking to /order?drink=<slug> with e.stopPropagation().
+5. Verify in headless Chrome across 360px and 1440px in both themes, run npm run lint and npm run build, and commit/push to main.
+```

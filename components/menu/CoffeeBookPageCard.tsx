@@ -1,12 +1,14 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, RotateCw } from "lucide-react";
+import { ArrowRight, ShoppingBag } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CoffeeVisual } from "@/components/ui/CoffeeVisual";
 import { COFFEE_CHAPTERS, type CoffeeEntry } from "@/data/coffees";
+import { addToCart } from "@/lib/cart";
 
 interface CoffeeBookPageCardProps {
   coffee: CoffeeEntry;
@@ -35,22 +37,97 @@ export function CoffeeBookPageCard({
   onToggleFlip,
 }: CoffeeBookPageCardProps) {
   const prefersReducedMotion = useReducedMotion() ?? false;
-  const frontButtonRef = useRef<HTMLButtonElement>(null);
-  const backButtonRef = useRef<HTMLButtonElement>(null);
+  const frontFlipRef = useRef<HTMLButtonElement>(null);
+  const backFlipRef = useRef<HTMLButtonElement>(null);
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [justAdded, setJustAdded] = useState(false);
 
   const chapterMeta = COFFEE_CHAPTERS.find((c) => c.id === coffee.category);
   const formattedPage = String(pageNumber).padStart(2, "0");
   const orderHref = `/order?drink=${encodeURIComponent(coffee.slug)}`;
 
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) {
+        clearTimeout(addedTimerRef.current);
+      }
+    };
+  }, []);
+
   function handleFlip(target: "details" | "overview") {
     onToggleFlip(coffee.slug);
     requestAnimationFrame(() => {
       if (target === "details") {
-        backButtonRef.current?.focus();
+        backFlipRef.current?.focus();
       } else {
-        frontButtonRef.current?.focus();
+        frontFlipRef.current?.focus();
       }
     });
+  }
+
+  function handleAddToCart(e: React.MouseEvent<HTMLButtonElement>) {
+    e.stopPropagation();
+    addToCart({
+      slug: coffee.slug,
+      name: coffee.name,
+      category: coffee.category,
+      temperature: coffee.temperature,
+    });
+    setJustAdded(true);
+    if (addedTimerRef.current) {
+      clearTimeout(addedTimerRef.current);
+    }
+    addedTimerRef.current = setTimeout(() => {
+      setJustAdded(false);
+    }, 1200);
+  }
+
+  function renderActionBar(compact = false) {
+    return (
+      <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+        <Button
+          type="button"
+          variant="glass"
+          size="xs"
+          onClick={handleAddToCart}
+          aria-live="polite"
+          aria-label={
+            justAdded
+              ? `${coffee.name} added to cart`
+              : `Add ${coffee.name} to cart`
+          }
+          className={`whitespace-nowrap ${
+            compact ? "min-h-9" : ""
+          } ${
+            justAdded
+              ? "border-accent-border bg-accent-soft text-accent-text"
+              : ""
+          }`}
+        >
+          {justAdded ? (
+            <span>Added ✓</span>
+          ) : (
+            <>
+              <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Add to Cart</span>
+            </>
+          )}
+        </Button>
+
+        <Link
+          href={orderHref}
+          onClick={(e) => e.stopPropagation()}
+          className={
+            compact
+              ? "inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-full border border-accent-border bg-accent px-2.5 py-1 text-xs font-medium text-accent-ink shadow-sm transition-colors hover:bg-accent-hover motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:gap-1.5 sm:px-3.5"
+              : "inline-flex min-h-10 items-center gap-1 whitespace-nowrap rounded-full border border-accent-border bg-accent px-3 py-1.5 text-xs font-medium text-accent-ink shadow-sm transition-colors hover:bg-accent-hover motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:gap-1.5 sm:px-4 sm:text-sm"
+          }
+        >
+          <span>Order This Drink</span>
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        </Link>
+      </div>
+    );
   }
 
   const frontContent = (
@@ -73,76 +150,67 @@ export function CoffeeBookPageCard({
         </h3>
       </div>
 
-      <div className="flex flex-1 items-center justify-center py-3">
+      <button
+        ref={frontFlipRef}
+        type="button"
+        onClick={() => handleFlip("details")}
+        aria-expanded={isFlipped}
+        aria-label={`Flip card to view details for ${coffee.name}`}
+        className="group my-1 flex w-full flex-1 cursor-pointer items-center justify-center rounded-2xl py-2 transition-transform duration-200 hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+      >
         <CoffeeVisual
           slug={coffee.slug}
           category={coffee.category}
           name={coffee.name}
           size="book"
         />
-      </div>
+      </button>
 
       <p className="mb-4 shrink-0 text-sm leading-relaxed text-fg-muted sm:text-[15px]">
         {coffee.description}
       </p>
 
       <div className="mt-auto shrink-0 border-t border-border pt-3.5">
-        <p className="text-xs font-medium text-fg-muted">
+        <p className="mb-3 text-xs font-medium text-fg-muted">
           {coffee.flavorNotes.slice(0, 2).join(" · ")} ·{" "}
           {coffee.temperature === "hot" ? "Served Hot" : "Served Cold"} ·{" "}
           {BODY_LABELS[coffee.body]}
         </p>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <button
-            ref={frontButtonRef}
-            type="button"
-            onClick={() => handleFlip("details")}
-            aria-expanded={isFlipped}
-            aria-label={`View tasting details for ${coffee.name}`}
-            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent-text transition-colors hover:bg-accent hover:text-accent-ink motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:px-3.5 sm:text-sm"
-          >
-            <span>Details</span>
-            <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-
-          <Link
-            href={orderHref}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-accent-border bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-ink shadow-sm transition-colors hover:bg-accent-hover motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:px-4 sm:text-sm"
-          >
-            <span>Order This Drink</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </div>
+        {renderActionBar(false)}
       </div>
     </div>
   );
 
   const backContent = (
-    <div className="flex h-full flex-col justify-between gap-3">
+    <div
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("a, button")) return;
+        handleFlip("overview");
+      }}
+      className="flex h-full cursor-pointer flex-col justify-between gap-3"
+    >
       <div className="min-w-0">
-        <div className="flex items-start justify-between gap-2 border-b border-border pb-2.5">
-          <div className="min-w-0">
-            <span className="text-[11px] font-medium uppercase tracking-widest text-accent-text">
+        <button
+          ref={backFlipRef}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleFlip("overview");
+          }}
+          aria-expanded={isFlipped}
+          aria-label={`Flip card back to overview for ${coffee.name}`}
+          className="flex w-full cursor-pointer items-start justify-between gap-2 rounded-lg border-b border-border pb-2.5 text-left transition-colors hover:border-accent-border motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-medium uppercase tracking-widest text-accent-text">
               {coffee.subCategory}
             </span>
-            <h3 className="font-serif text-xl font-semibold text-fg">
+            <span className="mt-0.5 block font-serif text-xl font-semibold text-fg">
               {coffee.name}
-            </h3>
-          </div>
-
-          <button
-            ref={backButtonRef}
-            type="button"
-            onClick={() => handleFlip("overview")}
-            aria-expanded={isFlipped}
-            aria-label={`Return to overview for ${coffee.name}`}
-            className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-bg px-3.5 py-1 text-xs font-medium text-fg transition-colors hover:border-accent-border hover:bg-accent-soft motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-          >
-            <span>Overview</span>
-            <RotateCw className="h-3 w-3" aria-hidden="true" />
-          </button>
-        </div>
+            </span>
+          </span>
+        </button>
 
         <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Flavor notes">
           {coffee.flavorNotes.map((note) => (
@@ -191,7 +259,7 @@ export function CoffeeBookPageCard({
         </dl>
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-border pt-2.5 text-xs">
+      <div className="flex flex-col gap-2.5 border-t border-border pt-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-medium text-fg">
             {CAFFEINE_LABELS[coffee.caffeine]}
@@ -218,28 +286,20 @@ export function CoffeeBookPageCard({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-fg-muted">
-            Allergens:{" "}
-            <strong
-              className={
-                coffee.allergens.length > 0
-                  ? "font-semibold text-accent-text"
-                  : "font-medium text-fg"
-              }
-            >
-              {coffee.allergens.length > 0 ? coffee.allergens.join(", ") : "None"}
-            </strong>
-          </span>
-
-          <Link
-            href={orderHref}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-accent-border bg-accent px-3.5 py-1 text-xs font-medium text-accent-ink shadow-sm transition-colors hover:bg-accent-hover motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        <span className="text-fg-muted">
+          Allergens:{" "}
+          <strong
+            className={
+              coffee.allergens.length > 0
+                ? "font-semibold text-accent-text"
+                : "font-medium text-fg"
+            }
           >
-            <span>Order This Drink</span>
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
-        </div>
+            {coffee.allergens.length > 0 ? coffee.allergens.join(", ") : "None"}
+          </strong>
+        </span>
+
+        {renderActionBar(true)}
       </div>
     </div>
   );
