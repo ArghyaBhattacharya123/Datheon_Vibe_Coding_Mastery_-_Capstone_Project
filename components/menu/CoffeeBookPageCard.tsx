@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ShoppingBag } from "lucide-react";
+import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CoffeeVisual } from "@/components/ui/CoffeeVisual";
 import { COFFEE_CHAPTERS, type CoffeeEntry } from "@/data/coffees";
-import { addToCart } from "@/lib/cart";
+import { addToCart, decrementCartItem, useCart } from "@/lib/cart";
 
 interface CoffeeBookPageCardProps {
   coffee: CoffeeEntry;
@@ -39,20 +39,13 @@ export function CoffeeBookPageCard({
   const prefersReducedMotion = useReducedMotion() ?? false;
   const frontFlipRef = useRef<HTMLButtonElement>(null);
   const backFlipRef = useRef<HTMLButtonElement>(null);
-  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [justAdded, setJustAdded] = useState(false);
+  const cartItems = useCart();
+  const cartQty =
+    cartItems.find((item) => item.slug === coffee.slug)?.quantity ?? 0;
 
   const chapterMeta = COFFEE_CHAPTERS.find((c) => c.id === coffee.category);
   const formattedPage = String(pageNumber).padStart(2, "0");
   const orderHref = `/order?drink=${encodeURIComponent(coffee.slug)}`;
-
-  useEffect(() => {
-    return () => {
-      if (addedTimerRef.current) {
-        clearTimeout(addedTimerRef.current);
-      }
-    };
-  }, []);
 
   function handleFlip(target: "details" | "overview") {
     onToggleFlip(coffee.slug);
@@ -65,54 +58,73 @@ export function CoffeeBookPageCard({
     });
   }
 
-  function handleAddToCart(e: React.MouseEvent<HTMLButtonElement>) {
+  function handleIncrement(e: React.MouseEvent<HTMLButtonElement>) {
     e.stopPropagation();
     addToCart({
       slug: coffee.slug,
       name: coffee.name,
       category: coffee.category,
       temperature: coffee.temperature,
+      milkLabel: coffee.milk,
     });
-    setJustAdded(true);
-    if (addedTimerRef.current) {
-      clearTimeout(addedTimerRef.current);
-    }
-    addedTimerRef.current = setTimeout(() => {
-      setJustAdded(false);
-    }, 1200);
+  }
+
+  function handleDecrement(e: React.MouseEvent<HTMLButtonElement>) {
+    e.stopPropagation();
+    decrementCartItem(coffee.slug);
   }
 
   function renderActionBar(compact = false) {
     return (
       <div className="flex items-center justify-between gap-1.5 sm:gap-2">
-        <Button
-          type="button"
-          variant="glass"
-          size="xs"
-          onClick={handleAddToCart}
-          aria-live="polite"
-          aria-label={
-            justAdded
-              ? `${coffee.name} added to cart`
-              : `Add ${coffee.name} to cart`
-          }
-          className={`whitespace-nowrap ${
-            compact ? "min-h-9" : ""
-          } ${
-            justAdded
-              ? "border-accent-border bg-accent-soft text-accent-text"
-              : ""
-          }`}
-        >
-          {justAdded ? (
-            <span>Added ✓</span>
-          ) : (
-            <>
-              <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Add to Cart</span>
-            </>
-          )}
-        </Button>
+        {cartQty === 0 ? (
+          <Button
+            type="button"
+            variant="glass"
+            size="xs"
+            onClick={handleIncrement}
+            aria-label={`Add ${coffee.name} to cart`}
+            className={`whitespace-nowrap ${compact ? "min-h-9" : ""}`}
+          >
+            <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Add to Cart</span>
+          </Button>
+        ) : (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`liquid-glass inline-flex items-center rounded-full border border-accent-border px-1 ${
+              compact ? "min-h-9" : "min-h-10"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={handleDecrement}
+              aria-label={`Decrease quantity of ${coffee.name}`}
+              className={`inline-flex cursor-pointer items-center justify-center rounded-full text-fg transition-colors hover:bg-accent-soft hover:text-accent-text motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                compact ? "h-7 w-7" : "h-8 w-8"
+              }`}
+            >
+              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <span
+              aria-live="polite"
+              aria-label={`${cartQty} ${coffee.name} in cart`}
+              className="min-w-6 px-1 text-center text-xs font-semibold tabular-nums text-fg sm:text-sm"
+            >
+              {cartQty}
+            </span>
+            <button
+              type="button"
+              onClick={handleIncrement}
+              aria-label={`Increase quantity of ${coffee.name}`}
+              className={`inline-flex cursor-pointer items-center justify-center rounded-full text-fg transition-colors hover:bg-accent-soft hover:text-accent-text motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                compact ? "h-7 w-7" : "h-8 w-8"
+              }`}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         <Link
           href={orderHref}

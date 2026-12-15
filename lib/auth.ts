@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
+export const USER_STORAGE_KEY = "brewpath_user";
 export const MOCK_USER_STORAGE_KEY = "brewpath_mock_user";
 const AUTH_EVENT = "brewpath-auth-change";
 
@@ -45,7 +46,9 @@ let cachedUser: MockUser | null = null;
 export function getMockUser(): MockUser | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(MOCK_USER_STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(USER_STORAGE_KEY) ??
+      window.localStorage.getItem(MOCK_USER_STORAGE_KEY);
     if (raw === cachedRaw) return cachedUser;
     cachedRaw = raw;
     if (!raw) {
@@ -82,6 +85,7 @@ export function saveMockUser(input: { name: string; email: string }): MockUser {
   };
   if (typeof window !== "undefined") {
     const raw = JSON.stringify(user);
+    window.localStorage.setItem(USER_STORAGE_KEY, raw);
     window.localStorage.setItem(MOCK_USER_STORAGE_KEY, raw);
     cachedRaw = raw;
     cachedUser = user;
@@ -92,6 +96,7 @@ export function saveMockUser(input: { name: string; email: string }): MockUser {
 
 export function clearMockUser(): void {
   if (typeof window !== "undefined") {
+    window.localStorage.removeItem(USER_STORAGE_KEY);
     window.localStorage.removeItem(MOCK_USER_STORAGE_KEY);
     cachedRaw = null;
     cachedUser = null;

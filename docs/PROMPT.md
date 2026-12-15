@@ -322,3 +322,22 @@ Upgrade Chapter Switching into a 3D "Close Book & Open New Volume" Animation (Co
    - Entering volume appears with its category-tinted linen/leather Volume Hardcover (displaying Volume number & title, subtitle, drink count, and 18+ badge where applicable) and swings open from the left spine (transformOrigin: "left center", rotateY: 0 -> -112deg) to reveal Pages 1–2 (~680ms total).
 3. Support rapid tab switching without stuck overlays or frozen inert states, zero horizontal scroll at 360px mobile and 1440px desktop, instant/crossfade motion under prefers-reduced-motion, and aria-live="polite" volume announcements.
 ```
+
+
+## Part 18 — Centered Editorial Navbar, Left User Sidebar, Live Card Stepper & `/cart`, `/account`, `/orders` Pages
+
+```text
+Major UI & Cart Upgrade — Classic Centered Navbar, Left User Sidebar, Live Quantity Stepper (- qty +), and Interactive /cart Page:
+1. Top Navigation Bar (components/landing/Navbar.tsx):
+   - Removed inline center links for a symmetric 3-column masthead: Left Hamburger button (with live cart count badge), Center classic Fraunces serif "Brewpath" wordmark, Right Cart icon link + SunToggle.
+2. Left Slide-Out User Sidebar (components/landing/SidebarDrawer.tsx):
+   - Liquid-glass slide-out drawer with Escape close, backdrop click close, focus trap/restore, and motion slide honoring useReducedMotion().
+   - Displays User Profile Header (brewpath_user / brewpath_mock_user, fallback "Guest Explorer"), primary links (Overview /, Coffee Book /explore, My Cart /cart with live count pill, Order Gateway /order), account links (My Account /account, My Orders /orders), and Sign Out button.
+3. Live Quantity Stepper on Every Coffee Card (lib/cart.ts + CoffeeBookPageCard.tsx):
+   - Shared useSyncExternalStore reactive cart store backed by localStorage key brewpath_cart and custom event "brewpath-cart-updated".
+   - Clicking Add to Cart transforms into an in-place [ - <qty> + ] stepper calling e.stopPropagation() so cards never accidentally flip; decrementing to 0 reverts cleanly to Add to Cart.
+4. Dedicated /cart, /account, and /orders Pages:
+   - /cart renders all items with click-to-customize inline accordion (Size, Milk, Sweetness, Temperature, Barista Note), live stepper, remove button, itemized mock subtotal, and "Proceed to Checkout / Place Order" transferring items into brewpath_mock_orders.
+   - /account shows user details + saved café preferences (brewpath_preferences).
+   - /orders shows mock order history with "Add to Cart" and "Reorder" actions.
+```

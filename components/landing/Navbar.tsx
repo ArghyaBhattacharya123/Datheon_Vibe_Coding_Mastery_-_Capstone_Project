@@ -1,126 +1,86 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
-import { BRAND_NAME, NAV_LINKS } from "@/lib/site";
-import { cn } from "@/lib/cn";
+import { Menu, ShoppingBag } from "lucide-react";
+import { SidebarDrawer } from "@/components/landing/SidebarDrawer";
 import { SunToggle } from "@/components/theme/SunToggle";
+import { useMockUser } from "@/lib/auth";
+import { getCartTotalCount, useCart } from "@/lib/cart";
+import { BRAND_NAME } from "@/lib/site";
 
 export function Navbar() {
-  const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [menuOpen]);
+  const user = useMockUser();
+  const cartItems = useCart();
+  const cartCount = getCartTotalCount(cartItems);
 
   return (
-    <header className="sticky top-0 z-40 w-full px-3 pt-3 sm:px-6 sm:pt-4">
-      <nav
-        aria-label="Primary navigation"
-        className="liquid-glass mx-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-full px-4 py-2.5 sm:px-6"
-      >
-        <Link
-          href="/"
-          onClick={() => setMenuOpen(false)}
-          className="rounded-md px-1 font-serif text-xl font-semibold tracking-tight text-fg transition-colors hover:text-accent-text motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+    <>
+      <header className="sticky top-0 z-40 w-full px-3 pt-3 sm:px-6 sm:pt-4">
+        <nav
+          aria-label="Primary navigation"
+          className="liquid-glass mx-auto grid w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full px-3.5 py-2 sm:px-6 sm:py-2.5"
         >
-          {BRAND_NAME}
-        </Link>
-
-        <ul className="hidden items-center gap-2 md:flex">
-          {NAV_LINKS.map((link) => {
-            const isActive =
-              link.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(link.href);
-
-            return (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-                    isActive
-                      ? "border border-accent-border bg-accent-soft text-accent-text"
-                      : "border border-transparent text-fg-muted hover:text-fg",
-                  )}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="flex items-center gap-2.5">
-          <SunToggle />
-
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-menu"
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-accent-soft text-fg transition-colors hover:border-accent-border motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:hidden"
-          >
-            {menuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
+          {/* Left: Hamburger menu button */}
+          <div className="justify-self-start">
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-expanded={drawerOpen}
+              aria-controls="brewpath-sidebar-drawer"
+              aria-label="Open menu"
+              className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-elevated text-fg transition-colors hover:border-accent-border hover:bg-accent-soft motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            >
               <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-      </nav>
+              {cartCount > 0 && (
+                <span
+                  aria-label={`${cartCount} items in cart`}
+                  className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-accent-ink shadow-sm"
+                >
+                  {cartCount}
+                </span>
+              )}
+            </button>
+          </div>
 
-      {menuOpen && (
-        <div
-          id="mobile-nav-menu"
-          className="liquid-glass mx-auto mt-2 w-full max-w-6xl rounded-3xl p-3 md:hidden"
-        >
-          <ul className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => {
-              const isActive =
-                link.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(link.href);
+          {/* Center: Classic Editorial Fraunces Masthead */}
+          <Link
+            href={user ? "/explore" : "/"}
+            onClick={() => setDrawerOpen(false)}
+            className="justify-self-center rounded-md px-2 py-0.5 font-serif text-xl font-semibold tracking-[0.04em] text-fg transition-colors hover:text-accent-text motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:text-2xl"
+          >
+            {BRAND_NAME}
+          </Link>
 
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    aria-current={isActive ? "page" : undefined}
-                    onClick={() => setMenuOpen(false)}
-                    className={cn(
-                      "flex min-h-11 items-center rounded-2xl px-4 py-2.5 text-base font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
-                      isActive
-                        ? "border border-accent-border bg-accent-soft text-accent-text"
-                        : "text-fg hover:bg-accent-soft",
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-    </header>
+          {/* Right: Quick Cart icon link + SunToggle */}
+          <div className="flex items-center gap-2 justify-self-end">
+            <Link
+              href="/cart"
+              aria-label={
+                cartCount > 0 ? `Open cart (${cartCount} items)` : "Open cart"
+              }
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-elevated text-fg transition-colors hover:border-accent-border hover:bg-accent-soft motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:h-10 sm:w-10"
+            >
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              {cartCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-accent-ink shadow-sm">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+            <SunToggle />
+          </div>
+        </nav>
+      </header>
+
+      <SidebarDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        returnFocusRef={menuButtonRef}
+      />
+    </>
   );
 }
