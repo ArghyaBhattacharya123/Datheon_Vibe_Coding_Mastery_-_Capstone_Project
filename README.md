@@ -1,95 +1,135 @@
 # Brewpath — Coffee Discovery & AI Barista
 
-An interactive digital coffeehouse built for everyday coffee drinkers who usually order the same latte or cappuccino and want to discover espresso, filter, cold-extracted, and spirited coffee classics by mood, ingredients, and flavor—without feeling lost.
+An interactive digital coffeehouse built for everyday coffee drinkers who usually order the same latte or cappuccino and want to discover espresso, filter, cold-extracted, and spirited coffee classics by mood, ingredients, and dietary profile—without feeling lost.
 
-## Features Built (Task 1 + Full Catalog & Interactive UX)
+## Architecture Overview
 
-- **`/` — Storytelling Landing, Scroll Motion & Auth Gateway:**
-  - Editorial hero with custom SVG/CSS steaming espresso cup illustration, 3-card problem breakdown, 3-step *How It Works* rail, static *AI Barista* diagnostic preview (`Preview: coming soon`), and a liquid-glass Sign In / Create Account card with Zod validation and one-click **Quick Demo Enter** (`brewpath_user` in `localStorage`) routing to `/explore`.
-  - Modular scroll-linked animations (`CoffeeZigzagStream` espresso/caramel S-curve SVG pour trail + `CoffeeScrollClock` iced-latte rotating dial) respecting `prefers-reduced-motion`.
-- **Auth-Aware Centered Masthead & Left `SidebarDrawer`:**
-  - **Signed-out:** Minimalist centered Fraunces `Brewpath` wordmark with the `SunToggle` theme switch on the right.
-  - **Signed-in:** Reveals the left 3-line menu trigger (`SidebarDrawer` with user profile, `/`, `/explore`, `/cart` badge, `/order`, `/account`, `/orders`, and `Sign Out`), a compact search bar beside the live Cart icon button, and `SunToggle`.
-- **`/explore` — 3-Volume Interactive Coffee Book (111 Drinks):**
-  - Organized into three physical hardcover volumes (**Volume I · Hot & Warm (48)**, **Volume II · Cold & Iced (29)**, **Volume III · Alcoholic · 18+ (34)**) featuring custom 3:4 watercolor-and-ink cover illustrations (`volume-hot.png`, `volume-cold.png`, `volume-alcoholic.png`) with a deliberate 3D hardcover close-and-open transition.
-  - **111/111 Custom Transparent Drink Illustrations:** Centered editorial ink-and-watercolor drink artwork rendered via `<CoffeeVisual />` with `default-<category>.png` and inline SVG fallbacks.
-  - **Tap-to-Flip Cards & Live Cart Stepper:** Tapping the centered drink illustration flips smoothly (`rotateY(180deg)`, `inert` / `aria-hidden` managed on hidden faces) to detailed tasting notes, 2×2 specs (`Ratio`, `Roast`, `Caffeine` & bitterness, `Origin`), itemized `ingredients`, highlighted `dietaryNotes` / allergen badges, and barista `customizable` options. Every card includes an in-place **`Add to Cart` $\leftrightarrow$ `[ − qty + ]`** stepper synced via `brewpath_cart` alongside **Order This Drink ->**.
-- **`/cart`, `/order`, `/orders` & `/account`:**
-  - **`/cart`:** Interactive barista queue with click-to-customize inline drawers (`Size`, `Milk` including `Soy`, `Sweetness`, `Temperature`, `Barista Note`), live steppers, itemized subtotal, and simulated checkout persisting to `brewpath_mock_orders`.
-  - **`/order`:** Direct customization gateway reading `?drink=<slug>` with full 111-drink selector and simulated order receipt (`BP-XXXX`).
-  - **`/orders` & `/account`:** Local order history with one-tap `Add to Cart` / `Reorder` and persisted café/allergen preferences (`brewpath_preferences`).
-- **Dual Theme System & Liquid Glass:** `next-themes` (`Oat Milk / Daylight` and `Dark Roast Espresso / Night`), crossfading `SkyBackground`, animated `SunToggle`, and CSS custom property tokens in `app/globals.css`.
+```text
+Next.js 16 App Router + proxy.ts (CSP, Security Headers & Route Guard)
+   ├── Server & Client Auth (@supabase/ssr + Supabase Auth Email/Password + /auth/callback)
+   ├── Postgres + RLS + Realtime (waitlist, brew_entries, recommendations, mock_orders, ai_usage)
+   ├── Deterministic Safety Engine (lib/barista-rules.ts — alcohol & allergen gates first)
+   └── Server-Side Gemini AI Barista (/api/barista + @google/genai + consume_ai_quota fallback)
+```
+
+## Key Features Implemented
+
+- **`/` — Storytelling Landing, Scroll Motion & Supabase Auth Gateway:**
+  - Editorial hero with custom SVG/CSS steaming espresso cup, problem breakdown, 3-step *How It Works*, static *AI Barista* preview, scroll-linked animations (`CoffeeZigzagStream` & `CoffeeScrollClock`), and live **Supabase Email + Password Auth** (`AuthGatewayCard` with Zod min 8-character password validation and email confirmation flow via `/auth/callback`).
+- **`/explore` — 3-Volume Interactive Coffee Book (111 Drinks) + Live AI Barista:**
+  - Three physical hardcover volumes (**Volume I · Hot & Warm (48)**, **Volume II · Cold & Iced (29)**, **Volume III · Alcoholic · 18+ (34)**) with custom watercolor cover illustrations, 3D cover-swing transitions, and `111/111` custom transparent PNG illustrations (`<CoffeeVisual />`).
+  - Tap-to-flip tasting cards with specs (`Ratio`, `Roast`, `Caffeine`, `Origin`), itemized `ingredients`, highlighted `dietaryNotes`, `customizable` options, live **`Add to Cart` $\leftrightarrow$ `[ − qty + ]`** steppers, **Order This Drink ->**, and one-tap **Save to Journal**.
+  - **Safety-First AI Barista (`AiBaristaCard` + `/api/barista`):** Applies deterministic alcohol (`18+` opt-in + confirmation) and allergen (`Dairy-Free`, `Egg-Free`, `Nut-Free`, `Soy-Free`) safety filters first via `lib/barista-rules.ts`, checks atomic Supabase `consume_ai_quota` (`20/24h` rolling limit), constrains `@google/genai` to safe candidates, and automatically falls back to `Rules Barista` on guest mode, quota exhaustion, timeouts, or unsafe outputs.
+- **`/journal` — Real-Time Personal Brew Journal (Protected):**
+  - Full CRUD on Supabase `brew_entries` isolated by RLS (`(select auth.uid()) = user_id`), live cross-tab `supabase_realtime` sync deduplicated by `id`, `1–5` star rating selector, and tasting notes.
+- **`/cart`, `/order` & `/orders` — Server-Validated Idempotent Mock Orders:**
+  - Guest-friendly `brewpath_cart` (`localStorage`) preserved across sign-in, click-to-customize drawers (`Size`, `Milk`, `Sweetness`, `Temperature`, `Barista Note`), and idempotent server-priced checkout via Supabase RPC `place_mock_order` (verifying `order_code` & `total_amount` strictly in SQL).
+  - `/orders` queries authenticated user history from `mock_orders` with one-tap **Reorder** back into `/cart`.
+- **Security & Dual Themes:**
+  - `proxy.ts` refreshes auth claims via `getClaims()` and redirects unauthenticated visitors from `/journal`, `/account`, and `/orders` back to `/`.
+  - `next.config.ts` enforces strict CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`.
+  - Oat Milk / Daylight and Dark Roast Espresso / Night palettes via `next-themes`, `SkyBackground`, and `SunToggle`.
 
 ## Tech Stack
 
-- **Framework:** Next.js `16.5.1` (App Router, React `19.3.1`, TypeScript)
-- **Styling:** Tailwind CSS v4 with CSS custom property tokens in `app/globals.css`
-- **Typography:** `Fraunces` (headings) and `Plus Jakarta Sans` (body) via `next/font/google`
-- **Theme, Animation, Validation, Icons:** `next-themes`, `motion`, `zod`, `lucide-react`
-- **Asset Pipeline Tooling:** Python + `rembg` / `Pillow` (`scripts/remove-bg.py`) for batch grid slicing and background removal
+- **Framework:** Next.js `16.5.1` (App Router, Turbopack, React `19.3.1`, TypeScript)
+- **Backend, Auth & Database:** Supabase (`@supabase/supabase-js`, `@supabase/ssr`, Postgres RLS, Realtime, `SECURITY DEFINER` RPCs)
+- **AI:** `@google/genai` (server-side Gemini recommendation layer with deterministic rules fallback)
+- **Styling, Animation, Validation, Icons:** Tailwind CSS v4 (`app/globals.css` CSS custom properties), `next-themes`, `motion`, `zod`, `lucide-react`
+
+## Environment Variables
+
+Copy `.env.example` to `.env.local` and configure:
+
+| Variable | Scope | Description |
+| -------- | ----- | ----------- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Public / Client & Server | Your Supabase project URL (`https://<project-ref>.supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public / Client & Server | Supabase publishable (`anon`) key — **never** use a `service_role` key |
+| `GEMINI_API_KEY` | Server-only (`app/api/barista/route.ts`) | Google AI Studio / Gemini API key |
+| `GEMINI_MODEL` | Server-only | Primary Gemini model (defaults/falls back cleanly to `gemini-3.5-flash-lite`) |
+| `NEXT_PUBLIC_SITE_URL` | Optional (Production) | Canonical deployment URL for social preview metadata |
+
+## Setup & Local Development
+
+```bash
+npm install
+cp .env.example .env.local
+# Fill in your Supabase URL, Supabase Publishable Key, and GEMINI_API_KEY in .env.local
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+Run verification checks locally:
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+npm run start
+```
+
+## Vercel Deployment Steps
+
+1. Import this GitHub repository into **Vercel** (Framework Preset: **Next.js**).
+2. Add the environment variables from above in **Vercel → Project Settings → Environment Variables** (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, and optional `NEXT_PUBLIC_SITE_URL`).
+3. In **Supabase Dashboard → Authentication → URL Configuration**, add your production Vercel domain (`https://<your-app>.vercel.app/auth/callback`) and preview URLs to **Redirect URLs** and update **Site URL** so email verification links redirect cleanly.
+4. Deploy `main` and verify `/`, `/explore`, `/cart`, `/order`, `/journal`, and `/orders` over HTTPS.
 
 ## Folder Structure
 
 ```text
 ├── app/
-│   ├── account/page.tsx         # /account profile & dietary preferences
-│   ├── cart/page.tsx            # /cart click-to-customize cart & checkout
-│   ├── explore/page.tsx         # /explore 3-volume Coffee Book workspace
+│   ├── account/page.tsx         # /account profile & dietary preferences (protected)
+│   ├── api/barista/route.ts     # Server-side AI Barista (rules filter + quota + Gemini + fallback)
+│   ├── auth/callback/route.ts   # Supabase PKCE email verification session exchange
+│   ├── cart/page.tsx            # /cart click-to-customize queue & server-priced checkout
+│   ├── explore/page.tsx         # /explore 3-volume Coffee Book & AI Barista workspace
+│   ├── journal/page.tsx         # /journal real-time personal Brew Journal (protected)
 │   ├── order/page.tsx           # /order single-drink customization gateway
-│   ├── orders/page.tsx          # /orders mock order history & reorder
+│   ├── orders/page.tsx          # /orders server-verified order history & reorder (protected)
 │   ├── globals.css              # Theme palettes, liquid glass, 3D book & stream tokens
 │   ├── icon.svg                 # Coffee cup favicon
 │   ├── layout.tsx               # Fonts, metadata, ThemeProvider, SkyBackground, Navbar
 │   ├── opengraph-image.png      # Social preview card
-│   └── page.tsx                 # / landing story, scroll motion & auth gateway
+│   └── page.tsx                 # / landing story, scroll motion & Supabase auth gateway
 ├── components/
 │   ├── account/                 # AccountWorkspace
 │   ├── cart/                    # CartWorkspace
-│   ├── landing/                 # Navbar, SidebarDrawer, HeroSection, CoffeeCupIllustration, CoffeeZigzagStream, CoffeeScrollClock, ProblemSection, HowItWorksSection, AiBaristaTeaser, AuthGatewayCard, Footer
-│   ├── menu/                    # CoffeeBook, CoffeeBookPageCard
+│   ├── journal/                 # BrewJournalWorkspace (realtime CRUD)
+│   ├── landing/                 # Navbar, SidebarDrawer, HeroSection, ScrollMotion, AuthGatewayCard, Footer
+│   ├── menu/                    # CoffeeBook, CoffeeBookPageCard, AiBaristaCard
 │   ├── order/                   # OrderGateway
 │   ├── orders/                  # OrdersWorkspace
 │   ├── theme/                   # ThemeProvider, SkyBackground, SunToggle
 │   └── ui/                      # GlassCard, Button, Chip, CoffeeVisual
 ├── data/
-│   └── coffees.ts               # Enriched typed catalog of 111 drinks + ingredients, dietaryNotes & customizable options
+│   └── coffees.ts               # Enriched typed catalog of 111 drinks
 ├── docs/
 │   ├── PROMPT.md                # System direction and complete part-by-part build log
+│   ├── SECURITY_AUDIT.md        # Final adversarial audit & production readiness report
 │   └── screenshots/             # Light & dark theme captures
 ├── lib/
-│   ├── auth.ts                  # Zod auth schemas & localStorage mock session helpers
-│   ├── cart.ts                  # Reactive brewpath_cart store & unit pricing
+│   ├── supabase/                # client.ts, server.ts, proxy.ts
+│   ├── auth.ts                  # Zod auth schemas & Supabase useSupabaseUser / signOutUser
+│   ├── barista-rules.ts         # Deterministic alcohol/allergen filter & mood scorer
+│   ├── cart.ts                  # Reactive brewpath_cart store & UI price estimators
 │   ├── cn.ts                    # Class name utility
-│   ├── coffee-images.ts         # Image availability set & category/SVG fallback chain
-│   ├── orders.ts                # Mock pricing, customization options & brewpath_mock_orders helpers
+│   ├── coffee-images.ts         # Image availability set & fallback chain
+│   ├── journal.ts               # brew_entries schema, insert helper & Realtime deduplication
+│   ├── orders.ts                # place_mock_order RPC wrapper & mock_orders queries
 │   ├── preferences.ts           # Reactive brewpath_preferences store
-│   ├── search.ts                # Cross-route Navbar <-> CoffeeBook search query store
-│   └── site.ts                  # Brand name & route constants
-├── public/
-│   └── images/
-│       ├── coffees/             # 114 transparent PNGs (111 drinks + 3 category defaults)
-│       └── covers/              # 3 vertical 3:4 hardcover watercolor illustrations
-├── scripts/
-│   └── remove-bg.py             # Batch rembg/Pillow background remover & --grid slicer
-├── .env.example                 # Environment variable template (none needed for Task 1)
+│   ├── search.ts                # Cross-route Navbar <-> CoffeeBook search store
+│   ├── site.ts                  # Brand name & route constants
+│   └── waitlist.ts              # Supabase waitlist insert helper (no .select(), 23505 handling)
+├── public/images/
+│   ├── coffees/                 # 114 transparent PNGs (111 drinks + 3 defaults)
+│   └── covers/                  # 3 vertical 3:4 watercolor volume covers
+├── supabase/migrations/         # 001_init.sql, 002_revoke_anon_rpc.sql, 003_order_pricing.sql
+├── proxy.ts                     # Next.js 16 Proxy session refresh & protected route redirects
+├── next.config.ts               # Cache Components + HTTP Security Headers & CSP
+├── .env.example                 # Environment variable template
 └── AGENTS.md                    # Project engineering & verification rules
-```
-
-## How to Run
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-To run lint and verify the production build:
-
-```bash
-npm run lint
-npm run build
-npm run start
 ```
 
 ## Theme Screenshots
@@ -106,7 +146,7 @@ npm run start
 
 | Task | Scope | Status |
 | ---- | ----- | ------ |
-| **Task 1** | Multi-page frontend flow (`/`, `/explore`, `/cart`, `/order`, `/orders`, `/account`), Oat Milk / Dark Roast theme system, 3-volume 3D hardcover Coffee Book (111 enriched drinks, custom PNG artwork & covers, tap-to-flip cards, live `- qty +` steppers), auth-aware Navbar & SidebarDrawer, mock auth & local cart/order stores | **Done** |
-| **Task 2** | Supabase Auth & Postgres persistence (`waitlist`, `brew_entries` tasting journal, `orders`, `cart_items`), Row-Level Security (RLS) & Realtime sync | Planned |
-| **Task 3** | Gemini API integration (`GEMINI_API_KEY`) for the live conversational AI Barista grounded in `COFFEES` with flavor/allergen filtering | Planned |
-| **Task 4** | Production Vercel deployment, environment configuration, telemetry & BI discovery analytics | Planned |
+| **Task 1** | Multi-page App Router UX, Oat Milk / Dark Roast theme system, 3-volume 3D Coffee Book (`111` drinks + custom PNG illustrations & covers), tap-to-flip cards, and live `- qty +` cart steppers | **Done** |
+| **Task 2** | Supabase SSR Auth + `/auth/callback`, `proxy.ts` protection, `waitlist`, real-time `/journal` (`brew_entries` + strict RLS), and idempotent server-priced `/order` & `/cart` via `place_mock_order` | **Done** |
+| **Task 3** | Deterministic safety-first rules barista (`lib/barista-rules.ts`) + server-side `@google/genai` (`/api/barista`), atomic `consume_ai_quota`, `recommendations` persistence, CSP/headers & [Security Audit](docs/SECURITY_AUDIT.md) | **Done** |
+| **Task 4** | Live Vercel deployment (`NEXT_PUBLIC_SITE_URL`, production redirect allowlist), telemetry & BI discovery analytics | Ready for Deployment |

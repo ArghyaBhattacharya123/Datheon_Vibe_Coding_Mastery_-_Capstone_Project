@@ -504,3 +504,15 @@ Prompt 7 — Configure Security Headers & Content Security Policy (next.config.t
    - frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 3. Verified headers on HTTP responses and zero CSP violations or console errors across /, /explore, /journal, /cart, /order, and /orders in both Oat Milk and Dark Roast themes at 360px and 1440px.
 ```
+
+
+
+## Part 30 — Task 2 Prompt 8: Final Adversarial Security Audit, Production Readiness Check & Deployment Prep
+
+```text
+Prompt 8 — Final Adversarial Security Audit, Production Readiness Check & Vercel Deployment:
+1. Executed static secret & dependency audit confirming .env.local is git-ignored/untracked, GEMINI_API_KEY exists only in server route app/api/barista/route.ts, zero service_role references exist, and package.json contains only approved dependencies.
+2. Verified Supabase database & RLS posture via Supabase MCP (get_advisors & execute_sql) and live PostgREST probes: rls_enabled = true on all 5 tables, waitlist is INSERT-only (0 rows on anon SELECT), brew_entries/recommendations/mock_orders/ai_usage isolate rows by auth.uid() = user_id, and place_mock_order & consume_ai_quota revoke anon execute (401 permission denied).
+3. Verified npx tsc --noEmit, npm run lint, and npm run build (exit 0), route protection redirects (307 on /journal, /account, /orders), /api/barista guardrails (malformed JSON 400 without stack traces, oversized notes clamped, prompt injection with alcohol/allergen exclusions blocked safely), HTTP security headers + CSP, and 28/28 headless Chrome runs across all 7 routes, 360px/1440px viewports, and Oat Milk/Dark Roast themes with 0 console errors and 0 horizontal overflows.
+4. Created docs/SECURITY_AUDIT.md with transparent PASS / UNRESOLVED findings and updated README.md with setup steps, environment variables, architecture overview, and Vercel deployment instructions.
+```
