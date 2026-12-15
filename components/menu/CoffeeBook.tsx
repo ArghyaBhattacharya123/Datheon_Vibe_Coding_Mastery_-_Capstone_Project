@@ -30,6 +30,9 @@ import {
   useCoffeeSearchQuery,
 } from "@/lib/search";
 
+const VOLUME_COVER_HOLD_MS = 1480;
+const VOLUME_REDUCED_HOLD_MS = 280;
+
 const VOLUME_META: Record<
   CoffeeCategory,
   {
@@ -37,7 +40,8 @@ const VOLUME_META: Record<
     title: string;
     badge?: string;
     coverClass: string;
-    coverImage?: string;
+    coverImage: string;
+    objectPosClass: string;
   }
 > = {
   hot: {
@@ -45,17 +49,22 @@ const VOLUME_META: Record<
     title: "Hot & Warm Coffees",
     coverClass: "volume-hardcover-hot",
     coverImage: "/images/covers/volume-hot.png",
+    objectPosClass: "sm:object-[100%_72%]",
   },
   cold: {
     number: "Volume II",
     title: "Cold & Iced Coffees",
     coverClass: "volume-hardcover-cold",
+    coverImage: "/images/covers/volume-cold.png",
+    objectPosClass: "sm:object-[100%_55%]",
   },
   alcoholic: {
     number: "Volume III",
     title: "Alcoholic Coffees",
     badge: "18+",
     coverClass: "volume-hardcover-alcoholic",
+    coverImage: "/images/covers/volume-alcoholic.png",
+    objectPosClass: "sm:object-[100%_54%]",
   },
 };
 
@@ -201,7 +210,7 @@ export function CoffeeBook() {
               setShowVolumeCover(false);
               coverTimerRef.current = null;
             },
-            prefersReducedMotion ? 260 : 720,
+            prefersReducedMotion ? VOLUME_REDUCED_HOLD_MS : VOLUME_COVER_HOLD_MS,
           );
         }
         return firstMatch.category;
@@ -268,7 +277,7 @@ export function CoffeeBook() {
         setShowVolumeCover(false);
         coverTimerRef.current = null;
       },
-      prefersReducedMotion ? 260 : 720,
+      prefersReducedMotion ? VOLUME_REDUCED_HOLD_MS : VOLUME_COVER_HOLD_MS,
     );
   }
 
@@ -572,8 +581,8 @@ export function CoffeeBook() {
                 }
                 transition={
                   prefersReducedMotion
-                    ? { duration: 0.16 }
-                    : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
+                    ? { duration: 0.18 }
+                    : { duration: 0.44, ease: [0.25, 1, 0.5, 1] }
                 }
                 style={
                   prefersReducedMotion
@@ -594,7 +603,7 @@ export function CoffeeBook() {
                   animate={{ opacity: 1 }}
                   transition={
                     showVolumeCover && volumeSeq > 0 && !prefersReducedMotion
-                      ? { delay: 0.24, duration: 0.24 }
+                      ? { delay: 0.56, duration: 0.36, ease: "easeOut" }
                       : { duration: 0.16 }
                   }
                   className="book-perspective relative"
@@ -673,7 +682,7 @@ export function CoffeeBook() {
                       prefersReducedMotion
                         ? { opacity: 0, scale: 1.01 }
                         : {
-                            rotateY: [0, 0, -72, -108],
+                            rotateY: [0, 0, -76, -110],
                             scale: [1, 1, 0.86, 0.78],
                             x: [0, 0, -14, -28],
                             opacity: [1, 1, 1, 0],
@@ -681,11 +690,11 @@ export function CoffeeBook() {
                     }
                     transition={
                       prefersReducedMotion
-                        ? { duration: 0.24, ease: "easeOut" }
+                        ? { duration: 0.26, ease: "easeOut" }
                         : {
-                            duration: 0.7,
-                            times: [0, 0.3, 0.78, 1],
-                            ease: [0.22, 1, 0.36, 1],
+                            duration: 1.44,
+                            times: [0, 0.4, 0.86, 1],
+                            ease: [0.25, 1, 0.5, 1],
                           }
                     }
                     style={
@@ -700,22 +709,18 @@ export function CoffeeBook() {
                     }
                     className={`volume-hardcover ${activeVolumeMeta.coverClass} pointer-events-none absolute inset-0 z-30 flex flex-col justify-between overflow-hidden rounded-2xl p-6 sm:p-10`}
                   >
-                    {activeVolumeMeta.coverImage && (
-                      <>
-                        <Image
-                          src={activeVolumeMeta.coverImage}
-                          alt=""
-                          fill
-                          unoptimized
-                          priority
-                          className="pointer-events-none object-cover object-right-bottom sm:object-[100%_72%]"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="volume-art-scrim pointer-events-none absolute inset-0"
-                        />
-                      </>
-                    )}
+                    <Image
+                      src={activeVolumeMeta.coverImage}
+                      alt=""
+                      fill
+                      unoptimized
+                      priority
+                      className={`pointer-events-none object-cover object-right-bottom ${activeVolumeMeta.objectPosClass}`}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="volume-art-scrim pointer-events-none absolute inset-0"
+                    />
 
                     <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pl-3">
                       <span className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-text">

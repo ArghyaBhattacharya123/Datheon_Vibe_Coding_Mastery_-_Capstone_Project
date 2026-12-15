@@ -365,3 +365,13 @@ UI Cleanup, Auth-Aware Navbar Search & Experimental Landing Page Scroll Animatio
 Generate & Wire Hardcover Art for Volume I (Hot & Warm Coffees):
 Generated vertical 3:4 watercolor and sepia-ink cover illustration (vintage 3-book stack topped with a steaming espresso cup, saucer, beans, and cinnamon stick in lower right with warm watercolor blooms in upper-left negative space), saved to public/images/covers/volume-hot.png, and wired into CoffeeBook.tsx Volume I hardcover with theme-aware contrast scrims in app/globals.css.
 ```
+
+
+## Part 21 — Volume II & Volume III Hardcover Art + Deliberate 3D Opening Cadence
+
+```text
+Generate Hardcover Artwork for Volume II & Volume III + Adjust 3D Book Opening Speed:
+1. Generated vertical 3:4 watercolor-and-ink covers for Volume II (public/images/covers/volume-cold.png: ribbed marbled iced cold brew + citrus wheel atop warm-gray/driftwood books) and Volume III (public/images/covers/volume-alcoholic.png: stemmed Espresso Martini + 3 coffee beans + orange peel twist atop burgundy-mahogany books).
+2. Wired all three cover images (volume-hot.png, volume-cold.png, volume-alcoholic.png) into VOLUME_META in CoffeeBook.tsx with per-volume desktop focal framing and Oat Milk / Dark Roast contrast scrims.
+3. Tuned the chapter volume switch cadence (~0.44s close transition, ~0.15s held cover hesitation, ~0.86s cover open swing with cubic-bezier(0.25, 1, 0.5, 1)) while preserving snappy internal page turns and card flips.
+```
