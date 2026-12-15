@@ -375,3 +375,13 @@ Generate Hardcover Artwork for Volume II & Volume III + Adjust 3D Book Opening S
 2. Wired all three cover images (volume-hot.png, volume-cold.png, volume-alcoholic.png) into VOLUME_META in CoffeeBook.tsx with per-volume desktop focal framing and Oat Milk / Dark Roast contrast scrims.
 3. Tuned the chapter volume switch cadence (~0.44s close transition, ~0.15s held cover hesitation, ~0.86s cover open swing with cubic-bezier(0.25, 1, 0.5, 1)) while preserving snappy internal page turns and card flips.
 ```
+
+
+## Part 22 — Local-Only Master Context Handoff & Public README Update
+
+```text
+Two Deliverables — Local-Only Master Context Handoff File (Git-Ignored) + Full Public README.md Update:
+1. Added /.local-workflow/ to .gitignore and created .local-workflow/MASTER_CONTEXT.md as a standalone local-only AI Handoff & Master Context Prompt summarizing architecture, dual themes, all 6 active routes, interactive 3-volume Coffee Book mechanics, 111-drink enriched schema + 114 PNGs + 3 watercolor covers, localStorage stores, git HEAD state, and Tasks 2–4 roadmap.
+2. Updated public README.md with current features, complete folder tree, updated 4-task capstone roadmap table, and theme screenshots.
+3. Verified via git check-ignore -v .local-workflow/MASTER_CONTEXT.md, npm run lint, and npm run build before committing and pushing only public files (.gitignore, README.md, docs/PROMPT.md) to origin/main.
+```

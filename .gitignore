@@ -43,3 +43,6 @@ next-env.d.ts
 
 # raw coffee image staging (processed transparent PNGs live in public/images/coffees/)
 /raw-coffee-images/
+
+# local-only AI handoff & workflow context (never committed)
+/.local-workflow/
