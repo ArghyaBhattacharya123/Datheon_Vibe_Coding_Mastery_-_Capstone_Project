@@ -516,3 +516,19 @@ Prompt 8 — Final Adversarial Security Audit, Production Readiness Check & Verc
 3. Verified npx tsc --noEmit, npm run lint, and npm run build (exit 0), route protection redirects (307 on /journal, /account, /orders), /api/barista guardrails (malformed JSON 400 without stack traces, oversized notes clamped, prompt injection with alcohol/allergen exclusions blocked safely), HTTP security headers + CSP, and 28/28 headless Chrome runs across all 7 routes, 360px/1440px viewports, and Oat Milk/Dark Roast themes with 0 console errors and 0 horizontal overflows.
 4. Created docs/SECURITY_AUDIT.md with transparent PASS / UNRESOLVED findings and updated README.md with setup steps, environment variables, architecture overview, and Vercel deployment instructions.
 ```
+
+
+
+## Part 31 — Conversational AI Barista Chatbot & Natural-Language Cart Actions
+
+```text
+Redesign AI Barista (AiBaristaCard.tsx + /api/barista) into a True Conversational Chatbot with Natural-Language Cart Actions:
+1. Upgraded lib/barista-rules.ts:
+   - Added baristaChatRequestSchema (1..8 turns clamped to 300 chars), longest-phrase drink alias resolver across all 111 COFFEES, parseCartIntentFromMessage() (extracting quantities 1..10 & validating every drink against safeCandidatePool), and recommendChatWithRules() for multi-turn context & safety refusal replies.
+2. Upgraded app/api/barista/route.ts:
+   - Preserves alcohol 18+ opt-in and allergen exclusion gates, atomic consume_ai_quota() cap, privacy-safe error logging, and automatic rules fallback.
+   - Prompts Gemini (@google/genai) to return structured JSON { reply, recommendedSlugs, cartActions }, rejecting any out-of-pool or unsafe slug cleanly.
+3. Replaced the 5-step form in components/menu/AiBaristaCard.tsx with a liquid-glass Barista Chat Window:
+   - Header bar with Gemini/Rules status + compact safety filter pills (Dairy-Free, Egg-Free, Nut-Free, Soy-Free, 18+ Alcoholic Drinks opt-in).
+   - Warm Barista greeting bubble + 4 clickable quick-reply chips, multi-turn message feed, typing indicator ("Barista is checking the roast shelf..."), inline Drink Match Cards (+ Add to Cart & Customize), and automatic Added to Bag confirmation cards syncing brewpath_cart ("brewpath-cart-updated").
+```
