@@ -341,3 +341,19 @@ Major UI & Cart Upgrade — Classic Centered Navbar, Left User Sidebar, Live Qua
    - /account shows user details + saved café preferences (brewpath_preferences).
    - /orders shows mock order history with "Add to Cart" and "Reorder" actions.
 ```
+
+
+## Part 19 — Auth-Aware Navbar Search, /explore Streamlining & Landing Page Scroll Animations
+
+```text
+UI Cleanup, Auth-Aware Navbar Search & Experimental Landing Page Scroll Animations:
+1. Auth-Aware Navbar (components/landing/Navbar.tsx + lib/search.ts):
+   - Signed-out state (!user?.signedIn): hides left Menu button, Cart button, and Navbar search input cleanly; keeps centered Fraunces "Brewpath" wordmark and right SunToggle.
+   - Signed-in state (user?.signedIn): reveals left Menu button, centered "Brewpath", and right controls [Compact Search Bar (responsive toggle icon on < md), Cart icon button with badge, SunToggle]. Typing filters /explore live or navigates smoothly to /explore?q=<query>.
+2. Streamlined /explore (app/explore/page.tsx + components/menu/CoffeeBook.tsx):
+   - Removed the redundant ExploreWorkspaceBar beneath Navbar and removed the duplicate CoffeeBook header search box.
+3. Modular Landing Page Scroll Animations (mounted only in app/page.tsx):
+   - CoffeeZigzagStream.tsx: scroll-linked roasted espresso/caramel S-curve SVG pour trail & splash droplets using CSS tokens in app/globals.css behind content.
+   - CoffeeScrollClock.tsx: fixed liquid-glass circular scroll dial with rotating minimalist iced-latte & tilted straw clock hand and coffee-bean pivot.
+   - Both respect useReducedMotion().
+```

@@ -1,8 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ExploreWorkspaceBar } from "@/components/explore/ExploreWorkspaceBar";
 import { AiBaristaTeaser } from "@/components/landing/AiBaristaTeaser";
 import { Footer } from "@/components/landing/Footer";
 import { CoffeeBook } from "@/components/menu/CoffeeBook";
+import { GlassCard } from "@/components/ui/GlassCard";
 import { BRAND_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -15,8 +16,15 @@ export default function ExplorePage() {
   return (
     <>
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-8 sm:gap-14 sm:px-6 sm:py-12">
-        <ExploreWorkspaceBar />
-        <CoffeeBook />
+        <Suspense
+          fallback={
+            <GlassCard padding="lg">
+              <p className="text-sm text-fg-muted">Opening Coffee Book...</p>
+            </GlassCard>
+          }
+        >
+          <CoffeeBook />
+        </Suspense>
         <AiBaristaTeaser showOrderCta />
       </main>
       <Footer />

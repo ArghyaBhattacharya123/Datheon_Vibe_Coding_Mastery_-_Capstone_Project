@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -9,8 +10,9 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, BookOpen, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CoffeeBookPageCard } from "@/components/menu/CoffeeBookPageCard";
@@ -20,6 +22,12 @@ import {
   type CoffeeCategory,
   type CoffeeEntry,
 } from "@/data/coffees";
+import {
+  getCoffeeSearchQuery,
+  setCoffeeSearchQuery,
+  subscribeCoffeeSearchCommit,
+  useCoffeeSearchQuery,
+} from "@/lib/search";
 
 const VOLUME_META: Record<
   CoffeeCategory,
@@ -66,7 +74,8 @@ export function CoffeeBook() {
   const [drinkIndex, setDrinkIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [flippedSlugs, setFlippedSlugs] = useState<Record<string, boolean>>({});
-  const [query, setQuery] = useState("");
+  const searchParams = useSearchParams();
+  const query = useCoffeeSearchQuery();
   const [volumeSeq, setVolumeSeq] = useState(0);
   const [showVolumeCover, setShowVolumeCover] = useState(false);
   const [volumeAnnouncement, setVolumeAnnouncement] = useState("");
@@ -121,6 +130,78 @@ export function CoffeeBook() {
     () => chapterDrinks.slice(spreadStart, spreadStart + perSpread),
     [chapterDrinks, spreadStart, perSpread],
   );
+
+  const findFirstMatch = useCallback((rawQuery: string): CoffeeEntry | undefined => {
+    const trimmed = rawQuery.trim().toLowerCase();
+    if (!trimmed) return undefined;
+    return COFFEES.find((drink) =>
+      [
+        drink.name,
+        drink.subCategory,
+        drink.description,
+        drink.roast,
+        drink.origin,
+        drink.milk,
+        drink.temperature,
+        drink.body,
+        ...drink.flavorNotes,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(trimmed),
+    );
+  }, []);
+
+  useEffect(() => {
+    const qParam = searchParams.get("q");
+    if (qParam && qParam !== getCoffeeSearchQuery()) {
+      setCoffeeSearchQuery(qParam, true);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    return subscribeCoffeeSearchCommit((nextQuery) => {
+      const firstMatch = findFirstMatch(nextQuery);
+      if (!firstMatch) return;
+      const drinksInCategory = COFFEES.filter(
+        (item) => item.category === firstMatch.category,
+      );
+      const targetIdx = drinksInCategory.findIndex(
+        (item) => item.slug === firstMatch.slug,
+      );
+      if (targetIdx === -1) return;
+
+      setChapter((prevChapter) => {
+        if (firstMatch.category !== prevChapter) {
+          if (coverTimerRef.current) {
+            clearTimeout(coverTimerRef.current);
+          }
+          const meta = COFFEE_CHAPTERS.find(
+            (c) => c.id === firstMatch.category,
+          );
+          const count = COFFEES.filter(
+            (c) => c.category === firstMatch.category,
+          ).length;
+          const vol = VOLUME_META[firstMatch.category];
+          setVolumeSeq((prev) => prev + 1);
+          setShowVolumeCover(true);
+          setVolumeAnnouncement(
+            `Opened ${vol.number}, ${vol.title}, ${count} drinks${meta?.badge ? `, ${meta.badge}` : ""}.`,
+          );
+          coverTimerRef.current = setTimeout(
+            () => {
+              setShowVolumeCover(false);
+              coverTimerRef.current = null;
+            },
+            prefersReducedMotion ? 260 : 720,
+          );
+        }
+        return firstMatch.category;
+      });
+      setSubCategory("all");
+      setDrinkIndex(targetIdx);
+    });
+  }, [findFirstMatch, prefersReducedMotion]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const searchMatches = useMemo(() => {
@@ -298,93 +379,28 @@ export function CoffeeBook() {
     <section
       id="coffee-book"
       aria-labelledby="coffee-book-heading"
-      className="reveal-up scroll-mt-28 overflow-x-clip border-t border-border pt-12"
+      className="reveal-up scroll-mt-28 overflow-x-clip"
     >
       <div role="status" aria-live="polite" className="sr-only">
         {volumeAnnouncement}
       </div>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <BookOpen className="h-4 w-4 text-accent-text" aria-hidden="true" />
-            <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
-              The Coffee Book
-            </p>
-          </div>
-          <h2
-            id="coffee-book-heading"
-            className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
-          >
-            Flip through {COFFEES.length} classic &amp; modern drinks
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-fg-muted sm:text-base">
-            Turn pages by button, swipe, or arrow keys—then flip any drink for
-            roast, ratio, caffeine, bitterness, and allergens.
+      <div className="max-w-2xl">
+        <div className="flex flex-wrap items-center gap-2">
+          <BookOpen className="h-4 w-4 text-accent-text" aria-hidden="true" />
+          <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
+            The Coffee Book
           </p>
         </div>
-
-        {/* Search box */}
-        <form
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (searchMatches.length > 0) {
-              jumpToDrink(searchMatches[0]);
-            }
-          }}
-          className="relative w-full lg:max-w-xs"
+        <h2
+          id="coffee-book-heading"
+          className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
         >
-          <label htmlFor="coffee-book-search" className="sr-only">
-            Search Coffee Book drinks
-          </label>
-          <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted"
-            aria-hidden="true"
-          />
-          <input
-            id="coffee-book-search"
-            type="search"
-            value={query}
-            onChange={(event) => {
-              const nextVal = event.target.value;
-              setQuery(nextVal);
-              const trimmed = nextVal.trim().toLowerCase();
-              if (trimmed) {
-                const firstMatch = COFFEES.find((drink) =>
-                  [
-                    drink.name,
-                    drink.subCategory,
-                    drink.description,
-                    drink.roast,
-                    drink.origin,
-                    drink.milk,
-                    drink.temperature,
-                    drink.body,
-                    ...drink.flavorNotes,
-                  ]
-                    .join(" ")
-                    .toLowerCase()
-                    .includes(trimmed),
-                );
-                if (firstMatch) {
-                  jumpToDrink(firstMatch);
-                }
-              }
-            }}
-            placeholder="Search drink, flavor, or origin..."
-            className="min-h-11 w-full rounded-full border border-border bg-bg-elevated pl-10 pr-10 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear coffee search"
-              className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-fg-muted hover:bg-accent-soft hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-        </form>
+          Flip through {COFFEES.length} classic &amp; modern drinks
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-fg-muted sm:text-base">
+          Turn pages by button, swipe, or arrow keys—or use the search bar above
+          to jump straight to any drink.
+        </p>
       </div>
 
       {/* Chapter tabs */}
@@ -506,7 +522,7 @@ export function CoffeeBook() {
               variant="primary"
               size="sm"
               className="mt-5"
-              onClick={() => setQuery("")}
+              onClick={() => setCoffeeSearchQuery("")}
             >
               Clear search
             </Button>
