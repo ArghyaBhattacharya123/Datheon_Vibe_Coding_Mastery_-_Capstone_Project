@@ -663,3 +663,13 @@ Fix the Blank Dark Flash & Add Smooth 3D Hardcover Close/Open Animation on Volum
 1. Removed the outer AnimatePresence fade-out wrapper during closing so outgoing open pages stay visible underneath while the outgoing volume hardcover folds smoothly shut from the left spine (transformOrigin: "left center", rotateY(-95deg) + opacity: 0 -> rotateY(0deg) + opacity: 1 over 360ms with cubic-bezier(0.22, 1, 0.36, 1)).
 2. Swaps seamlessly in requestAnimationFrame onto the pre-decoded incoming volume hardcover starting closed at rotateY(0deg) and opacity: 1 while the incoming spread sits ready beneath, holds the closed cover for a ~140ms tactile beat, and swings open cleanly from the left spine (rotateY(0deg) -> rotateY(-105deg) with backfaceVisibility: "hidden" and smooth fade-out over 520ms).
 ```
+
+
+
+## Part 42 — Immediate Clicked Volume Hardcover Reveal & Swing-Open Animation
+
+```text
+Show Only the Clicked Volume's Hardcover Cover Reveal & Opening Animation (components/menu/CoffeeBook.tsx):
+1. Removed the outgoing volume closing animation so clicking Hot & Warm, Cold & Iced, or Alcoholic immediately switches active volume state (chapter tab pill, sub-category chips, and Page 1–2 spread underneath) and displays ONLY the clicked volume's hardcover over the stage.
+2. Configured the clicked volume hardcover to start at full opacity (opacity: 1, rotateY(0deg)) with a smooth 240ms settle-in (scale: 0.96 -> 1, y: 8 -> 0, cubic-bezier(0.22, 1, 0.36, 1)), hold briefly for 180ms so the user clearly reads the new cover, and swing open smoothly from the left spine (rotateY(0deg) -> rotateY(-105deg) + smooth fade-out over 500ms, backfaceVisibility: "hidden").
+```

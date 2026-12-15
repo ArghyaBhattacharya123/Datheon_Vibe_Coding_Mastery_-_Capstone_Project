@@ -31,15 +31,13 @@ import {
   useCoffeeSearchQuery,
 } from "@/lib/search";
 
-const CLOSE_PHASE_MS = 360;
-const REDUCED_CLOSE_PHASE_MS = 140;
-const DECODE_CAP_MS = 450;
-const OPEN_HOLD_MS = 140;
-const OPEN_SWING_MS = 520;
-const OPEN_PHASE_MS = OPEN_HOLD_MS + OPEN_SWING_MS;
-const REDUCED_OPEN_PHASE_MS = 200;
+const OPEN_SETTLE_MS = 240;
+const OPEN_HOLD_MS = 180;
+const OPEN_SWING_MS = 500;
+const OPEN_PHASE_MS = OPEN_SETTLE_MS + OPEN_HOLD_MS + OPEN_SWING_MS;
+const REDUCED_OPEN_PHASE_MS = 220;
 
-type VolumeSwitchPhase = "idle" | "closing" | "opening";
+type VolumeSwitchPhase = "idle" | "opening";
 
 const VOLUME_META: Record<
   CoffeeCategory,
@@ -297,63 +295,36 @@ export function CoffeeBook() {
       const meta = COFFEE_CHAPTERS.find((c) => c.id === nextChapter);
       const count = COFFEES.filter((c) => c.category === nextChapter).length;
 
+      void preloadAndDecodeImage(vol.coverImage, { highPriority: true });
+      for (const item of COFFEES.filter(
+        (drink) => drink.category === nextChapter,
+      ).slice(0, 2)) {
+        void preloadAndDecodeImage(
+          getCoffeeImageSrc(item.slug, item.category).src,
+          { highPriority: true },
+        );
+      }
+
       setDirection(nextDir);
+      setChapter(nextChapter);
+      setSubCategory(nextSub);
+      setDrinkIndex(nextIdx);
       setVolumeSeq((prev) => prev + 1);
       setShowVolumeCover(true);
-      setSwitchPhase("closing");
-
-      const closeDelay = new Promise<void>((resolve) => {
-        setTimeout(
-          resolve,
-          prefersReducedMotion ? REDUCED_CLOSE_PHASE_MS : CLOSE_PHASE_MS,
-        );
-      });
-
-      const coverPromise = preloadAndDecodeImage(vol.coverImage, {
-        highPriority: true,
-      });
-      const openingDrinks = COFFEES.filter(
-        (item) => item.category === nextChapter,
-      ).slice(0, 2);
-      const openingPromises = openingDrinks.map((item) =>
-        preloadAndDecodeImage(getCoffeeImageSrc(item.slug, item.category).src, {
-          highPriority: true,
-        }),
+      setSwitchPhase("opening");
+      setVolumeAnnouncement(
+        `Opened ${vol.number}, ${vol.title}, ${count} drinks${meta?.badge ? `, ${meta.badge}` : ""}.`,
       );
 
-      const boundedDecode = Promise.race([
-        Promise.all([coverPromise, ...openingPromises]).then(() => undefined),
-        new Promise<void>((resolve) => setTimeout(resolve, DECODE_CAP_MS)),
-      ]);
-
-      void Promise.all([closeDelay, boundedDecode]).then(() => {
-        if (transitionTokenRef.current !== token) return;
-
-        rafRef.current = requestAnimationFrame(() => {
-          rafRef.current = null;
+      coverTimerRef.current = setTimeout(
+        () => {
           if (transitionTokenRef.current !== token) return;
-
-          setChapter(nextChapter);
-          setSubCategory(nextSub);
-          setDrinkIndex(nextIdx);
-          setVolumeSeq((prev) => prev + 1);
-          setShowVolumeCover(true);
-          setSwitchPhase("opening");
-          setVolumeAnnouncement(
-            `Opened ${vol.number}, ${vol.title}, ${count} drinks${meta?.badge ? `, ${meta.badge}` : ""}.`,
-          );
-
-          coverTimerRef.current = setTimeout(
-            () => {
-              if (transitionTokenRef.current !== token) return;
-              setShowVolumeCover(false);
-              setSwitchPhase("idle");
-              coverTimerRef.current = null;
-            },
-            prefersReducedMotion ? REDUCED_OPEN_PHASE_MS : OPEN_PHASE_MS,
-          );
-        });
-      });
+          setShowVolumeCover(false);
+          setSwitchPhase("idle");
+          coverTimerRef.current = null;
+        },
+        prefersReducedMotion ? REDUCED_OPEN_PHASE_MS : OPEN_PHASE_MS,
+      );
     },
     [prefersReducedMotion],
   );
@@ -750,45 +721,35 @@ export function CoffeeBook() {
                 </AnimatePresence>
               </div>
 
-              {/* Tactile Volume Hardcover Front Cover (Close outgoing cover -> Swap at 0deg -> Hold 140ms -> Swing open 520ms) */}
-              {showVolumeCover && switchPhase !== "idle" && (
+              {/* Tactile Volume Hardcover Reveal (Settle 240ms -> Hold 180ms -> Swing open 500ms) */}
+              {showVolumeCover && switchPhase === "opening" && (
                 <motion.div
-                  key={`cover-${switchPhase}-${chapter}-${volumeSeq}`}
+                  key={`cover-open-${chapter}-${volumeSeq}`}
                   aria-hidden="true"
                   data-volume-cover={chapter}
                   initial={
                     prefersReducedMotion
-                      ? { opacity: switchPhase === "closing" ? 0 : 1 }
-                      : switchPhase === "closing"
-                        ? { rotateY: -95, opacity: 0 }
-                        : { rotateY: 0, opacity: 1 }
+                      ? { opacity: 1 }
+                      : { rotateY: 0, scale: 0.96, y: 8, opacity: 1 }
                   }
                   animate={
                     prefersReducedMotion
-                      ? { opacity: switchPhase === "closing" ? 1 : 0 }
-                      : switchPhase === "closing"
-                        ? { rotateY: 0, opacity: 1 }
-                        : {
-                            rotateY: [0, 0, -78, -105],
-                            opacity: [1, 1, 0.94, 0],
-                          }
+                      ? { opacity: 0 }
+                      : {
+                          rotateY: [0, 0, 0, -82, -105],
+                          scale: [0.96, 1, 1, 1, 1],
+                          y: [8, 0, 0, 0, 0],
+                          opacity: [1, 1, 1, 0.94, 0],
+                        }
                   }
                   transition={
                     prefersReducedMotion
-                      ? {
-                          duration: switchPhase === "closing" ? 0.14 : 0.2,
-                          ease: "easeOut",
+                      ? { duration: 0.22, ease: "easeOut" }
+                      : {
+                          duration: 0.92,
+                          times: [0, 0.26, 0.456, 0.87, 1],
+                          ease: [0.22, 1, 0.36, 1],
                         }
-                      : switchPhase === "closing"
-                        ? {
-                            duration: 0.36,
-                            ease: [0.22, 1, 0.36, 1],
-                          }
-                        : {
-                            duration: 0.66,
-                            times: [0, 0.21, 0.85, 1],
-                            ease: [0.22, 1, 0.36, 1],
-                          }
                   }
                   style={
                     prefersReducedMotion
