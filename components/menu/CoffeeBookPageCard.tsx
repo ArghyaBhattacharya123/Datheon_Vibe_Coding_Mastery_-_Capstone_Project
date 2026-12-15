@@ -182,28 +182,9 @@ export function CoffeeBookPageCard({
     </div>
   );
 
-  const tastingOverview = coffee.detailedDescription ?? coffee.description;
-  const ingredientsList =
-    coffee.ingredients ??
-    (coffee.milk !== "None"
-      ? ["Coffee beans", "Filtered water", coffee.milk]
-      : ["Coffee beans", "Filtered water"]);
-  const dietaryBadge =
-    coffee.dietaryNotes ??
-    (coffee.category === "alcoholic"
-      ? coffee.allergens.length > 0
-        ? `Alcohol · 18+ · Allergens: ${coffee.allergens.join(", ")}`
-        : "Alcohol · 18+"
-      : coffee.allergens.length > 0
-        ? `Allergens: ${coffee.allergens.join(", ")}`
-        : "100% Dairy-Free & Vegan");
-  const customizableList = coffee.customizable ?? [
-    "Roast or shot count",
-    "Milk or plant-based option",
-    "Sweetness level",
-  ];
   const isWarningDietary =
-    dietaryBadge.includes("Allergens") || dietaryBadge.includes("18+");
+    coffee.dietaryNotes.includes("Allergens") ||
+    coffee.dietaryNotes.includes("18+");
 
   const backContent = (
     <div
@@ -238,7 +219,7 @@ export function CoffeeBookPageCard({
       </button>
 
       <p className="shrink-0 text-xs leading-relaxed text-fg-muted">
-        {tastingOverview}
+        {coffee.detailedDescription}
       </p>
 
       <dl className="grid shrink-0 grid-cols-2 gap-1.5 text-[11px] leading-snug">
@@ -282,11 +263,11 @@ export function CoffeeBookPageCard({
                 : "border-border bg-bg-elevated text-fg"
             }`}
           >
-            {dietaryBadge}
+            {coffee.dietaryNotes}
           </span>
         </div>
         <ul className="flex flex-wrap gap-1" aria-label="Ingredients">
-          {ingredientsList.map((item) => (
+          {coffee.ingredients.map((item) => (
             <li
               key={item}
               className="rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[11px] leading-tight text-fg"
@@ -302,7 +283,7 @@ export function CoffeeBookPageCard({
           Customizable
         </span>
         <p className="text-[11px] leading-snug text-fg-muted">
-          {customizableList.join(" · ")}
+          {coffee.customizable.join(" · ")}
         </p>
       </div>
 

@@ -26,10 +26,10 @@ export interface CoffeeEntry {
   body: CoffeeBody;
   milk: string;
   allergens: readonly CoffeeAllergen[];
-  detailedDescription?: string;
-  ingredients?: readonly string[];
-  dietaryNotes?: string;
-  customizable?: readonly string[];
+  detailedDescription: string;
+  ingredients: readonly string[];
+  dietaryNotes: string;
+  customizable: readonly string[];
 }
 
 export interface CoffeeChapter {
@@ -1876,6 +1876,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Lightly whipped heavy cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "The timeless classic—hot brewed coffee stirred with smooth Irish whiskey and brown sugar, topped with a cold float of lightly whipped cream.",
+    ingredients: ["Hot brewed coffee","Irish whiskey","Brown cane sugar","Heavy whipping cream"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Whiskey brand/pour","Sweetness level","Dairy-free coconut cream float"],
   },
   {
     slug: "caffe-corretto",
@@ -1894,6 +1899,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "An Italian after-dinner ritual—a hot shot of espresso 'corrected' with a splash of aromatic grappa, sambuca, or brandy.",
+    ingredients: ["Hot espresso","Grappa, sambuca, or brandy"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free (Sambuca contains anise)",
+    customizable: ["Choice of spirit (grappa, sambuca, or brandy)","Spirit served inside or on the side"],
   },
   {
     slug: "carajillo",
@@ -1912,6 +1922,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A bold Spanish digestif uniting hot espresso with sweet vanilla-citrus Licor 43, brandy, or dark rum.",
+    ingredients: ["Hot espresso","Licor 43 (or Spanish brandy/dark rum)"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Spirit choice (Licor 43, brandy, or rum)","Flambéed or stirred","Lemon twist garnish"],
   },
   {
     slug: "barraquito",
@@ -1930,6 +1945,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Condensed milk & frothed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Tenerife's colorful layered coffee stacking sweet condensed milk, Licor 43, espresso, frothed milk, lemon peel, and cinnamon.",
+    ingredients: ["Sweetened condensed cow's milk","Licor 43","Espresso","Steamed cow's milk","Fresh lemon peel","Ground cinnamon"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Condensed milk sweetness level","Cinnamon garnish removal"],
   },
   {
     slug: "pharisaer",
@@ -1948,6 +1968,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Whipped cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "A cozy Northern German specialty combining strong black coffee, dark rum, and sugar beneath a thick cap of whipped cream.",
+    ingredients: ["Strong brewed black coffee","Dark rum","Cane sugar","Heavy whipped cream"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Sugar level","Whipped cream portion","Decaf coffee base"],
   },
   {
     slug: "rudesheimer-kaffee",
@@ -1966,6 +1991,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Whipped cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "Theatrical and warming—Asbach Uralt brandy and sugar cubes flambéed in the cup, topped with strong coffee and vanilla whipped cream.",
+    ingredients: ["Asbach Uralt German brandy","Sugar cubes","Hot brewed coffee","Heavy whipped cream","Vanilla sugar","Chocolate shavings"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Chocolate shavings removal","Sugar level"],
   },
   {
     slug: "kaisermelange",
@@ -1984,6 +2014,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None (emulsified egg yolk)",
     allergens: ["egg"],
+    detailedDescription:
+      "A rich, velvety Viennese tonic whisking together hot espresso, egg yolk, honey, and warming Cognac or rum.",
+    ingredients: ["Hot espresso","Pasteurized egg yolk","Raw honey","Cognac or dark rum"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Egg",
+    customizable: ["Cognac vs. rum","Honey sweetness level"],
   },
   {
     slug: "fiaker",
@@ -2002,6 +2037,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Whipped cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "Traditional Viennese coffeehouse warmth—sweetened espresso spiked with rum or cherry brandy and crowned with whipped cream.",
+    ingredients: ["Double espresso","Dark rum or kirschwasser (cherry brandy)","Cane sugar","Heavy whipped cream"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Rum vs. cherry brandy","Sweetness level","Whipped cream removal"],
   },
   {
     slug: "cafe-maria-theresia",
@@ -2020,6 +2060,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Whipped cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "Bright, aromatic Viennese coffee infused with orange liqueur and topped with whipped cream and candied orange peel.",
+    ingredients: ["Hot brewed coffee or double espresso","Orange liqueur (Cointreau or Grand Marnier)","Heavy whipped cream","Orange zest/peel"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Whipped cream removal","Decaf coffee base"],
   },
   {
     slug: "spanish-coffee-flamed",
@@ -2038,6 +2083,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Whipped cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "Caramelized sugar-rimmed glass filled with flamed overproof rum, triple sec, Kahlúa, hot coffee, and whipped cream.",
+    ingredients: ["Overproof rum","Triple sec","Kahlúa coffee liqueur","Hot brewed coffee","Cane sugar","Heavy whipped cream","Nutmeg"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Nutmeg garnish removal","Whipped cream removal"],
   },
   {
     slug: "mexican-coffee",
@@ -2056,6 +2106,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Whipped cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "Warming hot coffee spiked with smooth tequila and Kahlúa, finished with whipped cream and a dusting of cinnamon.",
+    ingredients: ["Hot brewed coffee","Reposado or añejo tequila","Kahlúa coffee liqueur","Heavy whipped cream","Ground cinnamon"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Blanco vs. reposado tequila","Cinnamon or whipped cream removal"],
   },
   {
     slug: "kentucky-coffee",
@@ -2074,6 +2129,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Heavy cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "Rich, oaky bourbon whiskey stirred into hot brewed coffee and topped with a silky layer of cream.",
+    ingredients: ["Hot brewed coffee","Kentucky bourbon whiskey","Brown sugar or maple syrup","Heavy whipping cream"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Sweetness level","Cream floated or stirred in"],
   },
   {
     slug: "highland-gaelic-coffee",
@@ -2092,6 +2152,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Heavy cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "A smoky, warming variation of Irish Coffee crafted with Scotch whisky, brown sugar, hot coffee, and whipped cream.",
+    ingredients: ["Hot brewed coffee","Scotch whisky","Brown cane sugar","Heavy whipping cream"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Blended vs. single malt Scotch","Sweetness level"],
   },
   {
     slug: "cafe-royale",
@@ -2110,6 +2175,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Classic French tableside drama—a brandy-soaked sugar cube is ignited on a spoon and melted into hot black coffee.",
+    ingredients: ["Hot brewed black coffee","Cognac or brandy","Sugar cube"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Decaf coffee base","Splash of cream on the side"],
   },
   {
     slug: "cafe-brulot",
@@ -2128,6 +2198,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "New Orleans' spiced showstopper blending hot coffee with flambéed Cognac, orange peel, cloves, and cinnamon.",
+    ingredients: ["Hot dark-roast coffee","Cognac","Triple sec","Fresh orange peel","Whole cloves","Cinnamon stick","Sugar cubes"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Sweetness level","Decaf coffee base"],
   },
   {
     slug: "kafi-luz",
@@ -2146,6 +2221,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A crisp Swiss Alpine favorite mixing light black coffee with sugar and aromatic pear or apple schnapps.",
+    ingredients: ["Hot light-brewed black coffee","Träsch (Swiss pear or apple fruit brandy/schnapps)","Cane sugar"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Sugar level","Pear vs. apple schnapps"],
   },
   {
     slug: "amaretto-coffee",
@@ -2164,6 +2244,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Whipped cream",
     allergens: ["dairy", "nuts"],
+    detailedDescription:
+      "Sweet, nutty, and comforting—hot coffee enriched with almond-flavored Amaretto liqueur and crowned with whipped cream.",
+    ingredients: ["Hot brewed coffee","Amaretto liqueur","Heavy whipped cream","Optional sliced almonds"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy, Tree Nuts (almonds)",
+    customizable: ["Sliced almond garnish removal","Whipped cream removal"],
   },
   {
     slug: "baileys-coffee",
@@ -2182,6 +2267,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Irish cream liqueur (dairy)",
     allergens: ["dairy"],
+    detailedDescription:
+      "Smooth, creamy, and effortless—hot brewed coffee blended with velvety Baileys Irish Cream liqueur.",
+    ingredients: ["Hot brewed coffee","Baileys Irish Cream (Irish whiskey, dairy cream, cocoa extract, sugar)"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Extra whipped cream topping","Decaf coffee base","Dairy-free Baileys Almande swap (contains Tree Nuts)"],
   },
   {
     slug: "nutty-irishman",
@@ -2200,6 +2290,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Irish cream liqueur (dairy)",
     allergens: ["dairy", "nuts"],
+    detailedDescription:
+      "A rich, toasted-hazelnut and cream indulgence uniting hot coffee with both Baileys Irish Cream and Frangelico.",
+    ingredients: ["Hot brewed coffee (or espresso & steamed milk)","Baileys Irish Cream","Frangelico hazelnut liqueur","Whipped cream"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy, Tree Nuts (hazelnuts)",
+    customizable: ["Whipped cream removal","Decaf coffee base"],
   },
   {
     slug: "keoke-coffee",
@@ -2218,6 +2313,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Whipped cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "Deeply chocolaty and warming—hot coffee blended with brandy, dark crème de cacao, and Kahlúa, topped with whipped cream.",
+    ingredients: ["Hot brewed coffee","Brandy","Dark crème de cacao","Kahlúa coffee liqueur","Heavy whipped cream"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Whipped cream removal","Decaf coffee base"],
   },
   {
     slug: "cafe-com-cheirinho",
@@ -2236,6 +2336,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A bold Portuguese espresso 'with a little scent'—spiked with a splash of traditional grape pomace brandy.",
+    ingredients: ["Hot espresso","Aguardente (Portuguese grape brandy)"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Spirit pour amount","Sugar packet on the side"],
   },
 
   // Sub-chapter: Cold & Shaken Alcoholic Coffees (13)
@@ -2256,6 +2361,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Sleek, velvety, and energizing—freshly pulled espresso shaken hard with vodka and coffee liqueur for a rich, creamy foam top.",
+    ingredients: ["Fresh espresso","Vodka","Coffee liqueur (Kahlúa)","Simple syrup","Three roasted coffee beans (garnish)"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Sweetness level","Decaf espresso","Vanilla vodka swap"],
   },
   {
     slug: "black-russian",
@@ -2274,6 +2384,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Bold, spirit-forward, and crisp—vodka and rich coffee liqueur stirred and served over ice.",
+    ingredients: ["Vodka","Coffee liqueur (Kahlúa)","Ice"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Served on the rocks or neat","Splash of cola (Dirty Black Russian)"],
   },
   {
     slug: "white-russian",
@@ -2292,6 +2407,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Heavy cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "Velvety and indulgent—vodka and coffee liqueur over ice, finished with a rich pour of heavy cream.",
+    ingredients: ["Vodka","Coffee liqueur (Kahlúa)","Heavy cream or whole milk","Ice"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Oat or almond milk swap (vegan)","Layered or stirred"],
   },
   {
     slug: "cold-brew-old-fashioned",
@@ -2310,6 +2430,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Smooth, complex, and smoky—cold brew stirred with bourbon, maple syrup, and aromatic bitters over a large ice cube.",
+    ingredients: ["Cold brew coffee concentrate","Kentucky bourbon whiskey","Maple syrup or simple syrup","Angostura bitters","Orange peel twist"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Sweetness level","Rye whiskey swap","Brandied cherry garnish"],
   },
   {
     slug: "iced-carajillo",
@@ -2328,6 +2453,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Espresso and sweet vanilla-citrus Licor 43 shaken vigorously with ice until frothy and golden.",
+    ingredients: ["Fresh espresso","Licor 43","Ice"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Served over ice or strained up","Decaf espresso"],
   },
   {
     slug: "revolver",
@@ -2346,6 +2476,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A bold, aromatic twist on a Manhattan combining bourbon, coffee liqueur, and bright orange bitters.",
+    ingredients: ["Bourbon whiskey","Coffee liqueur","Orange bitters","Flamed orange peel garnish"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Rye whiskey swap","Served up or on a large ice cube"],
   },
   {
     slug: "mudslide",
@@ -2364,6 +2499,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Irish cream & heavy cream/ice cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "A rich, dessert-like cocktail blending vodka, coffee liqueur, and Irish cream into a smooth, chocolaty treat.",
+    ingredients: ["Vodka","Coffee liqueur (Kahlúa)","Baileys Irish Cream","Heavy cream (or vanilla ice cream)","Chocolate syrup"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Shaken over ice vs. frozen blended","Chocolate drizzle removal"],
   },
   {
     slug: "bushwacker",
@@ -2382,6 +2522,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Milk & cream of coconut",
     allergens: ["dairy"],
+    detailedDescription:
+      "A frosty, tropical vacation in a glass—blending dark rum, coffee liqueur, chocolate, and creamy coconut with ice.",
+    ingredients: ["Dark rum","Coffee liqueur (Kahlúa)","Dark crème de cacao","Cream of coconut","Whole milk","Ice","Grated nutmeg"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy, Tree Nuts (coconut)",
+    customizable: ["Nutmeg garnish removal","Whipped cream topping"],
   },
   {
     slug: "espresso-margarita",
@@ -2400,6 +2545,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Zesty citrus meets roasted espresso—tequila, fresh espresso, coffee liqueur, and orange liqueur shaken crisp over ice.",
+    ingredients: ["Reposado or blanco tequila","Fresh espresso","Coffee liqueur","Triple sec/Cointreau","Fresh lime juice","Agave nectar","Ice"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Salted or chili-salt rim","Sweetness level","Decaf espresso"],
   },
   {
     slug: "coffee-negroni",
@@ -2418,6 +2568,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Bittersweet and complex—gin, Campari, and sweet vermouth infused with roasted coffee notes.",
+    ingredients: ["Gin","Campari","Sweet vermouth","Cold brew coffee or coffee-infused vermouth","Orange peel twist"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Cold brew intensity","Grapefruit twist swap"],
   },
   {
     slug: "b-52",
@@ -2436,6 +2591,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Irish cream liqueur (dairy)",
     allergens: ["dairy"],
+    detailedDescription:
+      "A visually striking, sweet layered shooter stacking coffee liqueur, Irish cream, and orange liqueur.",
+    ingredients: ["Kahlúa coffee liqueur","Baileys Irish Cream","Grand Marnier orange liqueur"],
+    dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
+    customizable: ["Served chilled or gently layered at room temperature"],
   },
   {
     slug: "mind-eraser",
@@ -2454,6 +2614,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Crisp, fizzy, and bold—vodka, coffee liqueur, and club soda layered over ice and sipped from the bottom up.",
+    ingredients: ["Vodka","Coffee liqueur (Kahlúa)","Chilled club soda","Ice"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Flavored vodka (vanilla or espresso)","Extra club soda"],
   },
   {
     slug: "sicilian",
@@ -2472,5 +2637,10 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Herbal, bittersweet, and aromatic—sweet vermouth, Italian amaro, coffee liqueur, and fresh espresso shaken over ice.",
+    ingredients: ["Sweet vermouth","Italian amaro (e.g., Averna or Montenegro)","Coffee liqueur","Fresh espresso","Ice","Lemon twist"],
+    dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
+    customizable: ["Decaf espresso","Orange twist swap"],
   },
 ] as const;

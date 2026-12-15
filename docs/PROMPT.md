@@ -300,3 +300,11 @@ Part B — Update all 48 Hot & Warm coffees in data/coffees.ts with exact detail
 Master Prompt (Part 2 of 3 — Update All 29 Cold & Iced Coffees in data/coffees.ts):
 Updated all 29 entries in category: "cold" (iced-coffee through coffee-smoothie) inside data/coffees.ts with exact detailedDescription, ingredients, dietaryNotes, and customizable fields while preserving all existing slugs and image paths.
 ```
+
+
+## Part 16 — Enriched Alcoholic Coffees Data (3 of 3) & Complete 111/111 Schema Validation
+
+```text
+Master Prompt (Part 3 of 3 — Update All 34 Alcoholic Coffees & Final QA):
+Updated all 34 entries in category: "alcoholic" (irish-coffee through sicilian) inside data/coffees.ts with exact detailedDescription, ingredients, dietaryNotes (surfacing Alcohol · 18+ alongside Dairy, Egg, or Tree Nuts where applicable), and customizable arrays. Made all four enriched fields required on CoffeeEntry in data/coffees.ts, verified 111/111 catalog completion, tested across Hot & Warm, Cold & Iced, and Alcoholic at 360px and 1440px in both Oat Milk and Dark Roast themes, ran npm run lint and npm run build, and committed/pushed to main.
+```
