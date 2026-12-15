@@ -466,3 +466,18 @@ Prompt 5 — Build Deterministic Rules-Based AI Barista (lib/barista-rules.ts + 
 2. Created app/api/barista/route.ts validating JSON with Zod, calling recommendWithRules(), and persisting recommendations with source: "rules" when authenticated via lib/supabase/server.ts.
 3. Built components/menu/AiBaristaCard.tsx on app/explore/page.tsx with mood pills, temperature/caffeine toggles, Dairy/Egg/Nut/Soy exclusion chips, explicit 18+ alcohol opt-in + confirmation checkbox, 300-char taste note field, <CoffeeVisual/> result card, "Order This Match", "Add to Cart", "Save to Journal", and 2 safe runner-up pills.
 ```
+
+
+
+## Part 28 — Task 2 Prompt 6: Server-Side Gemini AI Barista (`@google/genai`), Atomic Quota & Safe Fallback
+
+```text
+Prompt 6 — Upgrade /api/barista with Server-Side Gemini (@google/genai), Daily Quota & Safe Fallback:
+1. Installed @google/genai and configured server-only GEMINI_API_KEY and GEMINI_MODEL ("gemini-2.5-flash") inside app/api/barista/route.ts without ever exposing secrets to the client bundle.
+2. Upgraded app/api/barista/route.ts:
+   - Step 1: Always runs recommendWithRules(preferences) first to obtain deterministic fallback and pre-filtered safeCandidatePool (ranked highest first).
+   - Step 2: Checks authenticated Supabase session and calls consume_ai_quota() atomically; signed-out guests or quota-exhausted users fall back seamlessly to source: "rules".
+   - Step 3 & 4: Sends up to top 25 compact safe candidates + sanitized preferences to Gemini with strict JSON schema output and 8000ms abort timeout; validates returned selectedSlug against safeCandidatePool so invalid, timed-out, or prompt-injected outputs automatically fall back to Rules Barista.
+   - Step 5: Logs only error type/code on fallback (zero user notes/prompts/keys) and persists final recommendation row (source: "gemini" | "rules") to Supabase recommendations.
+3. Updated components/menu/AiBaristaCard.tsx to display the Gemini Barista vs. Rules Barista badge, remaining daily AI picks, and safe fallback status note.
+```

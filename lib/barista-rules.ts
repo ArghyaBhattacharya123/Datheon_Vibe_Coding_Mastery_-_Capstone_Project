@@ -387,6 +387,6 @@ export function recommendWithRules(
     alternatives,
     explanation,
     source: "rules",
-    safeCandidatePool: pool,
+    safeCandidatePool: ranked.map((item) => item.coffee),
   };
 }

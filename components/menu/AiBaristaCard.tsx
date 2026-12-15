@@ -32,8 +32,11 @@ interface ServerBaristaResponse {
   primary: CoffeeEntry;
   alternatives: CoffeeEntry[];
   explanation: string;
+  source: "gemini" | "rules";
   safeCount: number;
   recommendationId: string | null;
+  remainingQuota: number | null;
+  statusNote: string | null;
 }
 
 const TEMPERATURE_OPTIONS: readonly {
@@ -125,8 +128,11 @@ export function AiBaristaCard() {
           primary: liveRulesResult.primary,
           alternatives: liveRulesResult.alternatives,
           explanation: liveRulesResult.explanation,
+          source: "rules" as const,
           safeCount: liveRulesResult.safeCandidatePool.length,
           recommendationId: null,
+          remainingQuota: null,
+          statusNote: null,
         };
 
   const primaryCoffee = activeMatch.primary;
@@ -167,8 +173,11 @@ export function AiBaristaCard() {
         primary?: CoffeeEntry;
         alternatives?: CoffeeEntry[];
         explanation?: string;
+        source?: "gemini" | "rules";
         safeCount?: number;
         recommendationId?: string | null;
+        remainingQuota?: number | null;
+        statusNote?: string | null;
         error?: string;
       };
 
@@ -186,9 +195,15 @@ export function AiBaristaCard() {
         primary: payload.primary,
         alternatives: payload.alternatives ?? [],
         explanation: payload.explanation ?? liveRulesResult.explanation,
+        source: payload.source === "gemini" ? "gemini" : "rules",
         safeCount:
           payload.safeCount ?? liveRulesResult.safeCandidatePool.length,
         recommendationId: payload.recommendationId ?? null,
+        remainingQuota:
+          typeof payload.remainingQuota === "number"
+            ? payload.remainingQuota
+            : null,
+        statusNote: payload.statusNote ?? null,
       });
     } catch {
       setApiError(
@@ -256,9 +271,9 @@ export function AiBaristaCard() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Sparkles className="h-4 w-4 text-accent-text" aria-hidden="true" />
             <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
-              Safety-First Barista Engine
+              AI Barista Engine
             </p>
-            <Chip variant="accent">Rules Mode · Deterministic</Chip>
+            <Chip variant="accent">Gemini + Rules Safety Gate</Chip>
           </div>
           <h2
             id="ai-barista-heading"
@@ -467,12 +482,26 @@ export function AiBaristaCard() {
             data-drink-slug={primaryCoffee.slug}
             data-drink-category={primaryCoffee.category}
             data-safe-count={activeMatch.safeCount}
+            data-match-source={activeMatch.source}
             className="editorial-card min-w-0 rounded-2xl p-5 sm:p-6 lg:col-span-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium uppercase tracking-widest text-accent-text">
-                Recommended Match
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <Chip
+                  variant={
+                    activeMatch.source === "gemini" ? "accent" : "outline"
+                  }
+                >
+                  {activeMatch.source === "gemini"
+                    ? "Gemini Barista"
+                    : "Rules Barista"}
+                </Chip>
+                {activeMatch.remainingQuota !== null && (
+                  <span className="text-[11px] font-medium text-fg-muted">
+                    {activeMatch.remainingQuota}/20 daily AI picks left
+                  </span>
+                )}
+              </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <Chip variant="outline">
                   {primaryCoffee.temperature === "hot" ? "Hot & Warm" : "Cold & Iced"}
@@ -482,6 +511,12 @@ export function AiBaristaCard() {
                 </Chip>
               </div>
             </div>
+
+            {activeMatch.statusNote && (
+              <p className="mt-2 text-xs text-fg-muted">
+                {activeMatch.statusNote}
+              </p>
+            )}
 
             <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
               <CoffeeVisual
