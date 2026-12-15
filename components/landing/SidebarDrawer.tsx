@@ -17,7 +17,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { fetchIsCurrentUserAdmin } from "@/lib/admin";
+import { resolveAdminStatusOnClient } from "@/lib/admin";
 import { signOutUser, useSupabaseUser } from "@/lib/auth";
 import { getCartTotalCount, useCart } from "@/lib/cart";
 import { cn } from "@/lib/cn";
@@ -53,7 +53,7 @@ export function SidebarDrawer({
       };
     }
 
-    void fetchIsCurrentUserAdmin().then((ok) => {
+    void resolveAdminStatusOnClient().then((ok) => {
       if (active) setIsAdmin(ok);
     });
     return () => {
@@ -131,7 +131,7 @@ export function SidebarDrawer({
 
   const accountLinks = [
     ...(isAdmin
-      ? [{ label: "Admin Console", href: "/admin", icon: ShieldCheck }]
+      ? [{ label: "Admin Dashboard", href: "/admin", icon: ShieldCheck }]
       : []),
     { label: "Brew Journal", href: "/journal", icon: NotebookPen },
     { label: "My Account", href: "/account", icon: User },

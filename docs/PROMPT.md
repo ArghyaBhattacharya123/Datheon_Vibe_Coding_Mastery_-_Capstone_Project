@@ -613,3 +613,14 @@ Build Single-Admin Account Lock (Create Account as Admin) & /admin Data Manageme
 3. Updated components/landing/AuthGatewayCard.tsx and app/auth/callback/route.ts: shows "Create Account as Admin" checkbox on the Create Account tab ONLY while is_admin_slot_available() returns true; handles both immediate-session claim_admin_role() and email-confirmation cookie claim handoff in /auth/callback; routes signed-in admins to /admin on Sign In and reveals "Admin Console" in SidebarDrawer.tsx strictly when check_is_current_admin() is true.
 4. Protected /admin in lib/supabase/proxy.ts and app/admin/page.tsx (redirecting non-admin and logged-out visitors to /), implemented server-verified app/api/admin/{overview,cleanup,users/[id],self}/route.ts, and built components/admin/AdminDashboardWorkspace.tsx (Storage & Activity Overview, Orders/History Cleanup, User Management with self-delete protection, and Delete Admin Account slot reset).
 ```
+
+
+
+## Part 38 — Persistent requested_admin Claim Flow & Sidebar "Admin Dashboard" Rename
+
+```text
+Fix Email-Confirmation Admin Claim Flow & Rename Sidebar Link to "Admin Dashboard":
+1. Persisted requested_admin: true inside Supabase Auth options.data during Create Account when "Create Account as Admin" is checked (lib/auth.ts, AuthGatewayCard.tsx). Added resolveAdminStatusOnClient() in lib/admin.ts and updated app/auth/callback/route.ts, AuthGatewayCard.tsx (Sign In & Sign Up), and SidebarDrawer.tsx so any pending requested_admin: true account atomically invokes claim_admin_role(), clears requested_admin: false, evaluates check_is_current_admin(), and directs the admin to /admin.
+2. Populated public.admin_registry via Supabase MCP for the existing confirmed initial account (8fc2e740-0c0d-4f94-beab-b5d1edb649fa / arghyapersonalhandel@gmail.com) so is_admin_slot_available() immediately returns false and "Create Account as Admin" is hidden until the admin deletes their account.
+3. Renamed the admin link in SidebarDrawer.tsx from "Admin Console" to "Admin Dashboard" (/admin), rendered strictly when check_is_current_admin() returns true.
+```

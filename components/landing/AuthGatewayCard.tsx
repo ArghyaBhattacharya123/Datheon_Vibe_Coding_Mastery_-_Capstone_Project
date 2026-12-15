@@ -8,7 +8,7 @@ import { Chip } from "@/components/ui/Chip";
 import { GlassCard } from "@/components/ui/GlassCard";
 import {
   fetchIsAdminSlotAvailable,
-  fetchIsCurrentUserAdmin,
+  resolveAdminStatusOnClient,
 } from "@/lib/admin";
 import { signInSchema, signUpSchema } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
@@ -173,7 +173,7 @@ export function AuthGatewayCard() {
           return;
         }
 
-        const isAdmin = await fetchIsCurrentUserAdmin();
+        const isAdmin = await resolveAdminStatusOnClient();
         router.push(isAdmin ? "/admin" : "/explore");
         router.refresh();
         return;
@@ -194,6 +194,7 @@ export function AuthGatewayCard() {
         options: {
           data: {
             full_name: values.name.trim(),
+            ...(wantsAdminClaim ? { requested_admin: true } : {}),
           },
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
@@ -212,19 +213,13 @@ export function AuthGatewayCard() {
       if (data.session) {
         document.cookie =
           "brewpath_pending_admin_claim=; Path=/; Max-Age=0; SameSite=Lax";
-        let claimed = false;
-
-        if (wantsAdminClaim) {
-          const { data: claimOk } = await supabase.rpc("claim_admin_role");
-          claimed = claimOk === true;
-          const stillOpen = await fetchIsAdminSlotAvailable();
-          setAdminSlotAvailable(stillOpen);
-          if (!stillOpen) {
-            setClaimAdmin(false);
-          }
+        const isAdmin = await resolveAdminStatusOnClient();
+        const stillOpen = await fetchIsAdminSlotAvailable();
+        setAdminSlotAvailable(stillOpen);
+        if (!stillOpen) {
+          setClaimAdmin(false);
         }
 
-        const isAdmin = claimed || (await fetchIsCurrentUserAdmin());
         router.push(isAdmin ? "/admin" : "/explore");
         router.refresh();
         return;

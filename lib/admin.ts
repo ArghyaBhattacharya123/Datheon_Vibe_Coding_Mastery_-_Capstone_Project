@@ -138,3 +138,31 @@ export async function fetchIsCurrentUserAdmin(): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * If the signed-in user opted into `requested_admin: true` during email-verified sign-up,
+ * attempts to atomically claim the single-admin slot, clears the pending metadata flag,
+ * and returns whether the current user is the active admin.
+ */
+export async function resolveAdminStatusOnClient(): Promise<boolean> {
+  try {
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return false;
+
+    if (user.user_metadata?.requested_admin === true) {
+      await supabase.rpc("claim_admin_role");
+      await supabase.auth.updateUser({ data: { requested_admin: false } });
+    }
+
+    const { data: isAdmin, error } = await supabase.rpc(
+      "check_is_current_admin",
+    );
+    if (error) return false;
+    return isAdmin === true;
+  } catch {
+    return false;
+  }
+}

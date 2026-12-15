@@ -22,11 +22,21 @@ export async function GET(request: Request) {
 
     if (!error) {
       const cookieStore = await cookies();
-      const wantsAdminClaim =
+      const hasCookieClaim =
         cookieStore.get(PENDING_ADMIN_COOKIE)?.value === "1";
 
-      if (wantsAdminClaim) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      const hasMetadataClaim = user?.user_metadata?.requested_admin === true;
+
+      if (hasCookieClaim || hasMetadataClaim) {
         await supabase.rpc("claim_admin_role");
+        if (hasMetadataClaim) {
+          await supabase.auth.updateUser({
+            data: { requested_admin: false },
+          });
+        }
       }
 
       const { data: isAdmin } = await supabase.rpc("check_is_current_admin");
