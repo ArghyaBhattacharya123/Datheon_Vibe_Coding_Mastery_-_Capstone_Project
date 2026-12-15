@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_ROUTES = ["/journal", "/account", "/orders"];
+const PROTECTED_ROUTES = ["/journal", "/account", "/orders", "/admin"];
 
 /**
  * Refreshes the Supabase auth session on incoming requests and redirects
@@ -50,11 +50,32 @@ export async function updateSession(request: NextRequest) {
   );
 
   if (!claims && isProtected) {
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      url.hash = "";
+      return NextResponse.redirect(url);
+    }
+
     const url = request.nextUrl.clone();
     url.pathname = "/";
     url.searchParams.set("redirectedFrom", pathname);
     url.hash = "auth-gateway";
     return NextResponse.redirect(url);
+  }
+
+  if (claims && (pathname === "/admin" || pathname.startsWith("/admin/"))) {
+    const { data: isAdmin, error: adminError } = await supabase.rpc(
+      "check_is_current_admin"
+    );
+    if (adminError || isAdmin !== true) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      url.hash = "";
+      return NextResponse.redirect(url);
+    }
   }
 
   return supabaseResponse;

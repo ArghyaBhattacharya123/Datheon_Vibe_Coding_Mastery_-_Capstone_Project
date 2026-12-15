@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -11,11 +11,13 @@ import {
   LogOut,
   NotebookPen,
   ReceiptText,
+  ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
   User,
   X,
 } from "lucide-react";
+import { fetchIsCurrentUserAdmin } from "@/lib/admin";
 import { signOutUser, useSupabaseUser } from "@/lib/auth";
 import { getCartTotalCount, useCart } from "@/lib/cart";
 import { cn } from "@/lib/cn";
@@ -36,8 +38,28 @@ export function SidebarDrawer({
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion() ?? false;
   const { user } = useSupabaseUser();
+  const [isAdmin, setIsAdmin] = useState(false);
   const cartItems = useCart();
   const cartCount = getCartTotalCount(cartItems);
+
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      Promise.resolve().then(() => {
+        if (active) setIsAdmin(false);
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    void fetchIsCurrentUserAdmin().then((ok) => {
+      if (active) setIsAdmin(ok);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -108,6 +130,9 @@ export function SidebarDrawer({
   ];
 
   const accountLinks = [
+    ...(isAdmin
+      ? [{ label: "Admin Console", href: "/admin", icon: ShieldCheck }]
+      : []),
     { label: "Brew Journal", href: "/journal", icon: NotebookPen },
     { label: "My Account", href: "/account", icon: User },
     { label: "My Orders", href: "/orders", icon: ReceiptText },

@@ -1,5 +1,8 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+
+const PENDING_ADMIN_COOKIE = "brewpath_pending_admin_claim";
 
 /**
  * Exchanges Supabase email confirmation codes for a persisted SSR cookie session.
@@ -18,11 +21,28 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+      const cookieStore = await cookies();
+      const wantsAdminClaim =
+        cookieStore.get(PENDING_ADMIN_COOKIE)?.value === "1";
+
+      if (wantsAdminClaim) {
+        await supabase.rpc("claim_admin_role");
+      }
+
+      const { data: isAdmin } = await supabase.rpc("check_is_current_admin");
+      if (isAdmin === true) {
+        next = "/admin";
+      }
+
+      const response = NextResponse.redirect(`${origin}${next}`);
+      response.cookies.delete(PENDING_ADMIN_COOKIE);
+      return response;
     }
   }
 
-  return NextResponse.redirect(
+  const errorResponse = NextResponse.redirect(
     `${origin}/?authError=confirmation_failed#auth-gateway`
   );
+  errorResponse.cookies.delete(PENDING_ADMIN_COOKIE);
+  return errorResponse;
 }

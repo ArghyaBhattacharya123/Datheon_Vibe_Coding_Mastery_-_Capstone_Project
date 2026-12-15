@@ -601,3 +601,15 @@ Fix /orders Date.now() Prerender Error, Remove Volume Subtitle Line & Scrub Hyph
 2. Removed the chapter subtitle paragraph beside the Volume tabs in components/menu/CoffeeBook.tsx while keeping hardcover cover metadata intact.
 3. Scrubbed all hyphens (-), en-dashes (–), and em-dashes (—) across all 111 drink entries in data/coffees.ts (preserving numeric ratios like 1:2 / 1:1 and gram/milliliter units like 18g, 30ml, 150ml) and updated CAFFEINE_LABELS.none ("Caffeine free") in CoffeeBookPageCard.tsx, updating lib/barista-rules.ts (/dairy[\s-]+free/ and /half[\s-]+and[\s-]+half/) so allergen safety checks remain 100% intact.
 ```
+
+
+
+## Part 37 — Single-Admin Account Lock & /admin Data Management Dashboard
+
+```text
+Build Single-Admin Account Lock (Create Account as Admin) & /admin Data Management Dashboard:
+1. Applied supabase/migrations/005_single_admin.sql via Supabase MCP defining public.admin_registry (singleton_key boolean primary key default true check (singleton_key = true), admin_user_id uuid unique not null references auth.users(id) on delete cascade, admin_email text not null, created_at timestamptz default now()) with RLS enabled and direct anon/authenticated writes revoked.
+2. Added SECURITY DEFINER RPCs (set search_path = public): is_admin_slot_available() (anon, authenticated), claim_admin_role() (authenticated only, atomic insert on conflict do nothing), check_is_current_admin() (authenticated only), plus admin-locked admin_get_dashboard(), admin_delete_record(), admin_clear_history(), admin_delete_user(), and admin_delete_self() RPCs so all user/history/self-deletion works cleanly via @supabase/ssr without referencing any elevated key in application code (per AGENTS.md).
+3. Updated components/landing/AuthGatewayCard.tsx and app/auth/callback/route.ts: shows "Create Account as Admin" checkbox on the Create Account tab ONLY while is_admin_slot_available() returns true; handles both immediate-session claim_admin_role() and email-confirmation cookie claim handoff in /auth/callback; routes signed-in admins to /admin on Sign In and reveals "Admin Console" in SidebarDrawer.tsx strictly when check_is_current_admin() is true.
+4. Protected /admin in lib/supabase/proxy.ts and app/admin/page.tsx (redirecting non-admin and logged-out visitors to /), implemented server-verified app/api/admin/{overview,cleanup,users/[id],self}/route.ts, and built components/admin/AdminDashboardWorkspace.tsx (Storage & Activity Overview, Orders/History Cleanup, User Management with self-delete protection, and Delete Admin Account slot reset).
+```
