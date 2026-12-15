@@ -15,7 +15,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { clearMockUser, useMockUser } from "@/lib/auth";
+import { signOutUser, useSupabaseUser } from "@/lib/auth";
 import { getCartTotalCount, useCart } from "@/lib/cart";
 import { cn } from "@/lib/cn";
 import { BRAND_NAME } from "@/lib/site";
@@ -34,7 +34,7 @@ export function SidebarDrawer({
   const pathname = usePathname();
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion() ?? false;
-  const user = useMockUser();
+  const { user } = useSupabaseUser();
   const cartItems = useCart();
   const cartCount = getCartTotalCount(cartItems);
 
@@ -87,10 +87,11 @@ export function SidebarDrawer({
     });
   }
 
-  function handleSignOut() {
-    clearMockUser();
+  async function handleSignOut() {
+    await signOutUser();
     onClose();
     router.push("/");
+    router.refresh();
   }
 
   const primaryLinks = [

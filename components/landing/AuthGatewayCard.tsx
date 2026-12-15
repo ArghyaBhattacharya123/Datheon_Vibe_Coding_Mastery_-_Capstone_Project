@@ -1,17 +1,13 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, KeyRound, Sparkles } from "lucide-react";
+import { ArrowRight, KeyRound, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { GlassCard } from "@/components/ui/GlassCard";
-import {
-  deriveDisplayNameFromEmail,
-  saveMockUser,
-  signInSchema,
-  signUpSchema,
-} from "@/lib/auth";
+import { signInSchema, signUpSchema } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/cn";
 
 type AuthMode = "signin" | "signup";
@@ -37,11 +33,24 @@ export function AuthGatewayCard() {
   const [mode, setMode] = useState<AuthMode>("signin");
   const [values, setValues] = useState<AuthValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("authError") === "confirmation_failed") {
+      Promise.resolve().then(() => {
+        setAuthError(
+          "Your email verification link expired or could not be verified. Please sign in or create an account again.",
+        );
+      });
+    }
+  }, []);
 
   function validateSingleField(field: AuthField, nextValues: AuthValues) {
     if (mode === "signin" && field === "name") return undefined;
@@ -88,9 +97,11 @@ export function AuthGatewayCard() {
   function handleSwitchMode(nextMode: AuthMode) {
     setMode(nextMode);
     setErrors({});
+    setAuthError(null);
+    setConfirmationEmail(null);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
 
@@ -118,28 +129,63 @@ export function AuthGatewayCard() {
     }
 
     setErrors({});
+    setAuthError(null);
     setSubmitting(true);
 
-    const displayName =
-      mode === "signup"
-        ? values.name.trim()
-        : deriveDisplayNameFromEmail(values.email);
+    try {
+      const supabase = createClient();
+      const trimmedEmail = values.email.trim();
 
-    saveMockUser({
-      name: displayName,
-      email: values.email.trim(),
-    });
-    router.push("/explore");
-  }
+      if (mode === "signin") {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: trimmedEmail,
+          password: values.password,
+        });
 
-  function handleQuickDemoEnter() {
-    if (submitting) return;
-    setSubmitting(true);
-    saveMockUser({
-      name: "Demo Explorer",
-      email: "demo@brewpath.app",
-    });
-    router.push("/explore");
+        if (error) {
+          setAuthError(
+            error.message || "Unable to sign in. Check your email and password.",
+          );
+          setSubmitting(false);
+          return;
+        }
+
+        router.push("/explore");
+        router.refresh();
+        return;
+      }
+
+      const { data, error } = await supabase.auth.signUp({
+        email: trimmedEmail,
+        password: values.password,
+        options: {
+          data: {
+            full_name: values.name.trim(),
+          },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+
+      if (error) {
+        setAuthError(
+          error.message || "Unable to create your account right now.",
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      if (data.session) {
+        router.push("/explore");
+        router.refresh();
+        return;
+      }
+
+      setConfirmationEmail(trimmedEmail);
+      setSubmitting(false);
+    } catch {
+      setAuthError("Network error while contacting authentication service.");
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -161,7 +207,7 @@ export function AuthGatewayCard() {
               <span className="text-xs font-medium uppercase tracking-widest text-accent-text">
                 Tasting Room Access
               </span>
-              <Chip variant="accent">Frontend Preview</Chip>
+              <Chip variant="accent">Tasting Club Account</Chip>
             </div>
 
             <h2
@@ -172,49 +218,94 @@ export function AuthGatewayCard() {
             </h2>
 
             <p className="mt-3 text-sm leading-relaxed text-fg-muted sm:text-base">
-              Sign in or create a local preview profile to open all 18 drinks
-              and place mock orders—or jump straight in with Quick Demo Enter.
+              Sign in or create your Brewpath account to unlock the complete
+              Coffee Book, tasting journal, and mock order gateway.
             </p>
           </div>
 
           <div className="min-w-0 lg:col-span-7">
             <div className="editorial-card rounded-2xl p-5 sm:p-7">
-              <div
-                role="tablist"
-                aria-label="Account mode"
-                className="mb-5 inline-flex w-full rounded-full border border-border bg-bg p-1 sm:w-auto"
-              >
-                <button
-                  role="tab"
-                  type="button"
-                  aria-selected={mode === "signin"}
-                  onClick={() => handleSwitchMode("signin")}
-                  className={cn(
-                    "flex-1 cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none",
-                    mode === "signin"
-                      ? "bg-accent text-accent-ink shadow-sm"
-                      : "text-fg-muted hover:text-fg",
-                  )}
+              {confirmationEmail ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex flex-col items-start gap-4 py-2"
                 >
-                  Sign In
-                </button>
-                <button
-                  role="tab"
-                  type="button"
-                  aria-selected={mode === "signup"}
-                  onClick={() => handleSwitchMode("signup")}
-                  className={cn(
-                    "flex-1 cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none",
-                    mode === "signup"
-                      ? "bg-accent text-accent-ink shadow-sm"
-                      : "text-fg-muted hover:text-fg",
-                  )}
-                >
-                  Create Account
-                </button>
-              </div>
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-accent-border bg-accent-soft text-accent-text">
+                    <MailCheck className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="space-y-2">
+                    <h3 className="font-serif text-2xl font-semibold text-fg">
+                      Check your inbox to verify
+                    </h3>
+                    <p className="text-sm leading-relaxed text-fg-muted">
+                      We sent a confirmation link to{" "}
+                      <span className="font-medium text-fg">
+                        {confirmationEmail}
+                      </span>
+                      . Open the link in your email to verify your account and
+                      step straight into the Coffee Book.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="md"
+                      onClick={() => handleSwitchMode("signin")}
+                    >
+                      <span>Back to Sign In</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div
+                    role="tablist"
+                    aria-label="Account mode"
+                    className="mb-5 inline-flex w-full rounded-full border border-border bg-bg p-1 sm:w-auto"
+                  >
+                    <button
+                      role="tab"
+                      type="button"
+                      aria-selected={mode === "signin"}
+                      onClick={() => handleSwitchMode("signin")}
+                      className={cn(
+                        "flex-1 cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none",
+                        mode === "signin"
+                          ? "bg-accent text-accent-ink shadow-sm"
+                          : "text-fg-muted hover:text-fg",
+                      )}
+                    >
+                      Sign In
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      aria-selected={mode === "signup"}
+                      onClick={() => handleSwitchMode("signup")}
+                      className={cn(
+                        "flex-1 cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none",
+                        mode === "signup"
+                          ? "bg-accent text-accent-ink shadow-sm"
+                          : "text-fg-muted hover:text-fg",
+                      )}
+                    >
+                      Create Account
+                    </button>
+                  </div>
 
-              <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+                  {authError && (
+                    <div
+                      role="alert"
+                      className="mb-4 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-xs font-medium text-danger"
+                    >
+                      {authError}
+                    </div>
+                  )}
+
+                  <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
                 {mode === "signup" && (
                   <div>
                     <label
@@ -308,7 +399,7 @@ export function AuthGatewayCard() {
                       aria-describedby={
                         errors.password ? "auth-password-error" : undefined
                       }
-                      placeholder="At least 6 characters"
+                      placeholder="At least 8 characters"
                       className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                     />
                     {errors.password && (
@@ -332,34 +423,24 @@ export function AuthGatewayCard() {
                     className="w-full sm:w-auto"
                   >
                     <span>
-                      {mode === "signup"
-                        ? "Create Account & Explore"
-                        : "Sign In & Explore"}
+                      {submitting
+                        ? mode === "signup"
+                          ? "Creating account..."
+                          : "Signing in..."
+                        : mode === "signup"
+                          ? "Create Account & Explore"
+                          : "Sign In & Explore"}
                     </span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleQuickDemoEnter}
-                    disabled={submitting}
-                    className="w-full border border-border bg-bg sm:w-auto"
-                  >
-                    <Sparkles
-                      className="h-3.5 w-3.5 text-accent-text"
-                      aria-hidden="true"
-                    />
-                    <span>Quick Demo Enter</span>
                   </Button>
                 </div>
 
                 <p className="text-xs text-fg-muted">
-                  Preview mode: credentials are validated locally in your
-                  browser (`localStorage`) without a backend yet.
+                  Secured with Supabase Auth. Passwords must be at least 8 characters.
                 </p>
               </form>
+              </>
+              )}
             </div>
           </div>
         </div>

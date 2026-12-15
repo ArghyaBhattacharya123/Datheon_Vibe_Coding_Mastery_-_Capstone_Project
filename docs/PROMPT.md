@@ -395,3 +395,30 @@ Task 2 Setup — Configure .env.local, Create Database Schema (001_init.sql), an
 2. Updated AGENTS.md to allow @supabase/supabase-js, @supabase/ssr, and @google/genai and strictly forbid using or referencing a Supabase service_role key anywhere.
 3. Initialized Supabase CLI and created supabase/migrations/001_init.sql with all 5 tables (waitlist, brew_entries with supabase_realtime, recommendations, mock_orders, ai_usage), strict RLS policies, mock_orders_export view (security_invoker = true), and SECURITY DEFINER RPCs (place_mock_order with 111-slug validation, server-side pricing & idempotency; consume_ai_quota with atomic 24h rolling 20-request cap).
 ```
+
+
+
+## Part 24 — Task 2 Prompt 2: Real Supabase SSR Auth (`@supabase/ssr`) & Waitlist Persistence
+
+```text
+Prompt 2 — Wire Real Supabase SSR Auth (@supabase/ssr) & Waitlist Persistence:
+Read AGENTS.md, supabase/migrations/001_init.sql, app/page.tsx, components/landing/Navbar.tsx, components/landing/SidebarDrawer.tsx, app/account/page.tsx, and docs/PROMPT.md. (If docs/SECURITY.md exists, read it first and enforce every rule strictly.)
+
+Replace the temporary localStorage mock authentication across the app with real Supabase Email + Password Auth:
+
+1. Install & Configure @supabase/supabase-js and @supabase/ssr:
+- Installed @supabase/supabase-js and @supabase/ssr.
+- Created lib/supabase/client.ts (createBrowserClient using NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY).
+- Created lib/supabase/server.ts (createServerClient using Next.js 16 await cookies()).
+- Created lib/supabase/proxy.ts and root proxy.ts (Next.js 16 proxy pattern) refreshing auth tokens safely via supabase.auth.getClaims() and redirecting unauthenticated visitors away from /journal, /account, and /orders back to /.
+
+2. Upgrade Landing Page Auth Gateway (AuthGatewayCard on /) & Email Callback:
+- Connected Sign In and Create Account forms to supabase.auth.signInWithPassword and supabase.auth.signUp (passing emailRedirectTo: ${window.location.origin}/auth/callback and enforcing minimum 8-character passwords).
+- Created app/auth/callback/route.ts to exchange the email confirmation code via supabase.auth.exchangeCodeForSession(code) and redirect cleanly to /explore (or /?authError=confirmation_failed#auth-gateway if exchange fails).
+- Shows an email-verification confirmation panel when sign-up requires email confirmation, routes directly to /explore when a session is returned immediately, and removes all localStorage/demo auth bypasses.
+
+3. Sync Navbar, SidebarDrawer, /account, and Waitlist:
+- Replaced mock auth hook with useSupabaseUser() and signOutUser() backed by supabase.auth.getUser() + onAuthStateChange + supabase.auth.signOut().
+- Signed-out Navbar keeps the left menu button, live search bar, and Cart icon hidden; signed-in displays real user name/email in SidebarDrawer and /account, with Sign Out awaiting supabase.auth.signOut() and redirecting to /.
+- Added lib/waitlist.ts inserting directly into supabase.from('waitlist').insert(...) without .select() and handling Postgres unique violation 23505 as "You're already on the list!".
+```

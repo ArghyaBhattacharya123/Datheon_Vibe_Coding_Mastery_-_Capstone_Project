@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { SidebarDrawer } from "@/components/landing/SidebarDrawer";
 import { SunToggle } from "@/components/theme/SunToggle";
-import { useMockUser } from "@/lib/auth";
+import { useSupabaseUser } from "@/lib/auth";
 import { getCartTotalCount, useCart } from "@/lib/cart";
 import { setCoffeeSearchQuery, useCoffeeSearchQuery } from "@/lib/search";
 import { BRAND_NAME } from "@/lib/site";
@@ -18,7 +18,7 @@ export function Navbar() {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  const user = useMockUser();
+  const { user } = useSupabaseUser();
   const isSignedIn = Boolean(user?.signedIn);
   const cartItems = useCart();
   const cartCount = getCartTotalCount(cartItems);

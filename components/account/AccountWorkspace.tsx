@@ -7,14 +7,14 @@ import { BookOpen, Check, LogIn, LogOut, ReceiptText, ShoppingBag, User } from "
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { clearMockUser, useMockUser } from "@/lib/auth";
+import { signOutUser, useSupabaseUser } from "@/lib/auth";
 import { CART_MILKS, getCartTotalCount, useCart } from "@/lib/cart";
 import { ORDER_SIZES, ORDER_SWEETNESS, useMockOrders } from "@/lib/orders";
 import { saveUserPreferences, useUserPreferences } from "@/lib/preferences";
 
 export function AccountWorkspace() {
   const router = useRouter();
-  const user = useMockUser();
+  const { user } = useSupabaseUser();
   const prefs = useUserPreferences();
   const cartItems = useCart();
   const orders = useMockOrders();
@@ -29,9 +29,10 @@ export function AccountWorkspace() {
     setTimeout(() => setSavedNotice(false), 1200);
   }
 
-  function handleSignOut() {
-    clearMockUser();
+  async function handleSignOut() {
+    await signOutUser();
     router.push("/");
+    router.refresh();
   }
 
   return (
@@ -61,7 +62,7 @@ export function AccountWorkspace() {
                   {user ? user.name : "Guest Explorer"}
                 </h2>
                 <p className="truncate text-sm text-fg-muted">
-                  {user ? user.email : "Not signed in · local preview"}
+                  {user ? user.email : "Not signed in"}
                 </p>
               </div>
             </div>
