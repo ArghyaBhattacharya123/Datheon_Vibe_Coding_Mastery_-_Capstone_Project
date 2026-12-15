@@ -276,3 +276,19 @@ Update CoffeeBookPageCard Interaction: Tap-to-Flip Card & Replace Details/Overvi
 4. Bottom Action Bar: Left button is Add to Cart (secondary/glass Button calling e.stopPropagation(), persisting { slug, name, category, temperature, quantity } in localStorage key brewpath_cart with "Added ✓" feedback for ~1.2s); right button is Order This Drink -> linking to /order?drink=<slug> with e.stopPropagation().
 5. Verify in headless Chrome across 360px and 1440px in both themes, run npm run lint and npm run build, and commit/push to main.
 ```
+
+
+## Part 14 — Enriched CoffeeEntry Schema, Detailed Back-Face Card UI & Hot Drinks Data (1 of 3)
+
+```text
+Upgrade CoffeeEntry Schema, Back-Face Card UI & Enrich All ~111 Drinks (Part 1 of 3: UI + Hot & Warm Coffees):
+Part A — Update data/coffees.ts & CoffeeBookPageCard.tsx:
+1. Extend CoffeeEntry with detailedDescription, ingredients, dietaryNotes, and customizable.
+2. Redesign the back face of CoffeeBookPageCard.tsx (retaining tap-to-flip back, inert/aria-hidden, solid opaque surface with backdropFilter: "none", and bottom Add to Cart + Order This Drink buttons) into:
+   - Header: Drink Name + subtle "Tap header to flip back" cue.
+   - Tasting & Prep Overview: detailedDescription.
+   - Specs & Ratio Pill Grid (2x2): Ratio, Roast, Caffeine, Origin.
+   - Ingredients & Allergens: clean pill list + highlighted Allergens / Dietary badge (dietaryNotes).
+   - Customizable Options row.
+Part B — Update all 48 Hot & Warm coffees in data/coffees.ts with exact detailedDescription, ingredients, dietaryNotes, and customizable data.
+```

@@ -182,123 +182,131 @@ export function CoffeeBookPageCard({
     </div>
   );
 
+  const tastingOverview = coffee.detailedDescription ?? coffee.description;
+  const ingredientsList =
+    coffee.ingredients ??
+    (coffee.milk !== "None"
+      ? ["Coffee beans", "Filtered water", coffee.milk]
+      : ["Coffee beans", "Filtered water"]);
+  const dietaryBadge =
+    coffee.dietaryNotes ??
+    (coffee.category === "alcoholic"
+      ? coffee.allergens.length > 0
+        ? `Alcohol · 18+ · Allergens: ${coffee.allergens.join(", ")}`
+        : "Alcohol · 18+"
+      : coffee.allergens.length > 0
+        ? `Allergens: ${coffee.allergens.join(", ")}`
+        : "100% Dairy-Free & Vegan");
+  const customizableList = coffee.customizable ?? [
+    "Roast or shot count",
+    "Milk or plant-based option",
+    "Sweetness level",
+  ];
+  const isWarningDietary =
+    dietaryBadge.includes("Allergens") || dietaryBadge.includes("18+");
+
   const backContent = (
     <div
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a, button")) return;
         handleFlip("overview");
       }}
-      className="flex h-full cursor-pointer flex-col justify-between gap-3"
+      className="flex h-full cursor-pointer flex-col gap-2"
     >
-      <div className="min-w-0">
-        <button
-          ref={backFlipRef}
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleFlip("overview");
-          }}
-          aria-expanded={isFlipped}
-          aria-label={`Flip card back to overview for ${coffee.name}`}
-          className="flex w-full cursor-pointer items-start justify-between gap-2 rounded-lg border-b border-border pb-2.5 text-left transition-colors hover:border-accent-border motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block text-[11px] font-medium uppercase tracking-widest text-accent-text">
-              {coffee.subCategory}
-            </span>
-            <span className="mt-0.5 block font-serif text-xl font-semibold text-fg">
-              {coffee.name}
-            </span>
+      <button
+        ref={backFlipRef}
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleFlip("overview");
+        }}
+        aria-expanded={isFlipped}
+        aria-label={`Flip card back to overview for ${coffee.name}`}
+        className="w-full shrink-0 cursor-pointer rounded-lg border-b border-border pb-2 text-left transition-colors hover:border-accent-border motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+      >
+        <span className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-medium uppercase tracking-widest text-accent-text">
+            {coffee.subCategory}
           </span>
-        </button>
+          <span className="shrink-0 text-[10px] font-medium text-fg-muted">
+            Tap header to flip back
+          </span>
+        </span>
+        <span className="mt-0.5 block font-serif text-lg font-semibold leading-tight text-fg sm:text-xl">
+          {coffee.name}
+        </span>
+      </button>
 
-        <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Flavor notes">
-          {coffee.flavorNotes.map((note) => (
-            <Chip key={note} variant="accent" className="px-2.5 py-0.5 text-xs">
-              {note}
-            </Chip>
-          ))}
+      <p className="shrink-0 text-xs leading-relaxed text-fg-muted">
+        {tastingOverview}
+      </p>
+
+      <dl className="grid shrink-0 grid-cols-2 gap-1.5 text-[11px] leading-snug">
+        <div className="rounded-lg border border-border bg-bg-elevated px-2.5 py-1.5">
+          <dt className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
+            Ratio
+          </dt>
+          <dd className="mt-0.5 line-clamp-2 text-fg">{coffee.ratio}</dd>
         </div>
+        <div className="rounded-lg border border-border bg-bg-elevated px-2.5 py-1.5">
+          <dt className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
+            Roast
+          </dt>
+          <dd className="mt-0.5 line-clamp-2 text-fg">{coffee.roast}</dd>
+        </div>
+        <div className="rounded-lg border border-border bg-bg-elevated px-2.5 py-1.5">
+          <dt className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
+            Caffeine
+          </dt>
+          <dd className="mt-0.5 text-fg">
+            {CAFFEINE_LABELS[coffee.caffeine]} · {coffee.bitterness}/5 bitter
+          </dd>
+        </div>
+        <div className="rounded-lg border border-border bg-bg-elevated px-2.5 py-1.5">
+          <dt className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
+            Origin
+          </dt>
+          <dd className="mt-0.5 line-clamp-2 text-fg">{coffee.origin}</dd>
+        </div>
+      </dl>
 
-        <dl className="mt-3 grid grid-cols-1 gap-1.5 text-xs sm:text-[13px]">
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <dt className="font-semibold uppercase tracking-wider text-fg-muted">
-                Temp &amp; Body
-              </dt>
-              <dd className="text-fg">
-                {coffee.temperature === "hot" ? "Hot" : "Cold"} ·{" "}
-                {BODY_LABELS[coffee.body]}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-semibold uppercase tracking-wider text-fg-muted">
-                Milk
-              </dt>
-              <dd className="text-fg">{coffee.milk}</dd>
-            </div>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="font-semibold uppercase tracking-wider text-fg-muted">
-              Roast
-            </dt>
-            <dd className="text-fg">{coffee.roast}</dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="font-semibold uppercase tracking-wider text-fg-muted">
-              Ratio
-            </dt>
-            <dd className="text-fg">{coffee.ratio}</dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="font-semibold uppercase tracking-wider text-fg-muted">
-              Origin
-            </dt>
-            <dd className="text-fg">{coffee.origin}</dd>
-          </div>
-        </dl>
+      <div className="shrink-0 space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
+            Ingredients
+          </span>
+          <span
+            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+              isWarningDietary
+                ? "border-accent-border bg-accent-soft text-accent-text"
+                : "border-border bg-bg-elevated text-fg"
+            }`}
+          >
+            {dietaryBadge}
+          </span>
+        </div>
+        <ul className="flex flex-wrap gap-1" aria-label="Ingredients">
+          {ingredientsList.map((item) => (
+            <li
+              key={item}
+              className="rounded-md border border-border bg-bg-elevated px-1.5 py-0.5 text-[11px] leading-tight text-fg"
+            >
+              {item}
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <div className="flex flex-col gap-2.5 border-t border-border pt-3 text-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-medium text-fg">
-            {CAFFEINE_LABELS[coffee.caffeine]}
-          </span>
-
-          <div className="flex items-center gap-1.5">
-            <span className="text-fg-muted">Bitterness:</span>
-            <span
-              className="inline-flex items-center gap-1"
-              aria-label={`Bitterness ${coffee.bitterness} out of 5`}
-            >
-              {[1, 2, 3, 4, 5].map((level) => (
-                <span
-                  key={level}
-                  aria-hidden="true"
-                  className={
-                    level <= coffee.bitterness
-                      ? "h-2 w-2 rounded-full bg-accent"
-                      : "h-2 w-2 rounded-full border border-border"
-                  }
-                />
-              ))}
-            </span>
-          </div>
-        </div>
-
-        <span className="text-fg-muted">
-          Allergens:{" "}
-          <strong
-            className={
-              coffee.allergens.length > 0
-                ? "font-semibold text-accent-text"
-                : "font-medium text-fg"
-            }
-          >
-            {coffee.allergens.length > 0 ? coffee.allergens.join(", ") : "None"}
-          </strong>
+      <div className="shrink-0 space-y-1">
+        <span className="block text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
+          Customizable
         </span>
+        <p className="text-[11px] leading-snug text-fg-muted">
+          {customizableList.join(" · ")}
+        </p>
+      </div>
 
+      <div className="mt-auto shrink-0 border-t border-border pt-2.5">
         {renderActionBar(true)}
       </div>
     </div>
@@ -312,6 +320,7 @@ export function CoffeeBookPageCard({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.16 }}
+          style={{ backdropFilter: "none" }}
           className={`h-full w-full overflow-y-auto rounded-2xl p-5 sm:p-6 ${
             isFlipped ? "book-page-back" : "book-page-front"
           }`}
@@ -332,6 +341,7 @@ export function CoffeeBookPageCard({
         <div
           aria-hidden={isFlipped}
           inert={isFlipped}
+          style={{ backdropFilter: "none" }}
           className="book-page-front backface-hidden absolute inset-0 overflow-y-auto rounded-2xl p-5 sm:p-6"
         >
           {frontContent}
@@ -340,7 +350,7 @@ export function CoffeeBookPageCard({
         <div
           aria-hidden={!isFlipped}
           inert={!isFlipped}
-          style={{ transform: "rotateY(180deg)" }}
+          style={{ transform: "rotateY(180deg)", backdropFilter: "none" }}
           className="book-page-back backface-hidden absolute inset-0 overflow-y-auto rounded-2xl p-5 sm:p-6"
         >
           {backContent}

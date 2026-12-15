@@ -26,6 +26,10 @@ export interface CoffeeEntry {
   body: CoffeeBody;
   milk: string;
   allergens: readonly CoffeeAllergen[];
+  detailedDescription?: string;
+  ingredients?: readonly string[];
+  dietaryNotes?: string;
+  customizable?: readonly string[];
 }
 
 export interface CoffeeChapter {
@@ -83,6 +87,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A bold, concentrated 1-oz shot forced under high pressure, delivering a rich body and a golden layer of natural crema on top.",
+    ingredients: ["Finely ground roasted coffee beans","Filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Bean roast level (light, medium, dark)","Decaf option","Sugar/sweetener packets on the side"],
   },
   {
     slug: "doppio",
@@ -101,6 +110,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A full-bodied double shot (2 oz) of pure espresso with twice the intensity and caffeine of a solo shot.",
+    ingredients: ["Finely ground roasted coffee beans","Filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Bean roast level","Decaf or half-caf","Sweetener options"],
   },
   {
     slug: "ristretto",
@@ -119,6 +133,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A 'restricted' espresso shot pulled with less water, resulting in a thicker, syrupy, sweeter, and less bitter concentrate.",
+    ingredients: ["Finely ground roasted coffee beans","Filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Single or double ristretto","Bean origin/roast","Decaf option"],
   },
   {
     slug: "lungo",
@@ -137,6 +156,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A 'long' espresso shot pulled with extra water through the coffee puck, offering a larger volume with a smoky, slightly more bitter finish.",
+    ingredients: ["Finely ground roasted coffee beans","Filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Bean roast level","Decaf option","Splash of cold or warm milk"],
   },
   {
     slug: "americano",
@@ -155,6 +179,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Hot water poured over one or two shots of espresso, creating a smooth black coffee with the depth of espresso and strength of drip coffee.",
+    ingredients: ["Espresso (coffee beans, water)","Hot filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Number of shots (1–4)","Water-to-espresso ratio","Room for milk/cream","Sweetener"],
   },
   {
     slug: "long-black",
@@ -173,6 +202,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Fresh espresso poured directly over hot water to preserve the delicate, aromatic golden crema on the surface.",
+    ingredients: ["Hot filtered water","Espresso (coffee beans, water)"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Single or double shot","Bean roast","Splash of milk on the side"],
   },
   {
     slug: "filter-drip-coffee",
@@ -191,6 +225,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Classic, clean, and comforting black coffee brewed by passing hot water through medium-ground beans in a filter.",
+    ingredients: ["Medium-ground coffee beans","Filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Roast choice","Decaf","Dairy/plant milk add-ins","Sugar/syrups"],
   },
   {
     slug: "pour-over",
@@ -209,6 +248,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Hand-poured to order for maximum clarity, highlighting bright, floral, or fruity tasting notes of single-origin beans.",
+    ingredients: ["Freshly ground single-origin coffee beans","Hot filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Choice of single-origin bean","Brew method (V60 vs. Chemex)","Served black or with milk on the side"],
   },
   {
     slug: "french-press",
@@ -227,6 +271,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Full-immersion brewed coffee that retains natural coffee oils for a heavy, rich, and velvety mouthfeel.",
+    ingredients: ["Coarsely ground coffee beans","Hot filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Bean origin/roast","Decaf option","Milk/cream and sweeteners on the side"],
   },
   {
     slug: "moka-pot-coffee",
@@ -245,6 +294,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Strong, rich stovetop-brewed coffee with a bold, near-espresso intensity and comforting traditional aroma.",
+    ingredients: ["Fine-to-medium ground coffee beans","Filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Roast profile","Sweetened or unsweetened","Splash of warm milk"],
   },
   {
     slug: "aeropress",
@@ -263,6 +317,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Pressure-brewed for a smooth, low-acid cup that balances the clean body of a pour-over with the richness of espresso.",
+    ingredients: ["Fine-to-medium ground coffee beans","Hot filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Brew strength (standard or concentrated)","Bean choice","Milk/sweetener add-ins"],
   },
   {
     slug: "siphon-coffee",
@@ -281,6 +340,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Brewed using vapor pressure and vacuum suction for a remarkably clean, tea-like, and aromatic cup.",
+    ingredients: ["Medium-ground specialty coffee beans","Filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Single-origin bean selection","Served strictly black or with milk on the side"],
   },
   {
     slug: "red-eye",
@@ -299,6 +363,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A high-caffeine wake-up call made by spiking regular drip coffee with 1 (Red), 2 (Black), or 3 (Dead) shots of espresso.",
+    ingredients: ["Brewed drip coffee","Espresso shots (coffee beans, water)"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Shot count (1–3)","Decaf espresso/drip mix","Cream, sugar, or flavored syrups"],
   },
   {
     slug: "espresso-romano",
@@ -317,6 +386,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A sharp, bright espresso shot served alongside a fresh lemon twist whose citrus oils cut through the coffee's bitterness.",
+    ingredients: ["Espresso (coffee beans, water)","Fresh lemon peel/slice"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Single or double shot","Lemon served on the rim or squeezed in","Raw sugar packet"],
   },
   {
     slug: "canadiano",
@@ -335,6 +409,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A smooth, comforting cup combining brewed drip coffee diluted with hot water (or prepared as a reverse Americano).",
+    ingredients: ["Brewed coffee/espresso","Hot filtered water"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Strength/dilution level","Milk or cream add-in","Sweetener"],
   },
 
   // Sub-chapter: Espresso with Milk & Foam (17)
@@ -355,6 +434,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Milk foam dollop",
     allergens: ["dairy"],
+    detailedDescription:
+      "Bold espresso 'stained' with just a dollop of velvety foamed milk to soften the edges without masking the coffee flavor.",
+    ingredients: ["Espresso","Steamed cow's milk (microfoam)"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk type (whole, skim, oat, almond, soy)","Single or double shot","Caramel or vanilla drizzle"],
   },
   {
     slug: "cortado",
@@ -373,6 +457,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Steamed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Equal parts rich espresso and warm, silky steamed milk—balanced, smooth, and free of heavy foam.",
+    ingredients: ["Double espresso","Steamed cow's milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk alternative (oat, almond, soy, lactose-free)","Decaf espresso","Light sweetener"],
   },
   {
     slug: "piccolo-latte",
@@ -391,6 +480,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Steamed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "A single intense ristretto shot topped with warm, silky milk in a small glass for a punchy yet creamy mini-latte.",
+    ingredients: ["Ristretto espresso shot","Steamed cow's milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk alternative (oat, almond, soy)","Decaf option","Flavored syrup"],
   },
   {
     slug: "flat-white",
@@ -409,6 +503,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Thin microfoam",
     allergens: ["dairy"],
+    detailedDescription:
+      "A double shot of espresso (or ristretto) folded into thin, glossy microfoam for a strong coffee-forward taste with a velvety texture.",
+    ingredients: ["Double espresso/ristretto","Steamed cow's milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk alternative (oat, almond, soy, coconut)","Extra shot","Decaf","Sweetener"],
   },
   {
     slug: "cappuccino",
@@ -427,6 +526,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Steamed milk & thick foam",
     allergens: ["dairy"],
+    detailedDescription:
+      "A classic Italian balance of equal parts espresso, steamed milk, and a thick, airy crown of milk foam.",
+    ingredients: ["Espresso","Steamed cow's milk","Milk foam"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk choice (dairy or plant-based)","Cocoa or cinnamon dusting","Extra shot","Syrups"],
   },
   {
     slug: "wet-dry-cappuccino",
@@ -445,6 +549,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Adjustable steamed milk & foam",
     allergens: ["dairy"],
+    detailedDescription:
+      "Tailor the texture of your cappuccino—'Wet' features more hot liquid milk and less foam; 'Dry' features mostly light foam with minimal milk.",
+    ingredients: ["Espresso","Steamed cow's milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Wet or dry ratio","Milk type","Cinnamon/cocoa powder topping","Sweetener"],
   },
   {
     slug: "caffe-latte",
@@ -463,6 +572,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Generous steamed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Smooth, creamy, and comforting—espresso blended with a generous pour of steamed milk and topped with a thin layer of foam.",
+    ingredients: ["Espresso","Steamed cow's milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk choice (whole, skim, oat, almond, soy)","Flavored syrups (vanilla, hazelnut, caramel)","Extra shots","Decaf"],
   },
   {
     slug: "latte-macchiato",
@@ -481,6 +595,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Steamed milk & foam base",
     allergens: ["dairy"],
+    detailedDescription:
+      "Steamed milk 'stained' by pouring espresso slowly through the top foam, creating distinct, visually striking layers.",
+    ingredients: ["Steamed cow's milk","Espresso"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk alternative","Caramel or vanilla syrup","Extra espresso shot"],
   },
   {
     slug: "gibraltar",
@@ -499,6 +618,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Steamed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "A smooth, balanced ratio of double espresso and warm steamed milk served in a signature 4.5-oz faceted glass.",
+    ingredients: ["Double espresso","Steamed cow's milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk choice (oat, almond, soy, dairy)","Decaf option","Light sweetener"],
   },
   {
     slug: "breve",
@@ -517,6 +641,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Steamed half-and-half",
     allergens: ["dairy"],
+    detailedDescription:
+      "An ultra-rich, decadent take on a latte made with steamed half-and-half instead of regular milk.",
+    ingredients: ["Espresso","Steamed half-and-half (cow's milk and heavy cream)"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Extra espresso shot","Flavored syrups (vanilla, caramel)","Decaf option"],
   },
   {
     slug: "caffe-mocha",
@@ -535,6 +664,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Steamed milk (+ optional whipped cream)",
     allergens: ["dairy"],
+    detailedDescription:
+      "Where rich espresso meets velvety chocolate and steamed milk, finished with a cloud of whipped cream.",
+    ingredients: ["Espresso","Steamed cow's milk","Chocolate syrup/ganache (cocoa, sugar)","Whipped cream"],
+    dietaryNotes: "Allergens: Dairy (may contain Soy)",
+    customizable: ["Milk alternative","Dark or milk chocolate","With or without whipped cream","Peppermint or hazelnut syrup"],
   },
   {
     slug: "white-mocha",
@@ -553,6 +687,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Steamed milk & white chocolate",
     allergens: ["dairy"],
+    detailedDescription:
+      "A sweet, creamy twist on a mocha made with rich white chocolate sauce, espresso, and steamed milk.",
+    ingredients: ["Espresso","Steamed cow's milk","White chocolate sauce (sugar, cocoa butter, milk solids)","Whipped cream"],
+    dietaryNotes: "Allergens: Dairy, Soy",
+    customizable: ["Milk alternative","Whipped cream removal","Extra espresso shot to balance sweetness"],
   },
   {
     slug: "espresso-con-panna",
@@ -571,6 +710,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Heavy whipped cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "A bold shot of hot espresso crowned with a generous dollop of cool, heavy whipped cream.",
+    ingredients: ["Espresso","Heavy whipping cream (sugar, vanilla)"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Single or double shot","Cocoa or cinnamon dusting","Decaf espresso"],
   },
   {
     slug: "vienna-coffee",
@@ -589,6 +733,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Whipped cream (plus steamed milk in Melange)",
     allergens: ["dairy"],
+    detailedDescription:
+      "Strong black coffee or espresso topped generously with sweet whipped cream that slowly melts into the drink.",
+    ingredients: ["Strong brewed coffee or double espresso","Heavy whipped cream"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Cocoa powder or chocolate shavings on top","Decaf option","Sugar level"],
   },
   {
     slug: "marocchino",
@@ -607,6 +756,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Milk foam",
     allergens: ["dairy"],
+    detailedDescription:
+      "A decadent Italian mini-drink layering cocoa powder, bold espresso, and airy milk foam in a small glass.",
+    ingredients: ["Espresso","Cocoa powder","Steamed cow's milk foam"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk alternative","Dark or sweet cocoa powder","Nutella/hazelnut spread rim option"],
   },
   {
     slug: "bicerin",
@@ -625,6 +779,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Whole milk / cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "Turin's famous layered indulgence combining hot espresso, thick drinking chocolate, and cold whole milk or cream—served unstirred.",
+    ingredients: ["Espresso","Dark drinking chocolate (cocoa, sugar)","Heavy cream or whole milk"],
+    dietaryNotes: "Allergens: Dairy (may contain Soy)",
+    customizable: ["Dairy-free oat milk & dark chocolate option","Sweetness level","Decaf espresso"],
   },
   {
     slug: "dirty-chai",
@@ -643,6 +802,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Steamed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "A warming, aromatic spiced masala chai latte boosted with a bold shot of espresso.",
+    ingredients: ["Black tea","Spices (cinnamon, cardamom, ginger, cloves)","Steamed cow's milk","Espresso","Sugar/honey"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk alternative (oat, almond, soy)","Single or double espresso shot ('filthy chai')","Unsweetened or honey-sweetened"],
   },
 
   // Sub-chapter: Regional & Traditional Hot Coffees (16)
@@ -663,6 +827,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Unfiltered, powder-fine coffee simmered slowly in a brass cezve, resulting in a thick, intensely aromatic brew with grounds settled at the bottom.",
+    ingredients: ["Ultra-fine dark-roasted coffee beans","Water","Optional sugar","Optional ground cardamom"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Sweetness level (sade = no sugar, az = little, orta = medium, şekerli = sweet)","With or without cardamom"],
   },
   {
     slug: "arabic-qahwa",
@@ -681,6 +850,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Lightly roasted, golden-hued coffee gently boiled with aromatic spices and served unsweetened in small traditional cups.",
+    ingredients: ["Lightly roasted Arabica coffee","Water","Crushed green cardamom","Optional saffron and cloves"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Spice blend (cardamom only vs. saffron & clove)","Served with dates on the side"],
   },
   {
     slug: "indian-filter-coffee",
@@ -699,6 +873,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Boiled whole milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "South Indian dark-roast coffee blended with chicory, dripped slowly and frothed with hot boiled milk for a rich, caramel-like finish.",
+    ingredients: ["Roasted coffee beans","Roasted chicory root","Boiled cow's milk","Cane sugar"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Chicory blend vs. 100% pure coffee","Sugar level (unsweetened, medium, sweet)","Plant-based milk option"],
   },
   {
     slug: "cafe-au-lait",
@@ -717,6 +896,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Scalded or steamed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "A comforting French morning classic pairing equal parts fresh brewed filter coffee and warm, scalded milk.",
+    ingredients: ["Brewed drip/filter coffee","Scalded cow's milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk type (whole, skim, oat, almond, soy)","Dark or medium roast coffee","Sugar/honey"],
   },
   {
     slug: "cafe-con-leche",
@@ -735,6 +919,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Scalded milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Bold, dark-roasted Spanish coffee blended 1:1 with rich scalded milk for a smooth, mellow cup.",
+    ingredients: ["Strong brewed coffee or espresso","Scalded cow's milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk alternative","Sweetness level","Decaf option"],
   },
   {
     slug: "cafe-bombon",
@@ -753,6 +942,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Sweetened condensed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "A striking two-tone Spanish treat layering bold espresso over a thick base of sweet condensed milk.",
+    ingredients: ["Espresso","Sweetened condensed cow's milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Condensed milk amount (light or regular)","Single or double espresso","Coconut condensed milk (vegan option)"],
   },
   {
     slug: "ca-phe-sua-nong",
@@ -771,6 +965,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Sweetened condensed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Robust Vietnamese dark-roast coffee dripped slowly through a metal phin filter directly onto velvety sweetened condensed milk.",
+    ingredients: ["Vietnamese Robusta/Arabica coffee","Hot water","Sweetened condensed cow's milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Sweetness level (condensed milk ratio)","Coconut condensed milk option"],
   },
   {
     slug: "vietnamese-egg-coffee",
@@ -789,6 +988,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Condensed milk & whipped egg yolk foam",
     allergens: ["egg", "dairy"],
+    detailedDescription:
+      "Strong hot Vietnamese coffee crowned with an airy, sweet, tiramisu-like custard foam whipped from egg yolks.",
+    ingredients: ["Strong Vietnamese coffee","Pasteurized egg yolks","Sweetened condensed milk","Sugar","Vanilla extract"],
+    dietaryNotes: "Allergens: Egg, Dairy",
+    customizable: ["Cocoa powder dusting on top","Decaf coffee base","Sweetness level"],
   },
   {
     slug: "kopi-tubruk",
@@ -807,6 +1011,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Traditional Indonesian 'mud coffee' where coarse grounds and cane sugar are boiled together, letting the grounds settle naturally.",
+    ingredients: ["Coarsely ground Indonesian coffee beans","Boiling water","Optional cane sugar"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Sugar level (unsweetened, medium, sweet)","Single-origin bean (Sumatra, Java, Bali)"],
   },
   {
     slug: "kopi-tarik",
@@ -825,6 +1034,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Condensed & evaporated milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "'Pulled' Malaysian and Singaporean coffee sweetened with condensed milk and poured repeatedly from a height to create a silky, frothy head.",
+    ingredients: ["Dark-roasted coffee (often roasted with butter/sugar)","Hot water","Sweetened condensed milk","Evaporated milk"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Sweetness level (kosong = no sugar, siew dai = less sweet)","Evaporated milk only (Kopi C)"],
   },
   {
     slug: "kopi-gu-you",
@@ -843,6 +1057,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Butter (dairy)",
     allergens: ["dairy"],
+    detailedDescription:
+      "Rich, traditional Singaporean/Malaysian kopi topped with a pat of butter that melts into a velvety, savory-sweet sheen.",
+    ingredients: ["Traditional Nanyang dark-roast coffee","Sweetened condensed milk","Salted or unsalted dairy butter"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Salted vs. unsalted butter","Condensed milk amount","Black coffee base (Kopi O Gu You)"],
   },
   {
     slug: "cafe-de-olla",
@@ -861,6 +1080,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Spiced Mexican coffee simmered in a clay pot with cinnamon sticks and unrefined cane sugar for a warm, earthy sweetness.",
+    ingredients: ["Medium-dark ground coffee","Filtered water","Ceylon cinnamon stick (canela)","Piloncillo (unrefined cane sugar)","Optional clove or orange peel"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Sweetness level","Optional orange peel infusion","Splash of milk"],
   },
   {
     slug: "cafe-touba",
@@ -879,6 +1103,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Aromatic, peppery Senegalese coffee roasted and ground with Grains of Selim and cloves for an invigorating, spiced finish.",
+    ingredients: ["Roasted coffee beans","Grains of Selim (guinea pepper)","Whole cloves","Water","Optional sugar"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Sugar level (unsweetened or lightly sweetened)","Spice intensity"],
   },
   {
     slug: "kaffeost",
@@ -897,6 +1126,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Leipäjuusto bread cheese",
     allergens: ["dairy"],
+    detailedDescription:
+      "A cozy Nordic tradition where piping-hot black coffee is poured directly over cubes of mild, squeaky Finnish bread cheese that soften and absorb the coffee.",
+    ingredients: ["Hot brewed black coffee","Leipäjuusto (baked cow's milk bread cheese)"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Roast profile","Extra cheese cubes","Served with a spoon"],
   },
   {
     slug: "yazdi-coffee",
@@ -915,6 +1149,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Traditional Persian ceremonial coffee slow-boiled with fragrant cardamom and rosewater, strained through silk for a delicate, floral finish.",
+    ingredients: ["Finely ground coffee","Water","Green cardamom pods","Food-grade rosewater","Optional rock candy (nabat)"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Rosewater intensity","Sweetened with saffron rock candy or unsweetened"],
   },
   {
     slug: "double-double",
@@ -933,6 +1172,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Cream (dairy)",
     allergens: ["dairy"],
+    detailedDescription:
+      "The beloved Canadian diner staple—smooth drip coffee mixed with two portions of cream and two portions of sugar.",
+    ingredients: ["Brewed drip coffee","Dairy cream (18% or half-and-half)","White cane sugar"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Regular (1 cream, 1 sugar)","Triple-Triple","Plant-based creamer","Brown sugar or sweetener substitute"],
   },
 
   // =========================================================================
