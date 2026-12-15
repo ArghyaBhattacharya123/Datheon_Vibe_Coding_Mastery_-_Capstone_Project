@@ -9,6 +9,7 @@ import {
   Compass,
   LogIn,
   LogOut,
+  NotebookPen,
   ReceiptText,
   ShoppingBag,
   SlidersHorizontal,
@@ -107,6 +108,7 @@ export function SidebarDrawer({
   ];
 
   const accountLinks = [
+    { label: "Brew Journal", href: "/journal", icon: NotebookPen },
     { label: "My Account", href: "/account", icon: User },
     { label: "My Orders", href: "/orders", icon: ReceiptText },
   ];

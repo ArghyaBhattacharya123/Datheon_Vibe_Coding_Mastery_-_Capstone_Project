@@ -422,3 +422,17 @@ Replace the temporary localStorage mock authentication across the app with real 
 - Signed-out Navbar keeps the left menu button, live search bar, and Cart icon hidden; signed-in displays real user name/email in SidebarDrawer and /account, with Sign Out awaiting supabase.auth.signOut() and redirecting to /.
 - Added lib/waitlist.ts inserting directly into supabase.from('waitlist').insert(...) without .select() and handling Postgres unique violation 23505 as "You're already on the list!".
 ```
+
+
+
+## Part 25 — Task 2 Prompt 3: Real-Time Personal Brew Journal (`/journal`) with Strict User Isolation
+
+```text
+Prompt 3 — Build Real-Time Personal Brew Journal (/journal) with Strict User Isolation:
+1. Created /journal (app/journal/page.tsx with Suspense-wrapped server session guard + components/journal/BrewJournalWorkspace.tsx) backed by Supabase brew_entries and strict per-user RLS + client session guard.
+2. Implemented full Create, Read, Update, and Delete on brew_entries via lib/journal.ts and BrewJournalWorkspace.tsx:
+   - Create: Searchable/grouped COFFEES selector with live <CoffeeVisual/> preview, accessible 1–5 star rating picker, and tasting notes inserting { drink_slug, drink_name, rating, notes }.
+   - Read & Realtime Sync: Fetches signed-in user entries ordered by created_at desc and subscribes to supabase_realtime postgres_changes (INSERT, UPDATE, DELETE) filtered by user_id, deduplicating rows by id via mergeUniqueBrewEntry().
+   - Update & Delete: Inline rating/notes editing and entry deletion with immediate React state and Postgres updates.
+3. Added a "Save to Journal" shortcut button on the back face of CoffeeBookPageCard.tsx (with e.stopPropagation() so cards never flip, inserting a 5-star bookmark or prompting sign-in when logged out) and added Brew Journal (/journal) to SidebarDrawer.tsx.
+```

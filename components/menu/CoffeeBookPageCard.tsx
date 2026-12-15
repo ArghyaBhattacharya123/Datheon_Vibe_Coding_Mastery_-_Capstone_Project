@@ -1,14 +1,15 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
+import { ArrowRight, BookmarkPlus, Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CoffeeVisual } from "@/components/ui/CoffeeVisual";
 import { COFFEE_CHAPTERS, type CoffeeEntry } from "@/data/coffees";
 import { addToCart, decrementCartItem, useCart } from "@/lib/cart";
+import { insertBrewEntry } from "@/lib/journal";
 
 interface CoffeeBookPageCardProps {
   coffee: CoffeeEntry;
@@ -39,9 +40,21 @@ export function CoffeeBookPageCard({
   const prefersReducedMotion = useReducedMotion() ?? false;
   const frontFlipRef = useRef<HTMLButtonElement>(null);
   const backFlipRef = useRef<HTMLButtonElement>(null);
+  const journalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [journalState, setJournalState] = useState<
+    "idle" | "saving" | "saved" | "auth" | "error"
+  >("idle");
   const cartItems = useCart();
   const cartQty =
     cartItems.find((item) => item.slug === coffee.slug)?.quantity ?? 0;
+
+  useEffect(() => {
+    return () => {
+      if (journalTimerRef.current) {
+        clearTimeout(journalTimerRef.current);
+      }
+    };
+  }, []);
 
   const chapterMeta = COFFEE_CHAPTERS.find((c) => c.id === coffee.category);
   const formattedPage = String(pageNumber).padStart(2, "0");
@@ -72,6 +85,38 @@ export function CoffeeBookPageCard({
   function handleDecrement(e: React.MouseEvent<HTMLButtonElement>) {
     e.stopPropagation();
     decrementCartItem(coffee.slug);
+  }
+
+  async function handleSaveToJournal(e: React.MouseEvent<HTMLButtonElement>) {
+    e.stopPropagation();
+    if (journalState === "saving") return;
+
+    if (journalTimerRef.current) {
+      clearTimeout(journalTimerRef.current);
+    }
+
+    setJournalState("saving");
+    const result = await insertBrewEntry({
+      drink_slug: coffee.slug,
+      drink_name: coffee.name,
+      rating: 5,
+      notes: "Saved from Coffee Book",
+    });
+
+    if (result.unauthenticated) {
+      setJournalState("auth");
+      journalTimerRef.current = setTimeout(() => setJournalState("idle"), 3500);
+      return;
+    }
+
+    if (result.error) {
+      setJournalState("error");
+      journalTimerRef.current = setTimeout(() => setJournalState("idle"), 2500);
+      return;
+    }
+
+    setJournalState("saved");
+    journalTimerRef.current = setTimeout(() => setJournalState("idle"), 2500);
   }
 
   function renderActionBar(compact = false) {
@@ -299,7 +344,54 @@ export function CoffeeBookPageCard({
         </p>
       </div>
 
-      <div className="mt-auto shrink-0 border-t border-border pt-2.5">
+      <div className="mt-auto shrink-0 space-y-2 border-t border-border pt-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
+            Personal Journal
+          </span>
+          {journalState === "auth" ? (
+            <Link
+              href="/#auth-gateway"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex min-h-7 items-center gap-1 rounded-full border border-accent-border bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-accent-text transition-colors hover:bg-accent hover:text-accent-ink motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span>Sign in to save</span>
+              <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={handleSaveToJournal}
+              disabled={journalState === "saving"}
+              aria-label={`Save ${coffee.name} to Brew Journal`}
+              className="inline-flex min-h-7 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-bg-elevated px-2.5 py-0.5 text-[11px] font-medium text-fg transition-colors hover:border-accent-border hover:bg-accent-soft hover:text-accent-text disabled:opacity-60 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {journalState === "saved" ? (
+                <>
+                  <Check
+                    className="h-3 w-3 text-accent-text"
+                    aria-hidden="true"
+                  />
+                  <span className="text-accent-text">Saved ✓</span>
+                </>
+              ) : (
+                <>
+                  <BookmarkPlus
+                    className="h-3 w-3 text-accent-text"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {journalState === "saving"
+                      ? "Saving..."
+                      : journalState === "error"
+                        ? "Retry save"
+                        : "Save to Journal"}
+                  </span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
         {renderActionBar(true)}
       </div>
     </div>
