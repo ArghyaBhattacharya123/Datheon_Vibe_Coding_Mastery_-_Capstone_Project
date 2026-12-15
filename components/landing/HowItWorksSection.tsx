@@ -3,23 +3,23 @@ import { NotebookPen, SlidersHorizontal, Sparkles } from "lucide-react";
 const STEPS = [
   {
     step: "Step 01",
-    title: "Answer a few questions",
+    title: "Chat with Emily or browse",
     description:
-      "Share your mood, how creamy or crisp you like your cup, and whether you lean nutty, chocolatey, or bright.",
+      "Tell Emily the mood or flavors you want, filter out any allergens, or flip through the 3-volume Coffee Book.",
     icon: SlidersHorizontal,
   },
   {
     step: "Step 02",
-    title: "Get a match",
+    title: "Match and customize",
     description:
-      "Receive a clear pairing that explains the espresso-to-milk ratio, flavor profile, and how to ask for it at any café.",
+      "Compare espresso-to-milk ratios, roast level, and flavor notes, then dial in size, milk, sweetness, and temperature.",
     icon: Sparkles,
   },
   {
     step: "Step 03",
-    title: "Save it to your journal",
+    title: "Save to your Brew Journal",
     description:
-      "Keep notes on what you loved—and small tweaks like oat milk or iced—so your next great order is always one tap away.",
+      "Keep notes and 1-to-5 star ratings on what you loved, with small tweaks like oat milk or iced, synced live across your tabs.",
     icon: NotebookPen,
   },
 ] as const;

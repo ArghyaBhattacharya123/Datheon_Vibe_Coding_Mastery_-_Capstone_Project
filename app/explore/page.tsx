@@ -7,7 +7,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { BRAND_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `Coffee Book & Discovery — ${BRAND_NAME}`,
+  title: `Coffee Book & Discovery | ${BRAND_NAME}`,
   description:
     "Flip through 111 classic, cold, and spirited coffee drinks and jump directly into custom ordering.",
 };

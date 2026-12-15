@@ -39,7 +39,7 @@ const QUICK_REPLIES: readonly string[] = [
   "Light & cold afternoon pick",
   "Cozy, creamy & not too bitter",
   "Add 2 espreso and 3 ice coffe to my bag",
-  "I already had a heavy latte—something crisp",
+  "I already had a heavy latte, want something crisp",
 ];
 
 const INITIAL_GREETING: ChatMessage = {
@@ -503,7 +503,7 @@ export function AiBaristaCard() {
                             </div>
 
                             <p className="line-clamp-2 text-xs leading-relaxed text-fg-muted">
-                              {drink.flavorNotes.slice(0, 2).join(" · ")} —{" "}
+                              {drink.flavorNotes.slice(0, 2).join(" · ")}:{" "}
                               {drink.description}
                             </p>
 

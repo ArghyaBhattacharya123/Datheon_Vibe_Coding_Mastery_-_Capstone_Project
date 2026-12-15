@@ -4,7 +4,7 @@ import { Footer } from "@/components/landing/Footer";
 import { BRAND_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `My Account — ${BRAND_NAME}`,
+  title: `My Account | ${BRAND_NAME}`,
   description:
     "View your Brewpath profile, local coffee preferences, and activity.",
 };

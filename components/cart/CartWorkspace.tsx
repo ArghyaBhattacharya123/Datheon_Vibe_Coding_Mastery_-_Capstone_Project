@@ -652,7 +652,7 @@ export function CartWorkspace() {
           </Button>
 
           <p className="text-center text-xs text-fg-muted">
-            Simulated order only — final total verified server-side.
+            Simulated order only. Final total is verified server-side.
           </p>
         </GlassCard>
       </div>

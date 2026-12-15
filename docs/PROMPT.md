@@ -578,3 +578,15 @@ UI Polish — Clean Up Emily Barista Header Badges & Remove Duplicate Cart Badge
    - Removed internal engineering badges ("Rules Barista" / "Gemini Barista" pill, daily quota readout, and "Safety Guardrails Active" pill) from the header while keeping all underlying 6-layer safety, quota, and rate-limit logic intact.
    - Replaced "Safety-filtered across X eligible drinks" with warm hospitality subtitle: "Your AI Barista, at your service."
 ```
+
+
+
+## Part 35 — Global Copy Cleanup, Dev Tools Toggle Removal, Live Showcase Copy & README Screenshots
+
+```text
+Global Copy Cleanup (Remove Em-Dashes —), Disable Next.js Dev Tools Indicator, Refresh Landing Page Copy & Update README Screenshots:
+1. Removed all em-dash (\u2014) characters across app/, components/, data/, and lib/ (including metadata titles and app/opengraph-image.alt.txt), leaving components/landing/Footer.tsx untouched. Replaced mid-sentence em-dashes with commas, colons, parentheses, or natural phrasing across 111 coffee entries, UI components, and Emily Barista rules/pipeline replies.
+2. Disabled the floating Next.js Dev Tools button (N menu) by adding devIndicators: false in next.config.ts (confirmed zero custom debug/dev drawers exist).
+3. Updated components/landing/AiBaristaTeaser.tsx to remove all outdated "Preview: coming soon" badges and replace them with live Emily AI Barista highlights + 4 live feature cards linking directly to /explore, /explore#ai-barista, /journal, and /order. Also cleaned HeroSection, ProblemSection, HowItWorksSection, and SidebarDrawer ("Guest session").
+4. Captured fresh 1440px screenshots in both Oat Milk and Dark Roast themes via headless Chrome against npm run start into docs/screenshots/ and updated README.md to showcase the updated landing page, Coffee Book, Emily Barista, and Cart Customizer views.
+```

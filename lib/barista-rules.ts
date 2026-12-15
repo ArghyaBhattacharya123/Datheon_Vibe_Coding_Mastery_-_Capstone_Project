@@ -749,7 +749,7 @@ export function recommendChatWithRules(
   if (topPicks.length > 0) {
     const lead = topPicks[0];
     parts.push(
-      `For what you're in the mood for, I'd reach for ${lead.name} — ${lead.description.charAt(0).toLowerCase()}${lead.description.slice(1)}`,
+      `For what you're in the mood for, I'd reach for ${lead.name}: ${lead.description.charAt(0).toLowerCase()}${lead.description.slice(1)}`,
     );
     if (topPicks.length > 1) {
       parts.push(

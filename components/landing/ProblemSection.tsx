@@ -2,7 +2,7 @@ const PROBLEM_CARDS = [
   {
     index: "01",
     title: "Too many names",
-    body: "Cortado, flat white, piccolo, macchiato—café boards read like an index without telling you how drinks differ.",
+    body: "Cortado, flat white, piccolo, macchiato. Café boards read like an index without telling you how drinks differ.",
   },
   {
     index: "02",
@@ -33,7 +33,7 @@ export function ProblemSection() {
           Why café menus make you order on autopilot
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-fg-muted sm:text-base">
-          Most people know two or three drinks well—not because they lack
+          Most people know two or three drinks well, not because they lack
           curiosity, but because menus were never written for explorers.
         </p>
       </div>

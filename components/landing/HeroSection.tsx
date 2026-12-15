@@ -19,7 +19,7 @@ export function HeroSection() {
           id="hero-heading"
           className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight text-fg sm:text-5xl lg:text-[3.35rem]"
         >
-          Find your next coffee by mood and taste—not guesswork.
+          Find your next coffee by mood and taste, not guesswork.
         </h1>
 
         <p className="mt-4 max-w-xl text-base leading-relaxed text-fg-muted sm:text-lg">
@@ -84,7 +84,7 @@ export function HeroSection() {
               Every cup starts with a feeling
             </p>
             <p className="mt-1 text-sm leading-relaxed text-fg-muted">
-              Creamy and comforting, bright and crisp, or deep and slow—matched
+              Creamy and comforting, bright and crisp, or deep and slow, matched
               in plain language.
             </p>
           </div>

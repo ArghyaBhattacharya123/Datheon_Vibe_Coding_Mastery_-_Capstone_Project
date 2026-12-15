@@ -4,7 +4,7 @@ import { Footer } from "@/components/landing/Footer";
 import { BRAND_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `My Cart — ${BRAND_NAME}`,
+  title: `My Cart | ${BRAND_NAME}`,
   description:
     "Customize every drink in your Brewpath cart and place a simulated café order.",
 };

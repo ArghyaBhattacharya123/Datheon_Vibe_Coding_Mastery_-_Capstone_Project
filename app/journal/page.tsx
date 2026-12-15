@@ -8,7 +8,7 @@ import { BRAND_NAME } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: `Brew Journal — ${BRAND_NAME}`,
+  title: `Brew Journal | ${BRAND_NAME}`,
   description:
     "Track your personal tasting notes, 1–5 star ratings, and favorite pours synced in real time.",
 };

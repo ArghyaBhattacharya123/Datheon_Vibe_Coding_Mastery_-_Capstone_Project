@@ -18,7 +18,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const SITE_TITLE = `${BRAND_NAME} — Mood & Taste Coffee Discovery`;
+const SITE_TITLE = `${BRAND_NAME}: Mood & Taste Coffee Discovery`;
 const SITE_DESCRIPTION =
   "An interactive digital coffeehouse that helps everyday drinkers discover espresso, filter, and café classics by mood and flavor.";
 

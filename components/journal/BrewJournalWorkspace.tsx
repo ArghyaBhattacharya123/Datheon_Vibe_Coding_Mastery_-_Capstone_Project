@@ -367,7 +367,7 @@ export function BrewJournalWorkspace({
           ratedEntries.reduce((sum, item) => sum + (item.rating ?? 0), 0) /
           ratedEntries.length
         ).toFixed(1)
-      : "—";
+      : "--";
 
   return (
     <section

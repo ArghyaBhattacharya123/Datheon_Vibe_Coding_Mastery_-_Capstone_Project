@@ -175,7 +175,7 @@ export function SidebarDrawer({
                       {user ? user.name : "Guest Explorer"}
                     </p>
                     <p className="truncate text-xs text-fg-muted">
-                      {user ? user.email : "Local preview session"}
+                      {user ? user.email : "Guest session"}
                     </p>
                   </div>
                 </div>

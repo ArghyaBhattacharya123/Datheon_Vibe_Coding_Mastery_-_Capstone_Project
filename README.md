@@ -15,7 +15,7 @@ Next.js 16 App Router + proxy.ts (CSP, Security Headers & Route Guard)
 ## Key Features Implemented
 
 - **`/` — Storytelling Landing, Scroll Motion & Supabase Auth Gateway:**
-  - Editorial hero with custom SVG/CSS steaming espresso cup, problem breakdown, 3-step *How It Works*, static *AI Barista* preview, scroll-linked animations (`CoffeeZigzagStream` & `CoffeeScrollClock`), and live **Supabase Email + Password Auth** (`AuthGatewayCard` with Zod min 8-character password validation and email confirmation flow via `/auth/callback`).
+  - Editorial hero with custom SVG/CSS steaming espresso cup, problem breakdown, 3-step *How It Works*, live **Emily AI Barista** showcase & 4 direct feature links (`/explore`, `/explore#ai-barista`, `/journal`, `/order`), scroll-linked animations (`CoffeeZigzagStream` & `CoffeeScrollClock`), and live **Supabase Email + Password Auth** (`AuthGatewayCard` with Zod min 8-character password validation and email confirmation flow via `/auth/callback`).
 - **`/explore` — 3-Volume Interactive Coffee Book (111 Drinks) + Live AI Barista:**
   - Three physical hardcover volumes (**Volume I · Hot & Warm (48)**, **Volume II · Cold & Iced (29)**, **Volume III · Alcoholic · 18+ (34)**) with custom watercolor cover illustrations, 3D cover-swing transitions, and `111/111` custom transparent PNG illustrations (`<CoffeeVisual />`).
   - Tap-to-flip tasting cards with specs (`Ratio`, `Roast`, `Caffeine`, `Origin`), itemized `ingredients`, highlighted `dietaryNotes`, `customizable` options, live **`Add to Cart` $\leftrightarrow$ `[ − qty + ]`** steppers, **Order This Drink ->**, and one-tap **Save to Journal**.
@@ -111,6 +111,7 @@ npm run start
 │   └── screenshots/             # Light & dark theme captures
 ├── lib/
 │   ├── supabase/                # client.ts, server.ts, proxy.ts
+│   ├── barista/                 # Layered NLP pipeline (normalize, intent, cart-parser, pipeline)
 │   ├── auth.ts                  # Zod auth schemas & Supabase useSupabaseUser / signOutUser
 │   ├── barista-rules.ts         # Deterministic alcohol/allergen filter & mood scorer
 │   ├── cart.ts                  # Reactive brewpath_cart store & UI price estimators
@@ -123,24 +124,41 @@ npm run start
 │   ├── site.ts                  # Brand name & route constants
 │   └── waitlist.ts              # Supabase waitlist insert helper (no .select(), 23505 handling)
 ├── public/images/
+│   ├── barista/                 # Custom transparent Emily AI Barista mascot emblem
 │   ├── coffees/                 # 114 transparent PNGs (111 drinks + 3 defaults)
 │   └── covers/                  # 3 vertical 3:4 watercolor volume covers
-├── supabase/migrations/         # 001_init.sql, 002_revoke_anon_rpc.sql, 003_order_pricing.sql
+├── supabase/migrations/         # 001_init.sql - 004_barista_rate_limit.sql
 ├── proxy.ts                     # Next.js 16 Proxy session refresh & protected route redirects
-├── next.config.ts               # Cache Components + HTTP Security Headers & CSP
+├── next.config.ts               # Cache Components, devIndicators: false, Security Headers & CSP
 ├── .env.example                 # Environment variable template
 └── AGENTS.md                    # Project engineering & verification rules
 ```
 
 ## Theme Screenshots
 
-### Oat Milk / Daylight
+### Landing Page (Oat Milk / Daylight)
 
-![Oat Milk / Daylight theme](docs/screenshots/oat-milk-light.png)
+![Oat Milk / Daylight landing page](docs/screenshots/oat-milk-light.png)
 
-### Dark Roast Espresso / Night
+### Landing Page (Dark Roast Espresso / Night)
 
-![Dark Roast Espresso / Night theme](docs/screenshots/dark-roast-night.png)
+![Dark Roast Espresso / Night landing page](docs/screenshots/dark-roast-night.png)
+
+### 3-Volume Coffee Book (`/explore`)
+
+![Coffee Book in Oat Milk theme](docs/screenshots/explore-book-light.png)
+
+![Coffee Book in Dark Roast theme](docs/screenshots/explore-book-dark.png)
+
+### Emily AI Barista (`/explore#ai-barista`)
+
+![Emily Barista in Dark Roast theme](docs/screenshots/emily-barista-dark.png)
+
+![Emily Barista in Oat Milk theme](docs/screenshots/emily-barista-light.png)
+
+### Cart & Drink Customizer (`/cart`)
+
+![Cart and Customizer in Dark Roast theme](docs/screenshots/cart-customizer-dark.png)
 
 ## Capstone Roadmap
 

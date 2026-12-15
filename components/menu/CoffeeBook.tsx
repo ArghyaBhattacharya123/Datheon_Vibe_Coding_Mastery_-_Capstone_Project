@@ -415,7 +415,7 @@ export function CoffeeBook() {
           Flip through {COFFEES.length} classic &amp; modern drinks
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-fg-muted sm:text-base">
-          Turn pages by button, swipe, or arrow keys—or use the search bar above
+          Turn pages by button, swipe, or arrow keys, or use the search bar above
           to jump straight to any drink.
         </p>
       </div>

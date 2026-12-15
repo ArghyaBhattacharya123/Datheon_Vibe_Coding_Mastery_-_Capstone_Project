@@ -276,7 +276,7 @@ export async function runBaristaPipeline(
   const safeCount = effectivePool.length;
   const safetyLabel = formatSafetyLabel(safety);
 
-  // LAYER 1 — Typo-Tolerant Catalog Lookup & Clarifying Disambiguation (Zero Gemini)
+  // LAYER 1: Typo-Tolerant Catalog Lookup & Clarifying Disambiguation (Zero Gemini)
   const layer1 = matchCatalogLookupLayer1(cleanMessage, effectivePool);
   if (layer1.kind === "blocked") {
     const safeAlt = effectivePool.slice(0, 2);
@@ -309,7 +309,7 @@ export async function runBaristaPipeline(
   if (layer1.kind === "matched") {
     const c = layer1.coffee;
     return {
-      reply: `${c.name} — ${c.description} You can tap + Add to Cart or Customize right below.`,
+      reply: `${c.name}: ${c.description} You can tap + Add to Cart or Customize right below.`,
       layer: "L1_CLARIFY",
       source: "rules",
       recommendedSlugs: [c.slug],
@@ -320,7 +320,7 @@ export async function runBaristaPipeline(
     };
   }
 
-  // LAYER 2 — Local Cart Proposals (Zero Gemini, Zero Cart Mutation, Client-Confirmed)
+  // LAYER 2: Local Cart Proposals (Zero Gemini, Zero Cart Mutation, Client-Confirmed)
   const layer2 = parseCartProposalsLayer2(cleanMessage, effectivePool, safety);
   if (layer2.handled) {
     return {
@@ -335,7 +335,7 @@ export async function runBaristaPipeline(
     };
   }
 
-  // LAYER 3 — Hospitality Pre-Gate (Off-topic deflection, Greeting, Ambiguous -> Rules)
+  // LAYER 3: Hospitality Pre-Gate (Off-topic deflection, Greeting, Ambiguous -> Rules)
   const layer3 = classifyHospitalityIntentLayer3(cleanMessage);
   if (layer3.kind === "off-topic" || layer3.kind === "greeting") {
     return {
@@ -376,7 +376,7 @@ export async function runBaristaPipeline(
     };
   }
 
-  // LAYER 4 — Constrained Gemini Barista (Signed-in + In-Scope Descriptive + Last Resort)
+  // LAYER 4: Constrained Gemini Barista (Signed-in + In-Scope Descriptive + Last Resort)
   if (!deps.isSignedIn) {
     return {
       reply: rulesFallback.reply,

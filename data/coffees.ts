@@ -284,7 +284,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Pure Espresso & Black Extractions",
     temperature: "hot",
     description:
-      "Strong, stovetop-brewed coffee pushed upward through fine-medium grounds by steam pressure—an Italian home staple.",
+      "Strong, stovetop-brewed coffee pushed upward through fine-medium grounds by steam pressure, an Italian home staple.",
     flavorNotes: ["Dark Roast", "Caramelized Sugar", "Earthiness"],
     roast: "Medium-dark to dark",
     ratio: "~1:7 to 1:10 coffee to boiler water",
@@ -458,7 +458,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Steamed milk",
     allergens: ["dairy"],
     detailedDescription:
-      "Equal parts rich espresso and warm, silky steamed milk—balanced, smooth, and free of heavy foam.",
+      "Equal parts rich espresso and warm, silky steamed milk: balanced, smooth, and free of heavy foam.",
     ingredients: ["Double espresso","Steamed cow's milk"],
     dietaryNotes: "Allergens: Dairy",
     customizable: ["Milk alternative (oat, almond, soy, lactose-free)","Decaf espresso","Light sweetener"],
@@ -470,7 +470,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Espresso with Milk & Foam",
     temperature: "hot",
     description:
-      "A single ristretto shot topped with warm, silky steamed milk in a small 3–4 oz glass—rich yet compact.",
+      "A single ristretto shot topped with warm, silky steamed milk in a small 3–4 oz glass, rich yet compact.",
     flavorNotes: ["Sweet Milk", "Caramel", "Soft Chocolate"],
     roast: "Medium",
     ratio: "~1:2 to 1:3 ristretto to steamed milk (~3–4 oz total)",
@@ -493,7 +493,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Espresso with Milk & Foam",
     temperature: "hot",
     description:
-      "Double espresso folded under glossy, thin microfoam—richer coffee presence than a latte with a silky finish.",
+      "Double espresso folded under glossy, thin microfoam, delivering richer coffee presence than a latte with a silky finish.",
     flavorNotes: ["Sweet Cream", "Milk Chocolate", "Caramel"],
     roast: "Medium",
     ratio: "~1:3 to 1:4 espresso to steamed microfoam milk (varies by café)",
@@ -550,7 +550,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Adjustable steamed milk & foam",
     allergens: ["dairy"],
     detailedDescription:
-      "Tailor the texture of your cappuccino—'Wet' features more hot liquid milk and less foam; 'Dry' features mostly light foam with minimal milk.",
+      "Tailor the texture of your cappuccino: 'Wet' features more hot liquid milk and less foam; 'Dry' features mostly light foam with minimal milk.",
     ingredients: ["Espresso","Steamed cow's milk"],
     dietaryNotes: "Allergens: Dairy",
     customizable: ["Wet or dry ratio","Milk type","Cinnamon/cocoa powder topping","Sweetener"],
@@ -573,7 +573,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Generous steamed milk",
     allergens: ["dairy"],
     detailedDescription:
-      "Smooth, creamy, and comforting—espresso blended with a generous pour of steamed milk and topped with a thin layer of foam.",
+      "Smooth, creamy, and comforting: espresso blended with a generous pour of steamed milk and topped with a thin layer of foam.",
     ingredients: ["Espresso","Steamed cow's milk"],
     dietaryNotes: "Allergens: Dairy",
     customizable: ["Milk choice (whole, skim, oat, almond, soy)","Flavored syrups (vanilla, hazelnut, caramel)","Extra shots","Decaf"],
@@ -780,7 +780,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Whole milk / cream",
     allergens: ["dairy"],
     detailedDescription:
-      "Turin's famous layered indulgence combining hot espresso, thick drinking chocolate, and cold whole milk or cream—served unstirred.",
+      "Turin's famous layered indulgence combining hot espresso, thick drinking chocolate, and cold whole milk or cream, served unstirred.",
     ingredients: ["Espresso","Dark drinking chocolate (cocoa, sugar)","Heavy cream or whole milk"],
     dietaryNotes: "Allergens: Dairy (may contain Soy)",
     customizable: ["Dairy-free oat milk & dark chocolate option","Sweetness level","Decaf espresso"],
@@ -792,7 +792,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Espresso with Milk & Foam",
     temperature: "hot",
     description:
-      "Fragrant spiced masala chai latte—cardamom, cinnamon, ginger, and black tea—boosted with a shot of espresso.",
+      "Fragrant spiced masala chai latte (cardamom, cinnamon, ginger, and black tea) boosted with a shot of espresso.",
     flavorNotes: ["Cardamom", "Cinnamon", "Steamed Milk", "Espresso"],
     roast: "Medium",
     ratio: "1 shot espresso + spiced chai concentrate + steamed milk",
@@ -863,7 +863,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Regional & Traditional Hot Coffees",
     temperature: "hot",
     description:
-      "Slow-dripped South Indian decoction—often roasted with chicory—mixed with boiled milk and frothed between davara and tumbler.",
+      "Slow-dripped South Indian decoction (often roasted with chicory) mixed with boiled milk and frothed between davara and tumbler.",
     flavorNotes: ["Spiced Caramel", "Roasted Chicory", "Sweet Warm Milk"],
     roast: "Medium-dark to dark (often blended with chicory)",
     ratio: "Varies by household; commonly ~1:3 to 1:4 decoction to hot milk",
@@ -932,7 +932,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Regional & Traditional Hot Coffees",
     temperature: "hot",
     description:
-      "Hot espresso layered dramatically over thick, sweet condensed milk in a clear glass—stirred together before sipping.",
+      "Hot espresso layered dramatically over thick, sweet condensed milk in a clear glass, stirred together before sipping.",
     flavorNotes: ["Sweet Condensed Milk", "Caramel", "Bold Espresso"],
     roast: "Medium-dark to dark",
     ratio: "1:1 espresso to sweetened condensed milk",
@@ -1162,7 +1162,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Regional & Traditional Hot Coffees",
     temperature: "hot",
     description:
-      "Beloved Canadian diner staple—freshly brewed drip coffee ordered with two creams and two sugars.",
+      "Beloved Canadian diner staple: freshly brewed drip coffee ordered with two creams and two sugars.",
     flavorNotes: ["Sweet Cream", "Classic Diner Coffee", "Mellow"],
     roast: "Medium",
     ratio: "1 cup drip coffee + 2 portions cream + 2 portions sugar",
@@ -1173,7 +1173,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Cream (dairy)",
     allergens: ["dairy"],
     detailedDescription:
-      "The beloved Canadian diner staple—smooth drip coffee mixed with two portions of cream and two portions of sugar.",
+      "The beloved Canadian diner staple: smooth drip coffee mixed with two portions of cream and two portions of sugar.",
     ingredients: ["Brewed drip coffee","Dairy cream (18% or half-and-half)","White cane sugar"],
     dietaryNotes: "Allergens: Dairy",
     customizable: ["Regular (1 cream, 1 sugar)","Triple-Triple","Plant-based creamer","Brown sugar or sweetener substitute"],
@@ -1213,7 +1213,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Chilled Black & Cold-Extracted Coffees",
     temperature: "cold",
     description:
-      "Fresh espresso shots poured over cold water and ice—refreshing, crisp, and straightforward without dairy.",
+      "Fresh espresso shots poured over cold water and ice, creating a refreshing, crisp, and straightforward without dairy.",
     flavorNotes: ["Roasted Cocoa", "Chilled Espresso", "Crisp"],
     roast: "Medium to medium-dark",
     ratio: "2 shots espresso + cold water + ice",
@@ -1362,7 +1362,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "Effervescent, zesty, and refreshing—chilled tonic water over ice topped with a rich shot of espresso and citrus.",
+      "Effervescent, zesty, and refreshing: chilled tonic water over ice topped with a rich shot of espresso and citrus.",
     ingredients: ["Chilled tonic water (carbonated water, quinine, sugar)","Espresso","Ice","Fresh orange or lime wheel"],
     dietaryNotes: "100% Dairy-Free & Vegan",
     customizable: ["Regular or diet/light tonic","Grapefruit vs. lime garnish","Single or double espresso"],
@@ -1397,7 +1397,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Chilled Black & Cold-Extracted Coffees",
     temperature: "cold",
     description:
-      "Espresso shaken or poured over ice with fresh lemon juice and a twist—brisk, tart, and thirst-quenching.",
+      "Espresso shaken or poured over ice with fresh lemon juice and a twist, brisk, tart, and thirst-quenching.",
     flavorNotes: ["Zesty Lemon", "Dark Cocoa", "Chilled Crema"],
     roast: "Medium-dark",
     ratio: "1–2 shots espresso + lemon juice + ice",
@@ -1422,7 +1422,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Iced Milk & Foam Coffees",
     temperature: "cold",
     description:
-      "Chilled milk poured over ice with fresh espresso—mild, creamy, and the easiest cold espresso drink to start with.",
+      "Chilled milk poured over ice with fresh espresso: mild, creamy, and the easiest cold espresso drink to start with.",
     flavorNotes: ["Cold Milk", "Light Caramel", "Gentle Espresso"],
     roast: "Medium",
     ratio: "~1:4 to 1:6 espresso to cold milk over ice (varies by cup size)",
@@ -1491,7 +1491,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Iced Milk & Foam Coffees",
     temperature: "cold",
     description:
-      "Cold milk over ice 'stained' by pouring espresso cleanly on top—often layered with subtle caramel or vanilla.",
+      "Cold milk over ice 'stained' by pouring espresso cleanly on top, often layered with subtle caramel or vanilla.",
     flavorNotes: ["Sweet Cold Milk", "Layered Espresso", "Caramel"],
     roast: "Medium",
     ratio: "Cold milk over ice topped with 1–2 shots espresso",
@@ -1514,7 +1514,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Iced Milk & Foam Coffees",
     temperature: "cold",
     description:
-      "Espresso stirred with chocolate sauce, chilled milk, and ice—cool, cocoa-rich, and lightly sweet.",
+      "Espresso stirred with chocolate sauce, chilled milk, and ice: cool, cocoa-rich, and lightly sweet.",
     flavorNotes: ["Fudge Chocolate", "Cold Milk", "Espresso"],
     roast: "Medium-dark",
     ratio: "Espresso + chocolate sauce + cold milk over ice",
@@ -1583,7 +1583,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Iced Milk & Foam Coffees",
     temperature: "cold",
     description:
-      "Espresso layered with regular cold milk and a touch of sweetened condensed milk over ice—balanced between a standard latte and Bombón.",
+      "Espresso layered with regular cold milk and a touch of sweetened condensed milk over ice, balanced between a standard latte and Bombón.",
     flavorNotes: ["Condensed Milk", "Velvety Cream", "Roast Espresso"],
     roast: "Medium-dark",
     ratio: "Double espresso + cold milk + ~1–2 tbsp condensed milk over ice",
@@ -1629,7 +1629,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Iced Milk & Foam Coffees",
     temperature: "cold",
     description:
-      "Rhode Island's official state drink—sweet coffee-flavored syrup stirred directly into cold milk like chocolate milk.",
+      "Rhode Island's official state drink: sweet coffee-flavored syrup stirred directly into cold milk like chocolate milk.",
     flavorNotes: ["Sweet Coffee Syrup", "Cold Milk", "Nostalgic"],
     roast: "Sweetened coffee extract syrup",
     ratio: "~2 tbsp coffee syrup stirred into 8 oz cold milk",
@@ -1711,7 +1711,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Cold whipped milk foam (afrogala)",
     allergens: ["dairy"],
     detailedDescription:
-      "Greece's signature summer coffee—chilled Freddo Espresso crowned with a thick, dense cap of cold-whipped milk foam (afrogala).",
+      "Greece's signature summer coffee: chilled Freddo Espresso crowned with a thick, dense cap of cold-whipped milk foam (afrogala).",
     ingredients: ["Double espresso","Ice","Cold skimmed cow's milk (for foam)","Optional simple syrup"],
     dietaryNotes: "Allergens: Dairy",
     customizable: ["Sweetness level","Oat milk cold foam alternative","Cinnamon dusting"],
@@ -1769,7 +1769,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Shaken, Blended & Dessert Cold Coffees",
     temperature: "cold",
     description:
-      "Cold vanilla gelato drowned in a hot shot of freshly pulled espresso—half coffee ritual, half dessert.",
+      "Cold vanilla gelato drowned in a hot shot of freshly pulled espresso, half coffee ritual, half dessert.",
     flavorNotes: ["Vanilla Gelato", "Hot Espresso", "Roasted Cocoa"],
     roast: "Medium-dark",
     ratio: "1–2 shots hot espresso over 1 scoop (~60–90g) gelato",
@@ -1780,7 +1780,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Vanilla gelato",
     allergens: ["dairy"],
     detailedDescription:
-      "A classic Italian dessert-meets-coffee—a scoop of cold, creamy vanilla gelato 'drowned' in a shot of piping-hot espresso.",
+      "A classic Italian dessert-meets-coffee: a scoop of cold, creamy vanilla gelato 'drowned' in a shot of piping-hot espresso.",
     ingredients: ["Vanilla bean gelato or ice cream (milk, cream, sugar, egg yolk, vanilla)","Hot espresso"],
     dietaryNotes: "Allergens: Dairy, Egg",
     customizable: ["Decaf espresso","Chocolate or hazelnut gelato swap","Crushed biscotti/nut topping (adds Gluten/Tree Nuts)"],
@@ -1856,7 +1856,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
   },
 
   // =========================================================================
-  // CATEGORY 3: ALCOHOLIC COFFEES (34 — 18+ / legal drinking age)
+  // CATEGORY 3: ALCOHOLIC COFFEES (34 · 18+ / legal drinking age)
   // Sub-chapter: Hot Alcoholic Coffees (21)
   // =========================================================================
   {
@@ -1877,7 +1877,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Lightly whipped heavy cream",
     allergens: ["dairy"],
     detailedDescription:
-      "The timeless classic—hot brewed coffee stirred with smooth Irish whiskey and brown sugar, topped with a cold float of lightly whipped cream.",
+      "The timeless classic: hot brewed coffee stirred with smooth Irish whiskey and brown sugar, topped with a cold float of lightly whipped cream.",
     ingredients: ["Hot brewed coffee","Irish whiskey","Brown cane sugar","Heavy whipping cream"],
     dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
     customizable: ["Whiskey brand/pour","Sweetness level","Dairy-free coconut cream float"],
@@ -1900,7 +1900,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "An Italian after-dinner ritual—a hot shot of espresso 'corrected' with a splash of aromatic grappa, sambuca, or brandy.",
+      "An Italian after-dinner ritual: a hot shot of espresso 'corrected' with a splash of aromatic grappa, sambuca, or brandy.",
     ingredients: ["Hot espresso","Grappa, sambuca, or brandy"],
     dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free (Sambuca contains anise)",
     customizable: ["Choice of spirit (grappa, sambuca, or brandy)","Spirit served inside or on the side"],
@@ -1992,7 +1992,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Whipped cream",
     allergens: ["dairy"],
     detailedDescription:
-      "Theatrical and warming—Asbach Uralt brandy and sugar cubes flambéed in the cup, topped with strong coffee and vanilla whipped cream.",
+      "Theatrical and warming: Asbach Uralt brandy and sugar cubes flambéed in the cup, topped with strong coffee and vanilla whipped cream.",
     ingredients: ["Asbach Uralt German brandy","Sugar cubes","Hot brewed coffee","Heavy whipped cream","Vanilla sugar","Chocolate shavings"],
     dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
     customizable: ["Chocolate shavings removal","Sugar level"],
@@ -2038,7 +2038,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Whipped cream",
     allergens: ["dairy"],
     detailedDescription:
-      "Traditional Viennese coffeehouse warmth—sweetened espresso spiked with rum or cherry brandy and crowned with whipped cream.",
+      "Traditional Viennese coffeehouse warmth: sweetened espresso spiked with rum or cherry brandy and crowned with whipped cream.",
     ingredients: ["Double espresso","Dark rum or kirschwasser (cherry brandy)","Cane sugar","Heavy whipped cream"],
     dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
     customizable: ["Rum vs. cherry brandy","Sweetness level","Whipped cream removal"],
@@ -2176,7 +2176,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "Classic French tableside drama—a brandy-soaked sugar cube is ignited on a spoon and melted into hot black coffee.",
+      "Classic French tableside drama: a brandy-soaked sugar cube is ignited on a spoon and melted into hot black coffee.",
     ingredients: ["Hot brewed black coffee","Cognac or brandy","Sugar cube"],
     dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
     customizable: ["Decaf coffee base","Splash of cream on the side"],
@@ -2245,7 +2245,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Whipped cream",
     allergens: ["dairy", "nuts"],
     detailedDescription:
-      "Sweet, nutty, and comforting—hot coffee enriched with almond-flavored Amaretto liqueur and crowned with whipped cream.",
+      "Sweet, nutty, and comforting: hot coffee enriched with almond-flavored Amaretto liqueur and crowned with whipped cream.",
     ingredients: ["Hot brewed coffee","Amaretto liqueur","Heavy whipped cream","Optional sliced almonds"],
     dietaryNotes: "Alcohol · 18+ · Allergens: Dairy, Tree Nuts (almonds)",
     customizable: ["Sliced almond garnish removal","Whipped cream removal"],
@@ -2268,7 +2268,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Irish cream liqueur (dairy)",
     allergens: ["dairy"],
     detailedDescription:
-      "Smooth, creamy, and effortless—hot brewed coffee blended with velvety Baileys Irish Cream liqueur.",
+      "Smooth, creamy, and effortless: hot brewed coffee blended with velvety Baileys Irish Cream liqueur.",
     ingredients: ["Hot brewed coffee","Baileys Irish Cream (Irish whiskey, dairy cream, cocoa extract, sugar)"],
     dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
     customizable: ["Extra whipped cream topping","Decaf coffee base","Dairy-free Baileys Almande swap (contains Tree Nuts)"],
@@ -2314,7 +2314,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Whipped cream",
     allergens: ["dairy"],
     detailedDescription:
-      "Deeply chocolaty and warming—hot coffee blended with brandy, dark crème de cacao, and Kahlúa, topped with whipped cream.",
+      "Deeply chocolaty and warming: hot coffee blended with brandy, dark crème de cacao, and Kahlúa, topped with whipped cream.",
     ingredients: ["Hot brewed coffee","Brandy","Dark crème de cacao","Kahlúa coffee liqueur","Heavy whipped cream"],
     dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
     customizable: ["Whipped cream removal","Decaf coffee base"],
@@ -2337,7 +2337,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "A bold Portuguese espresso 'with a little scent'—spiked with a splash of traditional grape pomace brandy.",
+      "A bold Portuguese espresso 'with a little scent', spiked with a splash of traditional grape pomace brandy.",
     ingredients: ["Hot espresso","Aguardente (Portuguese grape brandy)"],
     dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
     customizable: ["Spirit pour amount","Sugar packet on the side"],
@@ -2362,7 +2362,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "Sleek, velvety, and energizing—freshly pulled espresso shaken hard with vodka and coffee liqueur for a rich, creamy foam top.",
+      "Sleek, velvety, and energizing: freshly pulled espresso shaken hard with vodka and coffee liqueur for a rich, creamy foam top.",
     ingredients: ["Fresh espresso","Vodka","Coffee liqueur (Kahlúa)","Simple syrup","Three roasted coffee beans (garnish)"],
     dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
     customizable: ["Sweetness level","Decaf espresso","Vanilla vodka swap"],
@@ -2385,7 +2385,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "Bold, spirit-forward, and crisp—vodka and rich coffee liqueur stirred and served over ice.",
+      "Bold, spirit-forward, and crisp: vodka and rich coffee liqueur stirred and served over ice.",
     ingredients: ["Vodka","Coffee liqueur (Kahlúa)","Ice"],
     dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
     customizable: ["Served on the rocks or neat","Splash of cola (Dirty Black Russian)"],
@@ -2397,7 +2397,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Cold & Shaken Alcoholic Coffees",
     temperature: "cold",
     description:
-      "A Black Russian softened with heavy cream or milk poured over ice—velvety, dessert-like, and gentle on bitterness.",
+      "A Black Russian softened with heavy cream or milk poured over ice, velvety, dessert-like, and gentle on bitterness.",
     flavorNotes: ["Sweet Cream", "Coffee Liqueur", "Soft Vanilla"],
     roast: "Uses coffee liqueur rather than brewed coffee",
     ratio: "IBA classic ~5 parts vodka : 2 parts coffee liqueur : 3 parts cream",
@@ -2408,7 +2408,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Heavy cream",
     allergens: ["dairy"],
     detailedDescription:
-      "Velvety and indulgent—vodka and coffee liqueur over ice, finished with a rich pour of heavy cream.",
+      "Velvety and indulgent: vodka and coffee liqueur over ice, finished with a rich pour of heavy cream.",
     ingredients: ["Vodka","Coffee liqueur (Kahlúa)","Heavy cream or whole milk","Ice"],
     dietaryNotes: "Alcohol · 18+ · Allergens: Dairy",
     customizable: ["Oat or almond milk swap (vegan)","Layered or stirred"],
@@ -2431,7 +2431,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "Smooth, complex, and smoky—cold brew stirred with bourbon, maple syrup, and aromatic bitters over a large ice cube.",
+      "Smooth, complex, and smoky: cold brew stirred with bourbon, maple syrup, and aromatic bitters over a large ice cube.",
     ingredients: ["Cold brew coffee concentrate","Kentucky bourbon whiskey","Maple syrup or simple syrup","Angostura bitters","Orange peel twist"],
     dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
     customizable: ["Sweetness level","Rye whiskey swap","Brandied cherry garnish"],
@@ -2443,7 +2443,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Cold & Shaken Alcoholic Coffees",
     temperature: "cold",
     description:
-      "Hot espresso and Licor 43 shaken vigorously with ice until frothy and chilled—the signature Mexican after-dinner favorite.",
+      "Hot espresso and Licor 43 shaken vigorously with ice until frothy and chilled, the signature Mexican after-dinner favorite.",
     flavorNotes: ["Vanilla Citrus", "Frothy Espresso", "Warm Spice"],
     roast: "Medium-dark",
     ratio: "1:1 to 1:1.5 espresso to Licor 43 shaken with ice",
@@ -2523,7 +2523,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "Milk & cream of coconut",
     allergens: ["dairy"],
     detailedDescription:
-      "A frosty, tropical vacation in a glass—blending dark rum, coffee liqueur, chocolate, and creamy coconut with ice.",
+      "A frosty, tropical vacation in a glass, blending dark rum, coffee liqueur, chocolate, and creamy coconut with ice.",
     ingredients: ["Dark rum","Coffee liqueur (Kahlúa)","Dark crème de cacao","Cream of coconut","Whole milk","Ice","Grated nutmeg"],
     dietaryNotes: "Alcohol · 18+ · Allergens: Dairy, Tree Nuts (coconut)",
     customizable: ["Nutmeg garnish removal","Whipped cream topping"],
@@ -2546,7 +2546,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "Zesty citrus meets roasted espresso—tequila, fresh espresso, coffee liqueur, and orange liqueur shaken crisp over ice.",
+      "Zesty citrus meets roasted espresso: tequila, fresh espresso, coffee liqueur, and orange liqueur shaken crisp over ice.",
     ingredients: ["Reposado or blanco tequila","Fresh espresso","Coffee liqueur","Triple sec/Cointreau","Fresh lime juice","Agave nectar","Ice"],
     dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
     customizable: ["Salted or chili-salt rim","Sweetness level","Decaf espresso"],
@@ -2569,7 +2569,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "Bittersweet and complex—gin, Campari, and sweet vermouth infused with roasted coffee notes.",
+      "Bittersweet and complex: gin, Campari, and sweet vermouth infused with roasted coffee notes.",
     ingredients: ["Gin","Campari","Sweet vermouth","Cold brew coffee or coffee-infused vermouth","Orange peel twist"],
     dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
     customizable: ["Cold brew intensity","Grapefruit twist swap"],
@@ -2604,7 +2604,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     subCategory: "Cold & Shaken Alcoholic Coffees",
     temperature: "cold",
     description:
-      "Vodka, coffee liqueur, and sparkling club soda layered over ice—fizzy, bittersweet, and traditionally sipped straight through a straw.",
+      "Vodka, coffee liqueur, and sparkling club soda layered over ice: fizzy, bittersweet, and traditionally sipped straight through a straw.",
     flavorNotes: ["Sparkling Coffee", "Sweet Liqueur", "Crisp Finish"],
     roast: "Uses coffee liqueur",
     ratio: "1.5 oz vodka + 1.5 oz coffee liqueur topped with club soda over ice",
@@ -2615,7 +2615,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "Crisp, fizzy, and bold—vodka, coffee liqueur, and club soda layered over ice and sipped from the bottom up.",
+      "Crisp, fizzy, and bold: vodka, coffee liqueur, and club soda layered over ice and sipped from the bottom up.",
     ingredients: ["Vodka","Coffee liqueur (Kahlúa)","Chilled club soda","Ice"],
     dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
     customizable: ["Flavored vodka (vanilla or espresso)","Extra club soda"],
@@ -2638,7 +2638,7 @@ export const COFFEES: readonly CoffeeEntry[] = [
     milk: "None",
     allergens: [],
     detailedDescription:
-      "Herbal, bittersweet, and aromatic—sweet vermouth, Italian amaro, coffee liqueur, and fresh espresso shaken over ice.",
+      "Herbal, bittersweet, and aromatic: sweet vermouth, Italian amaro, coffee liqueur, and fresh espresso shaken over ice.",
     ingredients: ["Sweet vermouth","Italian amaro (e.g., Averna or Montenegro)","Coffee liqueur","Fresh espresso","Ice","Lemon twist"],
     dietaryNotes: "Alcohol · 18+ · 100% Dairy-Free",
     customizable: ["Decaf espresso","Orange twist swap"],

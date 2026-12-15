@@ -1,25 +1,69 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  NotebookPen,
+  ShoppingBag,
+  Sparkles,
+} from "lucide-react";
 import { buttonClasses } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { GlassCard } from "@/components/ui/GlassCard";
 
 const SAMPLE_EXCHANGES = [
   {
-    question: "1. What kind of moment are you brewing for?",
-    answer: "A slow afternoon reset—warm, comforting, not too intense.",
+    role: "guest" as const,
+    text: "I already had a heavy latte this morning. Want something light, citrusy, and dairy-free.",
   },
   {
-    question: "2. How do you feel about milk and sweetness?",
-    answer: "I usually order a latte, and like gentle caramel sweetness.",
+    role: "emily" as const,
+    text: "Try an Espresso Tonic or Flash Brew! Both keep things crisp, bright, and completely dairy-free.",
   },
   {
-    question: "3. Which flavor notes sound inviting today?",
-    answer: "Toasted nuts or milk chocolate, nothing sharply bitter.",
+    role: "guest" as const,
+    text: "Prep 2 espressos and 3 iced coffees for my bag too, please.",
+  },
+  {
+    role: "emily" as const,
+    text: "Ready whenever you are! Tap Confirm Add to Bag below and I'll queue them for /cart.",
   },
 ] as const;
 
-const MATCH_NOTES = ["Toasted Hazelnut", "Soft Caramel", "Silky Texture"] as const;
+const LIVE_FEATURES = [
+  {
+    title: "111-Drink Interactive Coffee Book",
+    description:
+      "Flip through 3 watercolor hardcover volumes (Hot, Cold, Alcoholic 18+) with ingredients, ratios, and live bag steppers.",
+    href: "/explore",
+    cta: "Explore the Coffee Book",
+    icon: BookOpen,
+  },
+  {
+    title: "Emily AI Barista",
+    description:
+      "Conversational mood & flavor matching with allergen/18+ guardrails and natural-language bag prep.",
+    href: "/explore#ai-barista",
+    cta: "Chat with Emily",
+    icon: Sparkles,
+  },
+  {
+    title: "Personal Brew Journal",
+    description:
+      "Log 1 to 5 star tastings, edit notes inline, and sync favorites in real time across tabs.",
+    href: "/journal",
+    cta: "Open Brew Journal",
+    icon: NotebookPen,
+  },
+  {
+    title: "Custom Drink Builder & Order History",
+    description:
+      "Customize cup size, milk, sweetness, and barista notes on /order or /cart, then reorder favorites on /orders.",
+    href: "/order",
+    cta: "Customize a Drink",
+    icon: ShoppingBag,
+  },
+] as const;
 
 export function AiBaristaTeaser({
   showOrderCta = false,
@@ -35,110 +79,140 @@ export function AiBaristaTeaser({
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2.5">
             <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
-              AI Barista
+              Live Tasting Room
             </p>
-            <Chip variant="accent">Preview: coming soon</Chip>
+            <Chip variant="accent">Ready to Explore</Chip>
           </div>
           <h2
             id="ai-barista-heading"
             className="mt-2 text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
           >
-            A calm conversation, never a quiz show
+            Meet Emily, your AI coffeehouse barista
           </h2>
+          <p className="mt-2 text-sm leading-relaxed text-fg-muted sm:text-base">
+            Every feature below is live now. Discover new drinks with Emily,
+            flip through 111 illustrated cups, save tastings to your Brew
+            Journal, and build custom orders.
+          </p>
         </div>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-        {/* Left: static 3-question diagnostic sample chat */}
+        {/* Left: Live Emily Conversational Preview */}
         <div
-          aria-label="Sample AI Barista conversation"
-          className="editorial-card flex flex-col justify-between gap-4 rounded-3xl p-5 sm:p-7 lg:col-span-7"
+          aria-label="Emily AI Barista conversation showcase"
+          className="editorial-card flex flex-col justify-between gap-4 rounded-3xl p-5 sm:p-7 lg:col-span-6"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
-            <div className="flex items-center gap-2 text-sm font-medium text-fg">
-              <MessageCircle
-                className="h-4 w-4 text-accent-text"
-                aria-hidden="true"
-              />
-              <span>Sample Dialogue</span>
+          <div className="flex items-center justify-between gap-3 border-b border-border pb-3.5">
+            <div className="flex items-center gap-3">
+              <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-accent-border">
+                <Image
+                  src="/images/barista/emily-avatar.png"
+                  alt="Emily, Brewpath AI Barista"
+                  width={40}
+                  height={40}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div>
+                <p className="font-serif text-base font-semibold text-fg">
+                  Emily Barista
+                </p>
+                <p className="text-xs text-fg-muted">
+                  Your AI Barista, at your service.
+                </p>
+              </div>
             </div>
-            <span className="text-xs font-medium text-fg-muted">
-              Preview: coming soon
-            </span>
+            <Chip variant="outline">Interactive on /explore</Chip>
           </div>
 
-          <div className="flex flex-col gap-4">
-            {SAMPLE_EXCHANGES.map((exchange) => (
-              <div key={exchange.question} className="flex flex-col gap-2">
-                <p className="w-fit max-w-[92%] rounded-2xl rounded-tl-sm border border-border bg-bg px-4 py-2.5 text-sm font-medium text-fg">
-                  {exchange.question}
-                </p>
-                <p className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-tr-sm border border-accent-border bg-accent-soft px-4 py-2.5 text-sm text-fg">
-                  {exchange.answer}
-                </p>
+          <div className="flex flex-col gap-3">
+            {SAMPLE_EXCHANGES.map((item, idx) => (
+              <div
+                key={idx}
+                className={
+                  item.role === "guest"
+                    ? "ml-auto w-fit max-w-[90%] rounded-2xl rounded-tr-sm border border-accent-border bg-accent-soft px-4 py-2.5 text-sm text-fg"
+                    : "w-fit max-w-[92%] rounded-2xl rounded-tl-sm border border-border bg-bg px-4 py-2.5 text-sm text-fg"
+                }
+              >
+                {item.text}
               </div>
             ))}
           </div>
+
+          <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+            <Link
+              href="/explore#ai-barista"
+              className={buttonClasses({
+                variant: "primary",
+                size: "sm",
+              })}
+            >
+              <span>Chat with Emily</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            {showOrderCta && (
+              <Link
+                href="/order?drink=cortado"
+                className={buttonClasses({
+                  variant: "glass",
+                  size: "sm",
+                })}
+              >
+                <span>Try a Cortado</span>
+              </Link>
+            )}
+          </div>
         </div>
 
-        {/* Right: focal liquid-glass sample recommendation card */}
+        {/* Right: Live Feature Directory Card */}
         <GlassCard
           as="aside"
           padding="lg"
-          interactive
-          aria-label="Sample recommendation card"
-          className="flex flex-col justify-between lg:col-span-5"
+          aria-label="Live Brewpath features"
+          className="flex flex-col justify-between gap-4 lg:col-span-6"
         >
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium uppercase tracking-widest text-accent-text">
-                Sample Match
-              </span>
-              <Chip variant="outline">Preview: coming soon</Chip>
-            </div>
-
-            <h3 className="mt-4 text-2xl font-semibold text-fg sm:text-3xl">
-              Maple Oat Cortado
+            <span className="text-xs font-medium uppercase tracking-widest text-accent-text">
+              Explore Everything Live
+            </span>
+            <h3 className="mt-1.5 font-serif text-2xl font-semibold text-fg">
+              Four tools built for coffee explorers
             </h3>
-            <p className="mt-1.5 text-xs font-medium uppercase tracking-wider text-fg-muted">
-              Double espresso · Equal steamed oat milk · Touch of maple
-            </p>
-
-            <p className="mt-4 text-sm leading-relaxed text-fg-muted sm:text-base">
-              Think of this as a cozier, more concentrated cousin to your usual
-              latte—velvety steamed oat milk softens the roast while letting
-              warm caramel notes linger.
-            </p>
           </div>
 
-          <div className="mt-6 border-t border-border pt-4">
-            <p className="text-xs font-medium uppercase tracking-widest text-fg-muted">
-              Why it fits
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              {MATCH_NOTES.map((note) => (
-                <Chip key={note} variant="glass">
-                  {note}
-                </Chip>
-              ))}
-            </div>
-
-            {showOrderCta && (
-              <div className="mt-5">
-                <Link
-                  href="/order?drink=cortado"
-                  className={buttonClasses({
-                    variant: "primary",
-                    size: "sm",
-                    className: "w-full sm:w-auto",
-                  })}
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {LIVE_FEATURES.map((feat) => {
+              const Icon = feat.icon;
+              return (
+                <li
+                  key={feat.title}
+                  className="editorial-card flex flex-col justify-between gap-3 rounded-2xl p-4"
                 >
-                  <span>Order Sample Match</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            )}
-          </div>
+                  <div>
+                    <div className="flex items-center gap-2 text-accent-text">
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <h4 className="font-serif text-base font-semibold leading-snug text-fg">
+                        {feat.title}
+                      </h4>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">
+                      {feat.description}
+                    </p>
+                  </div>
+
+                  <Link
+                    href={feat.href}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-accent-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span>{feat.cta}</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </GlassCard>
       </div>
     </section>

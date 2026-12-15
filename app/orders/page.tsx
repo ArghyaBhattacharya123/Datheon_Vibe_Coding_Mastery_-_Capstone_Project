@@ -8,7 +8,7 @@ import { BRAND_NAME } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: `My Orders — ${BRAND_NAME}`,
+  title: `My Orders | ${BRAND_NAME}`,
   description:
     "View your server-validated Brewpath orders and reorder any customized drink lineup to your cart.",
 };
