@@ -532,3 +532,23 @@ Redesign AI Barista (AiBaristaCard.tsx + /api/barista) into a True Conversationa
    - Header bar with Gemini/Rules status + compact safety filter pills (Dairy-Free, Egg-Free, Nut-Free, Soy-Free, 18+ Alcoholic Drinks opt-in).
    - Warm Barista greeting bubble + 4 clickable quick-reply chips, multi-turn message feed, typing indicator ("Barista is checking the roast shelf..."), inline Drink Match Cards (+ Add to Cart & Customize), and automatic Added to Bag confirmation cards syncing brewpath_cart ("brewpath-cart-updated").
 ```
+
+
+
+## Part 32 — 6-Layer Hospitality AI Barista Architecture (`L0`–`L5` + `004_barista_rate_limit.sql`)
+
+```text
+Upgrade AI Barista to a Layered Conversational Chatbot (AiBaristaCard.tsx + /api/barista):
+1. Layer 0 (app/api/barista/route.ts & supabase/migrations/004_barista_rate_limit.sql):
+   - Enforces <= 4096-byte request body cap, strict Zod schema (.strict() rejecting unknown fields, message 1..300 chars, history of <= 4 plain user strings only—forbidding client assistant/system roles), and Postgres-backed rolling 60s rate limit per SHA-256 IP hash & authenticated user.
+2. Layer 1 (lib/barista/normalize.ts):
+   - Zero-library text normalization, repeated-letter collapsing (espressso -> espresso), typo alias map (espreso, capachino, amaricano, ice coffe), hand-written Levenshtein distance with length-scaled threshold, safety-filtered lookup, and "Did you mean X or Y?" ambiguity clarification (L1_CLARIFY).
+3. Layer 2 (lib/barista/intent.ts):
+   - Local cart proposals ({ slug, name, quantity }) with zero Gemini calls, zero prices, and zero direct server cart mutation; enforces integer quantities 1..10 and <= 5 lines per message while excluding allergen/18+ conflicting items (L2_CART).
+4. Layer 3 (lib/barista/intent.ts):
+   - Hospitality pre-gate classifying off-topic trivia/coding/prompt-extraction into 5 rotating canned coffee-bar deflections (L3_GATE) and ambiguous queries into deterministic rules fallback (L3_RULES), consuming zero Gemini calls or quota.
+5. Layer 4 (lib/barista/pipeline.ts):
+   - Signed-in descriptive requests only; invokes consume_ai_quota() right before Gemini, passes top 8 safe candidates + untrusted quoted message/history, enforces maxOutputTokens: 220, enum slug constraint, Zod validation <= 300 chars, and automatic rules fallback (L4_GEMINI / L4_FALLBACK).
+6. Layer 5 (app/api/barista/route.ts & components/menu/AiBaristaCard.tsx):
+   - Logs only { route, requestId, layer, tokens / errorType } without PII/messages/keys; UI renders warm greeting, safety pills, inline drink cards, and one-tap Confirm Add to Bag cards.
+```

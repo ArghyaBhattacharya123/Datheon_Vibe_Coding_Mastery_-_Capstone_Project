@@ -21,8 +21,9 @@ import {
   ALLERGEN_OPTIONS,
   filterSafeCoffeePool,
   type BaristaAllergen,
-  type BaristaCartAction,
 } from "@/lib/barista-rules";
+import type { ProposedCartAction } from "@/lib/barista/intent";
+import type { BaristaLayerName } from "@/lib/barista/pipeline";
 import { addToCart } from "@/lib/cart";
 import { cn } from "@/lib/cn";
 
@@ -30,16 +31,19 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  followUp?: string | null;
+  layer?: BaristaLayerName;
   source?: "gemini" | "rules";
   recommendedSlugs?: string[];
-  cartActions?: BaristaCartAction[];
+  proposedCartActions?: ProposedCartAction[];
+  cartConfirmed?: boolean;
   statusNote?: string | null;
 }
 
 const QUICK_REPLIES: readonly string[] = [
   "Light & cold afternoon pick",
   "Cozy, creamy & not too bitter",
-  "Put 2 espressos and 3 iced coffees in my bag",
+  "Add 2 espreso and 3 ice coffe to my bag",
   "I already had a heavy latte—something crisp",
 ];
 
@@ -47,7 +51,7 @@ const INITIAL_GREETING: ChatMessage = {
   id: "barista-welcome",
   role: "assistant",
   content:
-    "Hey there! I'm your Brewpath Barista. What would you like to have today? Tell me what you're craving, what you've already had today, or just say 'put 2 espressos and 3 iced coffees in my bag' and I'll set it right up.",
+    "Welcome to Brewpath! What would you like to have today? Tell me the flavors or mood you're craving, or ask me to prep drinks for your bag.",
 };
 
 export function AiBaristaCard() {
@@ -56,14 +60,14 @@ export function AiBaristaCard() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
 
-  // Compact safety filters
+  // Compact safety filter pills
   const [excludeAllergens, setExcludeAllergens] = useState<BaristaAllergen[]>(
     [],
   );
   const [includeAlcohol, setIncludeAlcohol] = useState(false);
   const [confirmedLegalAge, setConfirmedLegalAge] = useState(false);
 
-  // Live status metadata
+  // Live header status metadata
   const [activeSource, setActiveSource] = useState<"gemini" | "rules">(
     "rules",
   );
@@ -143,9 +147,39 @@ export function AiBaristaCard() {
     feedbackTimerRef.current = setTimeout(() => setAddedSlugFeedback(null), 1600);
   }
 
+  function handleConfirmProposedCart(messageId: string) {
+    const target = messages.find((m) => m.id === messageId);
+    if (!target || target.cartConfirmed || !target.proposedCartActions?.length) {
+      return;
+    }
+
+    for (const action of target.proposedCartActions) {
+      const drink = coffeeMap.get(action.slug);
+      if (!drink) continue;
+      addToCart({
+        slug: drink.slug,
+        name: drink.name,
+        category: drink.category,
+        temperature: drink.temperature,
+        milkLabel: drink.milk,
+        quantity: action.quantity,
+      });
+    }
+
+    setMessages((prev) =>
+      prev.map((m) => (m.id === messageId ? { ...m, cartConfirmed: true } : m)),
+    );
+  }
+
   async function sendChatMessage(rawText: string) {
     const trimmed = rawText.trim().slice(0, 300);
     if (!trimmed || sending) return;
+
+    // Strict Layer 0 history: up to 4 previous USER plain strings only (never assistant/system)
+    const previousUserHistory = messages
+      .filter((m) => m.role === "user")
+      .slice(-4)
+      .map((m) => m.content.slice(0, 300));
 
     const userMsg: ChatMessage = {
       id: `user-${++msgCounterRef.current}`,
@@ -153,27 +187,18 @@ export function AiBaristaCard() {
       content: trimmed,
     };
 
-    const nextHistory = [...messages, userMsg];
-    setMessages(nextHistory);
+    setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setChatError(null);
     setSending(true);
-
-    // Send up to the last 8 turns (excluding synthetic initial greeting id if needed, or keeping last 8 turns)
-    const apiTurns = nextHistory
-      .filter((m) => m.id !== INITIAL_GREETING.id)
-      .slice(-8)
-      .map((m) => ({
-        role: m.role,
-        content: m.content.slice(0, 300),
-      }));
 
     try {
       const response = await fetch("/api/barista", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: apiTurns,
+          message: trimmed,
+          history: previousUserHistory,
           excludeAllergens,
           includeAlcohol,
           confirmedLegalAge: includeAlcohol ? confirmedLegalAge : false,
@@ -182,8 +207,10 @@ export function AiBaristaCard() {
 
       const payload = (await response.json()) as {
         reply?: string;
+        followUp?: string | null;
+        layer?: BaristaLayerName;
         recommendedSlugs?: string[];
-        cartActions?: BaristaCartAction[];
+        proposedCartActions?: ProposedCartAction[];
         source?: "gemini" | "rules";
         remainingQuota?: number | null;
         statusNote?: string | null;
@@ -193,29 +220,15 @@ export function AiBaristaCard() {
       if (!response.ok || !payload.reply) {
         setChatError(
           payload.error ??
-            "Barista ran into a hiccup answering that. Try rephrasing in a short message.",
+            "Barista could not handle that message right now. Please try again.",
         );
         setSending(false);
         return;
       }
 
-      const validCartActions = (payload.cartActions ?? []).filter((act) =>
+      const validProposals = (payload.proposedCartActions ?? []).filter((act) =>
         coffeeMap.has(act.slug),
       );
-
-      // Automatically sync validated cart actions to brewpath_cart with standard default prep
-      for (const act of validCartActions) {
-        const drink = coffeeMap.get(act.slug);
-        if (!drink) continue;
-        addToCart({
-          slug: drink.slug,
-          name: drink.name,
-          category: drink.category,
-          temperature: drink.temperature,
-          milkLabel: drink.milk,
-          quantity: act.quantity,
-        });
-      }
 
       const nextSource = payload.source === "gemini" ? "gemini" : "rules";
       setActiveSource(nextSource);
@@ -227,11 +240,14 @@ export function AiBaristaCard() {
         id: `assistant-${++msgCounterRef.current}`,
         role: "assistant",
         content: payload.reply,
+        followUp: payload.followUp ?? null,
+        layer: payload.layer,
         source: nextSource,
         recommendedSlugs: (payload.recommendedSlugs ?? []).filter((slug) =>
           coffeeMap.has(slug),
         ),
-        cartActions: validCartActions,
+        proposedCartActions: validProposals,
+        cartConfirmed: false,
         statusNote: payload.statusNote ?? null,
       };
 
@@ -259,7 +275,7 @@ export function AiBaristaCard() {
       className="reveal-up scroll-mt-28 border-t border-border pt-12"
     >
       <GlassCard padding="none" className="overflow-hidden">
-        {/* Header Bar: Avatar/Status + Safety Filter Pills */}
+        {/* Header Bar: Barista Identity + Compact Safety Filter Pills */}
         <div className="flex flex-col gap-4 border-b border-border bg-bg-elevated/70 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -304,7 +320,6 @@ export function AiBaristaCard() {
             </div>
           </div>
 
-          {/* Compact Safety Filter Pills */}
           <div className="flex flex-col gap-2.5">
             <div
               role="group"
@@ -353,7 +368,7 @@ export function AiBaristaCard() {
           </div>
         </div>
 
-        {/* Multi-Turn Message Feed */}
+        {/* Scrollable Multi-Turn Message Feed */}
         <div
           ref={feedRef}
           aria-live="polite"
@@ -365,7 +380,7 @@ export function AiBaristaCard() {
             const matchedDrinks = (msg.recommendedSlugs ?? [])
               .map((slug) => coffeeMap.get(slug))
               .filter((c): c is CoffeeEntry => Boolean(c));
-            const cartActions = msg.cartActions ?? [];
+            const proposals = msg.proposedCartActions ?? [];
 
             return (
               <div
@@ -376,6 +391,7 @@ export function AiBaristaCard() {
                 )}
               >
                 <div
+                  data-barista-layer={msg.layer}
                   className={cn(
                     "max-w-[92%] rounded-2xl px-4 py-3 sm:max-w-[84%]",
                     isUser
@@ -389,9 +405,9 @@ export function AiBaristaCard() {
                         <Coffee className="h-3 w-3" aria-hidden="true" />
                         Barista
                       </span>
-                      {msg.source && (
+                      {msg.layer && (
                         <span className="text-[10px] font-medium text-fg-muted">
-                          · {msg.source === "gemini" ? "Gemini" : "Rules"}
+                          · {msg.source === "gemini" ? "Gemini" : "Barista"}
                         </span>
                       )}
                     </div>
@@ -401,16 +417,22 @@ export function AiBaristaCard() {
                     {msg.content}
                   </p>
 
+                  {msg.followUp && (
+                    <p className="mt-1.5 text-xs font-medium text-accent-text">
+                      {msg.followUp}
+                    </p>
+                  )}
+
                   {msg.statusNote && (
                     <p className="mt-1.5 text-[11px] text-fg-muted">
                       {msg.statusNote}
                     </p>
                   )}
 
-                  {/* Highlighted Added to Bag Receipt inside Barista bubble */}
-                  {!isUser && cartActions.length > 0 && (
+                  {/* Layer 2 Client-Confirmed Cart Proposal Card */}
+                  {!isUser && proposals.length > 0 && (
                     <div
-                      data-testid="barista-cart-receipt"
+                      data-testid="barista-cart-proposal"
                       className="mt-3 rounded-2xl border border-accent-border bg-accent-soft/75 p-3.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -419,7 +441,9 @@ export function AiBaristaCard() {
                             className="h-3.5 w-3.5"
                             aria-hidden="true"
                           />
-                          Added to Bag
+                          {msg.cartConfirmed
+                            ? "Added to Bag ✓"
+                            : "Confirm & Add to Bag"}
                         </span>
                         <span className="text-[11px] text-fg-muted">
                           Standard default prep
@@ -427,7 +451,7 @@ export function AiBaristaCard() {
                       </div>
 
                       <ul className="mt-2 space-y-1 text-sm font-medium text-fg">
-                        {cartActions.map((act) => {
+                        {proposals.map((act) => {
                           const drink = coffeeMap.get(act.slug);
                           return (
                             <li
@@ -435,7 +459,7 @@ export function AiBaristaCard() {
                               className="flex items-center justify-between gap-2"
                             >
                               <span>
-                                {act.quantity} × {drink?.name ?? act.slug}
+                                {act.quantity} × {act.name}
                               </span>
                               <span className="text-xs font-normal text-fg-muted">
                                 Regular ·{" "}
@@ -448,19 +472,37 @@ export function AiBaristaCard() {
                         })}
                       </ul>
 
-                      <div className="mt-3 border-t border-accent-border/40 pt-2.5">
-                        <Link
-                          href="/cart"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          <span>View &amp; Customize Cart</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-accent-border/40 pt-2.5">
+                        {msg.cartConfirmed ? (
+                          <Link
+                            href="/cart"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <span>View &amp; Customize Cart</span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        ) : (
+                          <Button
+                            type="button"
+                            variant="primary"
+                            size="xs"
+                            onClick={() => handleConfirmProposedCart(msg.id)}
+                          >
+                            <ShoppingBag
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                            <span>Confirm Add to Bag</span>
+                          </Button>
+                        )}
                       </div>
                     </div>
                   )}
 
-                  {/* Inline Drink Match Cards inside Barista bubble */}
+                  {/* Inline Recommended Drink Cards inside Barista bubble */}
                   {!isUser && matchedDrinks.length > 0 && (
                     <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {matchedDrinks.map((drink) => {
@@ -539,7 +581,6 @@ export function AiBaristaCard() {
             );
           })}
 
-          {/* Initial quick-reply suggestion chips */}
           {showQuickReplies && !sending && (
             <div
               aria-label="Quick Barista suggestions"
@@ -558,7 +599,6 @@ export function AiBaristaCard() {
             </div>
           )}
 
-          {/* Typing indicator */}
           {sending && (
             <div className="flex items-start">
               <div className="editorial-card inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-medium text-fg-muted">
@@ -597,7 +637,7 @@ export function AiBaristaCard() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={sending}
-              placeholder="Ask for a mood match or say 'put 2 espressos in my bag'..."
+              placeholder="Ask about a drink, describe your mood, or ask to prep your bag..."
               className="min-h-11 min-w-0 flex-1 rounded-full border border-border bg-bg px-4 py-2 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-60"
             />
             <Button
