@@ -136,6 +136,7 @@ export function addToCart(
     category: CoffeeCategory;
     temperature: CoffeeTemperature;
     milkLabel?: string;
+    quantity?: number;
     size?: OrderSize;
     milk?: CartMilk;
     sweetness?: OrderSweetness;
@@ -143,13 +144,17 @@ export function addToCart(
     baristaNote?: string;
   },
 ): CartItem[] {
+  const qtyToAdd =
+    typeof drink.quantity === "number" && drink.quantity > 0
+      ? Math.floor(drink.quantity)
+      : 1;
   const existing = getCartItems();
   const index = existing.findIndex((item) => item.slug === drink.slug);
 
   const next =
     index >= 0
       ? existing.map((item, idx) =>
-          idx === index ? { ...item, quantity: item.quantity + 1 } : item,
+          idx === index ? { ...item, quantity: item.quantity + qtyToAdd } : item,
         )
       : [
           ...existing,
@@ -159,7 +164,7 @@ export function addToCart(
             name: drink.name,
             category: drink.category,
             temperature: drink.temperature,
-            quantity: 1,
+            quantity: qtyToAdd,
             size: drink.size ?? "Regular",
             milk: drink.milk ?? getDefaultCartMilk(drink.category, drink.milkLabel),
             sweetness: drink.sweetness ?? "100%",

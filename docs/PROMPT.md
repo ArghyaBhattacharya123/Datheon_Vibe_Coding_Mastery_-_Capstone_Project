@@ -436,3 +436,19 @@ Prompt 3 — Build Real-Time Personal Brew Journal (/journal) with Strict User I
    - Update & Delete: Inline rating/notes editing and entry deletion with immediate React state and Postgres updates.
 3. Added a "Save to Journal" shortcut button on the back face of CoffeeBookPageCard.tsx (with e.stopPropagation() so cards never flip, inserting a 5-star bookmark or prompting sign-in when logged out) and added Brew Journal (/journal) to SidebarDrawer.tsx.
 ```
+
+
+
+## Part 26 — Task 2 Prompt 4: Server-Validated Idempotent Mock Orders (`/order`, `/cart`, `/orders`)
+
+```text
+Prompt 4 — Server-Validated Idempotent Mock Orders (/order, /cart, and /orders):
+1. Created and applied supabase/migrations/003_order_pricing.sql via Supabase MCP to harden place_mock_order():
+   - Enforces auth.uid() is not null (with execute revoked from public/anon) and idempotency via (user_id, idempotency_key).
+   - Rejects empty arrays, >50 line items, malformed non-object items, non-integer/<=0/>50 quantities, and invalid size/milk/sweetness/temperature values.
+   - Computes unitPrice, lineTotal, and total_amount strictly in Postgres across all 111 catalog slugs, completely ignoring client-supplied prices.
+2. Upgraded lib/orders.ts and lib/cart.ts, and wired OrderGateway (/order) and CartWorkspace (/cart) to supabase.rpc("place_mock_order", { p_idempotency_key, p_items }):
+   - Generates a fresh crypto.randomUUID() idempotency key on mount, rotates it on selection/cart changes or order completion, and disables the submit button while placing to block double-clicks.
+   - Preserves brewpath_cart in localStorage for signed-out guests and prompts them to sign in at /#auth-gateway; clears cart upon signed-in checkout and displays server-returned order_code and total_amount with a direct link to /orders.
+3. Upgraded app/orders/page.tsx (with Suspense server auth check) and OrdersWorkspace.tsx to query supabase.from("mock_orders").select("id, order_code, items, total_amount, status, created_at").order("created_at", { ascending: false }), rendering each order's code, status, timestamp, itemized customizations, server total, and a Reorder button that restores items into brewpath_cart and navigates to /cart.
+```

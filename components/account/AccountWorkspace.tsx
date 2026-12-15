@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, LogIn, LogOut, ReceiptText, ShoppingBag, User } from "lucide-react";
@@ -9,7 +9,7 @@ import { Chip } from "@/components/ui/Chip";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { signOutUser, useSupabaseUser } from "@/lib/auth";
 import { CART_MILKS, getCartTotalCount, useCart } from "@/lib/cart";
-import { ORDER_SIZES, ORDER_SWEETNESS, useMockOrders } from "@/lib/orders";
+import { fetchSupabaseOrders, ORDER_SIZES, ORDER_SWEETNESS } from "@/lib/orders";
 import { saveUserPreferences, useUserPreferences } from "@/lib/preferences";
 
 export function AccountWorkspace() {
@@ -17,8 +17,19 @@ export function AccountWorkspace() {
   const { user } = useSupabaseUser();
   const prefs = useUserPreferences();
   const cartItems = useCart();
-  const orders = useMockOrders();
+  const [orderCount, setOrderCount] = useState(0);
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    fetchSupabaseOrders().then(({ data }) => {
+      if (active) setOrderCount(data.length);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   function updatePref<K extends keyof typeof prefs>(
     key: K,
@@ -77,7 +88,7 @@ export function AccountWorkspace() {
                   Past Orders
                 </span>
                 <span className="mt-1 block font-serif text-2xl font-semibold text-fg">
-                  {orders.length}
+                  {orderCount}
                 </span>
               </Link>
               <Link

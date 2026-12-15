@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Clock,
   Coffee,
+  LogIn,
   Receipt,
   Sparkles,
 } from "lucide-react";
@@ -17,6 +19,7 @@ import { Chip } from "@/components/ui/Chip";
 import { CoffeeVisual } from "@/components/ui/CoffeeVisual";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { COFFEES, COFFEE_CHAPTERS, type CoffeeEntry } from "@/data/coffees";
+import { useSupabaseUser } from "@/lib/auth";
 import {
   ORDER_MILKS,
   ORDER_SIZES,
@@ -24,16 +27,15 @@ import {
   ORDER_TEMPERATURES,
   calculateMockPrice,
   estimatePrepTime,
-  generateOrderId,
+  fetchSupabaseOrders,
   getDefaultMilk,
   getDefaultTemperature,
-  saveMockOrder,
-  useMockOrders,
-  type MockOrder,
+  placeSupabaseOrder,
   type OrderMilk,
   type OrderSize,
   type OrderSweetness,
   type OrderTemperature,
+  type SupabaseMockOrder,
 } from "@/lib/orders";
 
 export function OrderGateway() {
@@ -58,7 +60,7 @@ function OrderGatewayContent({
   initialCoffee: CoffeeEntry;
 }) {
   const prefersReducedMotion = useReducedMotion() ?? false;
-  const recentOrders = useMockOrders();
+  const { user } = useSupabaseUser();
 
   const [selectedSlug, setSelectedSlug] = useState(initialCoffee.slug);
   const [size, setSize] = useState<OrderSize>("Regular");
@@ -70,12 +72,40 @@ function OrderGatewayContent({
     getDefaultTemperature(initialCoffee),
   );
   const [baristaNote, setBaristaNote] = useState("");
+  const idempotencyKeyRef = useRef<string | null>(null);
   const [processing, setProcessing] = useState(false);
-  const [confirmedOrder, setConfirmedOrder] = useState<MockOrder | null>(null);
+
+  useEffect(() => {
+    idempotencyKeyRef.current = crypto.randomUUID();
+  }, []);
+  const [authPrompt, setAuthPrompt] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [confirmedOrder, setConfirmedOrder] =
+    useState<SupabaseMockOrder | null>(null);
+  const [recentOrders, setRecentOrders] = useState<SupabaseMockOrder[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    fetchSupabaseOrders().then(({ data }) => {
+      if (active) setRecentOrders(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const coffeeMap = useMemo(() => {
+    const map = new Map<string, CoffeeEntry>();
+    for (const c of COFFEES) {
+      map.set(c.slug, c);
+    }
+    return map;
+  }, []);
 
   const selectedCoffee = useMemo(
-    () => COFFEES.find((item) => item.slug === selectedSlug) ?? COFFEES[0],
-    [selectedSlug],
+    () => coffeeMap.get(selectedSlug) ?? COFFEES[0],
+    [coffeeMap, selectedSlug],
   );
 
   const chapterMeta = useMemo(
@@ -88,13 +118,20 @@ function OrderGatewayContent({
     [selectedCoffee.category, size, milk],
   );
 
+  function rotateIdempotencyKey() {
+    idempotencyKeyRef.current = crypto.randomUUID();
+    setOrderError(null);
+    setAuthPrompt(false);
+  }
+
   function handleSelectDrink(nextSlug: string) {
-    const nextCoffee = COFFEES.find((item) => item.slug === nextSlug);
+    const nextCoffee = coffeeMap.get(nextSlug);
     if (!nextCoffee) return;
     setSelectedSlug(nextCoffee.slug);
     setMilk(getDefaultMilk(nextCoffee));
     setTemperature(getDefaultTemperature(nextCoffee));
     setConfirmedOrder(null);
+    rotateIdempotencyKey();
   }
 
   async function handlePlaceOrder(event: FormEvent<HTMLFormElement>) {
@@ -102,50 +139,75 @@ function OrderGatewayContent({
     if (processing) return;
 
     setProcessing(true);
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    setOrderError(null);
+    setAuthPrompt(false);
 
-    const order: MockOrder = {
-      orderId: generateOrderId(),
-      drinkSlug: selectedCoffee.slug,
-      drinkName: selectedCoffee.name,
-      category: selectedCoffee.category,
-      size,
-      milk,
-      sweetness,
-      temperature,
-      baristaNote: baristaNote.trim(),
-      totalPrice: pricing.total,
-      prepTime: estimatePrepTime(selectedCoffee.category),
-      createdAt: new Date().toISOString(),
-    };
+    const activeKey = idempotencyKeyRef.current ?? crypto.randomUUID();
+    idempotencyKeyRef.current = activeKey;
 
-    saveMockOrder(order);
-    setConfirmedOrder(order);
+    const result = await placeSupabaseOrder(activeKey, [
+      {
+        slug: selectedCoffee.slug,
+        quantity: 1,
+        size,
+        milk,
+        sweetness,
+        serveTemperature: temperature,
+        baristaNote: baristaNote.trim(),
+      },
+    ]);
+
     setProcessing(false);
+
+    if (result.unauthenticated) {
+      setAuthPrompt(true);
+      return;
+    }
+
+    if (result.error || !result.data) {
+      setOrderError(
+        result.error ?? "Unable to place order right now. Please try again.",
+      );
+      return;
+    }
+
+    setConfirmedOrder(result.data);
+    idempotencyKeyRef.current = crypto.randomUUID();
+    setRecentOrders((prev) => {
+      if (prev.some((o) => o.id === result.data!.id)) return prev;
+      return [result.data!, ...prev];
+    });
   }
 
   function handlePlaceAnother() {
     setConfirmedOrder(null);
     setBaristaNote("");
+    rotateIdempotencyKey();
   }
+
+  const confirmedLine = confirmedOrder?.items[0];
+  const confirmedCoffee = confirmedLine
+    ? (coffeeMap.get(confirmedLine.slug) ?? selectedCoffee)
+    : selectedCoffee;
 
   return (
     <div className="flex flex-col gap-10">
       <header className="max-w-2xl">
         <div className="flex flex-wrap items-center gap-2.5">
-          <Chip variant="accent">Mock Order Gateway</Chip>
-          <Chip variant="outline">Local Preview · No Payment</Chip>
+          <Chip variant="accent">Order Gateway</Chip>
+          <Chip variant="outline">Server-Validated · No Payment</Chip>
         </div>
         <h1 className="mt-4 text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
           Customize your cup
         </h1>
         <p className="mt-3 text-base leading-relaxed text-fg-muted sm:text-lg">
           Pick any drink from the catalog, dial in size, milk, sweetness, and
-          temperature, and preview how orders flow into your local session.
+          temperature, and send an idempotent simulated order to your Tasting
+          Room queue.
         </p>
       </header>
 
-      {confirmedOrder ? (
+      {confirmedOrder && confirmedLine ? (
         <motion.div
           role="status"
           aria-live="polite"
@@ -166,29 +228,30 @@ function OrderGatewayContent({
                     Order Placed Confirmation
                   </span>
                   <h2 className="mt-1 font-serif text-2xl font-semibold text-fg sm:text-3xl">
-                    Order {confirmedOrder.orderId}
+                    Order {confirmedOrder.order_code}
                   </h2>
                   <p className="mt-1 text-sm text-fg-muted">
-                    Saved locally in{" "}
-                    <code className="rounded bg-accent-soft px-1.5 py-0.5 text-xs text-accent-text">
-                      brewpath_mock_orders
-                    </code>{" "}
-                    for backend sync in later tasks.
+                    Verified and priced by Supabase · Status:{" "}
+                    <span className="font-medium capitalize text-fg">
+                      {confirmedOrder.status}
+                    </span>
                   </p>
                 </div>
               </div>
 
               <div className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1.5 text-xs font-semibold text-accent-text">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Est. prep: {confirmedOrder.prepTime}</span>
+                <span>
+                  Est. prep: {estimatePrepTime(confirmedCoffee.category)}
+                </span>
               </div>
             </div>
 
             <div className="mt-4 flex justify-center">
               <CoffeeVisual
-                slug={confirmedOrder.drinkSlug}
-                category={confirmedOrder.category}
-                name={confirmedOrder.drinkName}
+                slug={confirmedLine.slug}
+                category={confirmedCoffee.category}
+                name={confirmedCoffee.name}
                 size="sm"
               />
             </div>
@@ -199,33 +262,44 @@ function OrderGatewayContent({
                   Drink
                 </dt>
                 <dd className="mt-1 font-serif text-xl font-semibold text-fg">
-                  {confirmedOrder.drinkName}
+                  {confirmedCoffee.name}
                 </dd>
                 <dd className="mt-1 text-xs text-fg-muted">
-                  {confirmedOrder.size} · {confirmedOrder.temperature} · Milk:{" "}
-                  {confirmedOrder.milk} · Sweetness: {confirmedOrder.sweetness}
+                  {confirmedLine.size} · {confirmedLine.temperature} · Milk:{" "}
+                  {confirmedLine.milk} · Sweetness: {confirmedLine.sweetness}
                 </dd>
               </div>
 
               <div className="editorial-card rounded-2xl p-4">
                 <dt className="text-xs font-medium uppercase tracking-wider text-fg-muted">
-                  Simulated Total
+                  Server-Verified Total
                 </dt>
-                <dd className="mt-1 font-serif text-xl font-semibold text-fg">
-                  ${confirmedOrder.totalPrice.toFixed(2)}
+                <dd className="mt-1 font-serif text-xl font-semibold tabular-nums text-fg">
+                  ${confirmedOrder.total_amount.toFixed(2)}
                 </dd>
                 <dd className="mt-1 text-xs text-fg-muted">
-                  {confirmedOrder.baristaNote
-                    ? `Barista note: "${confirmedOrder.baristaNote}"`
+                  {confirmedLine.baristaNote
+                    ? `Barista note: "${confirmedLine.baristaNote}"`
                     : "No special barista note"}
                 </dd>
               </div>
             </dl>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                href="/orders"
+                className={buttonClasses({
+                  variant: "primary",
+                  size: "md",
+                })}
+              >
+                <span>View My Orders</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+
               <Button
                 type="button"
-                variant="primary"
+                variant="glass"
                 size="md"
                 onClick={handlePlaceAnother}
               >
@@ -236,8 +310,9 @@ function OrderGatewayContent({
               <Link
                 href="/explore"
                 className={buttonClasses({
-                  variant: "glass",
+                  variant: "ghost",
                   size: "md",
+                  className: "border border-border bg-bg",
                 })}
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -291,7 +366,10 @@ function OrderGatewayContent({
                     key={option.id}
                     variant="outline"
                     selected={size === option.id}
-                    onClick={() => setSize(option.id)}
+                    onClick={() => {
+                      setSize(option.id);
+                      rotateIdempotencyKey();
+                    }}
                   >
                     {option.label}
                     {option.delta > 0 ? ` (+$${option.delta.toFixed(2)})` : ""}
@@ -308,10 +386,15 @@ function OrderGatewayContent({
                     key={option}
                     variant="outline"
                     selected={milk === option}
-                    onClick={() => setMilk(option)}
+                    onClick={() => {
+                      setMilk(option);
+                      rotateIdempotencyKey();
+                    }}
                   >
                     {option}
-                    {option === "Oat" || option === "Almond" ? " (+$0.65)" : ""}
+                    {option === "Oat" || option === "Almond" || option === "Soy"
+                      ? " (+$0.65)"
+                      : ""}
                   </Chip>
                 ))}
               </div>
@@ -328,7 +411,10 @@ function OrderGatewayContent({
                       key={option}
                       variant="outline"
                       selected={sweetness === option}
-                      onClick={() => setSweetness(option)}
+                      onClick={() => {
+                        setSweetness(option);
+                        rotateIdempotencyKey();
+                      }}
                     >
                       {option}
                     </Chip>
@@ -346,7 +432,10 @@ function OrderGatewayContent({
                       key={option}
                       variant="outline"
                       selected={temperature === option}
-                      onClick={() => setTemperature(option)}
+                      onClick={() => {
+                        setTemperature(option);
+                        rotateIdempotencyKey();
+                      }}
                     >
                       {option}
                     </Chip>
@@ -368,14 +457,17 @@ function OrderGatewayContent({
                 rows={2}
                 maxLength={160}
                 value={baristaNote}
-                onChange={(event) => setBaristaNote(event.target.value)}
+                onChange={(event) => {
+                  setBaristaNote(event.target.value);
+                  rotateIdempotencyKey();
+                }}
                 placeholder="Extra hot, light ice, or cocoa dust on top..."
                 className="mt-2 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
               />
             </div>
           </div>
 
-          {/* Right: Mock Order Summary Card */}
+          {/* Right: Order Summary Card */}
           <GlassCard
             as="aside"
             padding="lg"
@@ -386,7 +478,7 @@ function OrderGatewayContent({
               <div>
                 <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-accent-text">
                   <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Mock Summary</span>
+                  <span>Order Summary</span>
                 </div>
                 <h2 className="mt-1 font-serif text-2xl font-semibold text-fg">
                   {selectedCoffee.name}
@@ -432,28 +524,56 @@ function OrderGatewayContent({
 
             <dl className="flex flex-col gap-2 border-t border-border pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-fg-muted">Base drink (simulated)</dt>
-                <dd className="font-medium text-fg">
+                <dt className="text-fg-muted">Base drink</dt>
+                <dd className="font-medium tabular-nums text-fg">
                   ${pricing.base.toFixed(2)}
                 </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-fg-muted">Size ({size})</dt>
-                <dd className="font-medium text-fg">
+                <dd className="font-medium tabular-nums text-fg">
                   ${pricing.sizeAdd.toFixed(2)}
                 </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-fg-muted">Milk ({milk})</dt>
-                <dd className="font-medium text-fg">
+                <dd className="font-medium tabular-nums text-fg">
                   ${pricing.milkAdd.toFixed(2)}
                 </dd>
               </div>
               <div className="mt-1 flex justify-between border-t border-border pt-2.5 text-base font-semibold text-fg">
                 <dt>Estimated total</dt>
-                <dd>${pricing.total.toFixed(2)}</dd>
+                <dd className="tabular-nums">${pricing.total.toFixed(2)}</dd>
               </div>
             </dl>
+
+            {authPrompt && (
+              <div
+                role="alert"
+                className="space-y-2.5 rounded-2xl border border-accent-border bg-accent-soft p-3.5 text-xs text-fg"
+              >
+                <p className="font-medium text-accent-text">
+                  Sign in required to place orders. Your customizations remain
+                  ready here.
+                </p>
+                <Link
+                  href="/#auth-gateway"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-accent-border bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-ink shadow-sm hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Sign In on Landing Gateway</span>
+                </Link>
+              </div>
+            )}
+
+            {orderError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 text-xs font-medium text-danger"
+              >
+                {orderError}
+              </p>
+            )}
 
             <div className="flex flex-col gap-2.5 pt-1">
               <Button
@@ -485,48 +605,65 @@ function OrderGatewayContent({
         </form>
       )}
 
-      {recentOrders.length > 0 && (
+      {user && recentOrders.length > 0 && (
         <section
           aria-labelledby="recent-orders-heading"
           className="border-t border-border pt-8"
         >
-          <h2
-            id="recent-orders-heading"
-            className="font-serif text-2xl font-semibold text-fg"
-          >
-            Saved Mock Orders ({recentOrders.length})
-          </h2>
-          <p className="mt-1 text-sm text-fg-muted">
-            Stored locally in{" "}
-            <code className="rounded bg-accent-soft px-1.5 py-0.5 text-xs text-accent-text">
-              brewpath_mock_orders
-            </code>{" "}
-            for later backend synchronization.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2
+                id="recent-orders-heading"
+                className="font-serif text-2xl font-semibold text-fg"
+              >
+                Recent Orders ({recentOrders.length})
+              </h2>
+              <p className="mt-1 text-sm text-fg-muted">
+                Server-verified orders synced to your Tasting Room account.
+              </p>
+            </div>
+            <Link
+              href="/orders"
+              className="text-sm font-medium text-accent-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              View all in My Orders →
+            </Link>
+          </div>
 
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {recentOrders.slice(0, 6).map((item) => (
-              <div
-                key={item.orderId}
-                className="editorial-card rounded-2xl p-4 text-sm"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-accent-text">
-                    {item.orderId}
-                  </span>
-                  <span className="text-xs text-fg-muted">
-                    ${item.totalPrice.toFixed(2)}
-                  </span>
+            {recentOrders.slice(0, 6).map((item) => {
+              const firstLine = item.items[0];
+              const drinkLabel = firstLine
+                ? (coffeeMap.get(firstLine.slug)?.name ?? firstLine.slug)
+                : "Coffee Order";
+              const extraCount = item.items.length - 1;
+
+              return (
+                <div
+                  key={item.id}
+                  className="editorial-card rounded-2xl p-4 text-sm"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-semibold text-accent-text">
+                      {item.order_code}
+                    </span>
+                    <span className="text-xs font-medium tabular-nums text-fg-muted">
+                      ${item.total_amount.toFixed(2)}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-serif text-lg font-semibold text-fg">
+                    {drinkLabel}
+                    {extraCount > 0 ? ` + ${extraCount} more` : ""}
+                  </p>
+                  {firstLine && (
+                    <p className="mt-1 text-xs text-fg-muted">
+                      {firstLine.size} · {firstLine.temperature} ·{" "}
+                      {firstLine.milk} milk · {firstLine.sweetness} sweet
+                    </p>
+                  )}
                 </div>
-                <p className="mt-1 font-serif text-lg font-semibold text-fg">
-                  {item.drinkName}
-                </p>
-                <p className="mt-1 text-xs text-fg-muted">
-                  {item.size} · {item.temperature} · {item.milk} milk ·{" "}
-                  {item.sweetness} sweet
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

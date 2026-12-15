@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  LogIn,
   Minus,
   Plus,
   ShoppingBag,
@@ -18,13 +19,13 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { CoffeeVisual } from "@/components/ui/CoffeeVisual";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { COFFEE_CHAPTERS } from "@/data/coffees";
+import { COFFEE_CHAPTERS, COFFEES, type CoffeeEntry } from "@/data/coffees";
 import {
   CART_MILKS,
+  addToCart,
   calculateCartItemUnitPrice,
   clearCart,
   decrementCartItem,
-  addToCart,
   getCartTotalCount,
   removeFromCart,
   updateCartItemCustomization,
@@ -36,17 +37,33 @@ import {
   ORDER_SWEETNESS,
   ORDER_TEMPERATURES,
   estimatePrepTime,
-  generateOrderId,
-  saveMockOrder,
-  type MockOrder,
+  placeSupabaseOrder,
   type OrderMilk,
+  type SupabaseMockOrder,
 } from "@/lib/orders";
 
 export function CartWorkspace() {
   const cartItems = useCart();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const idempotencyKeyRef = useRef<string | null>(null);
   const [isPlacing, setIsPlacing] = useState(false);
-  const [placedOrders, setPlacedOrders] = useState<MockOrder[] | null>(null);
+
+  useEffect(() => {
+    idempotencyKeyRef.current = crypto.randomUUID();
+  }, []);
+  const [authPrompt, setAuthPrompt] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [placedOrder, setPlacedOrder] = useState<SupabaseMockOrder | null>(
+    null,
+  );
+
+  const coffeeMap = useMemo(() => {
+    const map = new Map<string, CoffeeEntry>();
+    for (const c of COFFEES) {
+      map.set(c.slug, c);
+    }
+    return map;
+  }, []);
 
   const totalCount = getCartTotalCount(cartItems);
   const subtotal = cartItems.reduce(
@@ -54,48 +71,63 @@ export function CartWorkspace() {
     0,
   );
 
+  function mutateCart(action: () => void) {
+    action();
+    idempotencyKeyRef.current = crypto.randomUUID();
+    setAuthPrompt(false);
+    setOrderError(null);
+  }
+
   function handleToggleExpand(item: CartItem) {
     setExpandedId((prev) => (prev === item.id ? null : item.id));
   }
 
-  function handlePlaceCartOrder() {
+  async function handlePlaceCartOrder() {
     if (isPlacing || cartItems.length === 0) return;
+
     setIsPlacing(true);
+    setAuthPrompt(false);
+    setOrderError(null);
 
-    setTimeout(() => {
-      const created: MockOrder[] = cartItems.map((item) => {
-        const unit = calculateCartItemUnitPrice(item);
-        const orderMilk: OrderMilk =
-          item.milk === "Soy" ? "Oat" : (item.milk as OrderMilk);
-        const order: MockOrder = {
-          orderId: generateOrderId(),
-          drinkSlug: item.slug,
-          drinkName:
-            item.quantity > 1 ? `${item.name} ×${item.quantity}` : item.name,
-          category: item.category,
-          size: item.size,
-          milk: orderMilk,
-          sweetness: item.sweetness,
-          temperature: item.serveTemperature,
-          baristaNote: item.baristaNote.trim(),
-          totalPrice: Number((unit * item.quantity).toFixed(2)),
-          prepTime: estimatePrepTime(item.category),
-          createdAt: new Date().toISOString(),
-        };
-        saveMockOrder(order);
-        return order;
-      });
+    const payload = cartItems.map((item) => ({
+      slug: item.slug,
+      quantity: item.quantity,
+      size: item.size,
+      milk: item.milk as OrderMilk,
+      sweetness: item.sweetness,
+      serveTemperature: item.serveTemperature,
+      baristaNote: item.baristaNote.trim(),
+    }));
 
-      clearCart();
-      setIsPlacing(false);
-      setPlacedOrders(created);
-    }, 550);
+    const activeKey = idempotencyKeyRef.current ?? crypto.randomUUID();
+    idempotencyKeyRef.current = activeKey;
+
+    const result = await placeSupabaseOrder(activeKey, payload);
+    setIsPlacing(false);
+
+    if (result.unauthenticated) {
+      setAuthPrompt(true);
+      return;
+    }
+
+    if (result.error || !result.data) {
+      setOrderError(
+        result.error ?? "Unable to submit cart order right now. Please try again.",
+      );
+      return;
+    }
+
+    clearCart();
+    idempotencyKeyRef.current = crypto.randomUUID();
+    setPlacedOrder(result.data);
   }
 
-  if (placedOrders && placedOrders.length > 0) {
-    const orderTotal = placedOrders.reduce((sum, o) => sum + o.totalPrice, 0);
+  if (placedOrder) {
     return (
-      <section aria-labelledby="cart-receipt-heading" className="mx-auto w-full max-w-3xl">
+      <section
+        aria-labelledby="cart-receipt-heading"
+        className="mx-auto w-full max-w-3xl"
+      >
         <GlassCard padding="lg" className="reveal-up space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
             <div className="flex items-start gap-3">
@@ -103,7 +135,14 @@ export function CartWorkspace() {
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <Chip variant="accent">Cart Order Placed (Local Preview)</Chip>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Chip variant="accent" className="font-mono">
+                    {placedOrder.order_code}
+                  </Chip>
+                  <Chip variant="outline" className="capitalize">
+                    {placedOrder.status}
+                  </Chip>
+                </div>
                 <h1
                   id="cart-receipt-heading"
                   className="mt-2 font-serif text-3xl font-semibold tracking-tight text-fg sm:text-4xl"
@@ -111,55 +150,62 @@ export function CartWorkspace() {
                   Your drinks are queued
                 </h1>
                 <p className="mt-1 text-sm text-fg-muted">
-                  Saved locally to <code className="text-fg">brewpath_mock_orders</code>.
+                  Server-verified order saved to your Tasting Room history.
                 </p>
               </div>
             </div>
           </div>
 
           <ul className="space-y-3">
-            {placedOrders.map((order) => (
-              <li
-                key={order.orderId}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-bg-elevated p-4"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-accent-text">
-                      {order.orderId}
+            {placedOrder.items.map((line, index) => {
+              const matched = coffeeMap.get(line.slug);
+              const displayName = matched?.name ?? line.slug;
+
+              return (
+                <li
+                  key={`${placedOrder.id}-${line.slug}-${index}`}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-bg-elevated p-4"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-serif text-lg font-semibold text-fg">
+                        {line.quantity} × {displayName}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-fg-muted">
+                      {line.size} ·{" "}
+                      {line.milk === "None"
+                        ? "No milk"
+                        : `${line.milk} milk`}{" "}
+                      · {line.sweetness} sweetness · {line.temperature}
+                    </p>
+                    {line.baristaNote && (
+                      <p className="mt-1 text-xs italic text-fg-muted">
+                        Note: &ldquo;{line.baristaNote}&rdquo;
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-4 text-sm font-medium text-fg">
+                    <span className="inline-flex items-center gap-1 text-xs text-fg-muted">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      {estimatePrepTime(line.category)}
                     </span>
-                    <span className="font-serif text-lg font-semibold text-fg">
-                      {order.drinkName}
+                    <span className="tabular-nums">
+                      ${line.lineTotal.toFixed(2)}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-fg-muted">
-                    {order.size} · {order.milk} milk · {order.sweetness} sweetness ·{" "}
-                    {order.temperature}
-                  </p>
-                  {order.baristaNote && (
-                    <p className="mt-1 text-xs italic text-fg-muted">
-                      Note: &ldquo;{order.baristaNote}&rdquo;
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-4 text-sm font-medium text-fg">
-                  <span className="inline-flex items-center gap-1 text-xs text-fg-muted">
-                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                    {order.prepTime}
-                  </span>
-                  <span>${order.totalPrice.toFixed(2)}</span>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <span className="text-sm font-medium text-fg-muted">
-              Simulated Total
+              Server-Verified Total
             </span>
-            <span className="font-serif text-2xl font-semibold text-fg">
-              ${orderTotal.toFixed(2)}
+            <span className="font-serif text-2xl font-semibold tabular-nums text-fg">
+              ${placedOrder.total_amount.toFixed(2)}
             </span>
           </div>
 
@@ -185,8 +231,14 @@ export function CartWorkspace() {
 
   if (cartItems.length === 0) {
     return (
-      <section aria-labelledby="cart-empty-heading" className="mx-auto w-full max-w-2xl">
-        <GlassCard padding="lg" className="reveal-up flex flex-col items-center text-center">
+      <section
+        aria-labelledby="cart-empty-heading"
+        className="mx-auto w-full max-w-2xl"
+      >
+        <GlassCard
+          padding="lg"
+          className="reveal-up flex flex-col items-center text-center"
+        >
           <span className="flex h-14 w-14 items-center justify-center rounded-full border border-accent-border bg-accent-soft text-accent-text">
             <ShoppingBag className="h-6 w-6" aria-hidden="true" />
           </span>
@@ -197,8 +249,8 @@ export function CartWorkspace() {
             Your cart is empty
           </h1>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-fg-muted sm:text-base">
-            Flip through the Coffee Book and tap Add to Cart on any of the 111
-            drinks to customize your lineup here.
+            Flip through the Coffee Book and tap Add to Cart on any of the{" "}
+            {COFFEES.length} drinks to customize your lineup here.
           </p>
           <Link
             href="/explore"
@@ -301,16 +353,25 @@ export function CartWorkspace() {
                     </div>
 
                     <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                      <span className="font-serif text-lg font-semibold text-fg">
+                      <span className="font-serif text-lg font-semibold tabular-nums text-fg">
                         ${lineTotal}
                       </span>
                       <span className="inline-flex items-center gap-1 text-xs font-medium text-accent-text">
-                        <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                        <SlidersHorizontal
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
                         <span>{isExpanded ? "Hide options" : "Customize"}</span>
                         {isExpanded ? (
-                          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ChevronUp
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ChevronDown
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                         )}
                       </span>
                     </div>
@@ -321,7 +382,9 @@ export function CartWorkspace() {
                     <div className="liquid-glass inline-flex min-h-10 items-center rounded-full border border-accent-border px-1">
                       <button
                         type="button"
-                        onClick={() => decrementCartItem(item.id)}
+                        onClick={() =>
+                          mutateCart(() => decrementCartItem(item.id))
+                        }
                         aria-label={`Decrease quantity of ${item.name}`}
                         className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-fg transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
@@ -336,12 +399,14 @@ export function CartWorkspace() {
                       <button
                         type="button"
                         onClick={() =>
-                          addToCart({
-                            slug: item.slug,
-                            name: item.name,
-                            category: item.category,
-                            temperature: item.temperature,
-                          })
+                          mutateCart(() =>
+                            addToCart({
+                              slug: item.slug,
+                              name: item.name,
+                              category: item.category,
+                              temperature: item.temperature,
+                            }),
+                          )
                         }
                         aria-label={`Increase quantity of ${item.name}`}
                         className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-fg transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -352,7 +417,7 @@ export function CartWorkspace() {
 
                     <button
                       type="button"
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => mutateCart(() => removeFromCart(item.id))}
                       aria-label={`Remove ${item.name} from cart`}
                       className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-bg-elevated px-3 py-1 text-xs font-medium text-fg-muted transition-colors hover:border-danger-border hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
@@ -375,9 +440,11 @@ export function CartWorkspace() {
                               variant="outline"
                               selected={item.size === s.id}
                               onClick={() =>
-                                updateCartItemCustomization(item.id, {
-                                  size: s.id,
-                                })
+                                mutateCart(() =>
+                                  updateCartItemCustomization(item.id, {
+                                    size: s.id,
+                                  }),
+                                )
                               }
                             >
                               {s.label}
@@ -398,7 +465,11 @@ export function CartWorkspace() {
                               variant="outline"
                               selected={item.milk === m}
                               onClick={() =>
-                                updateCartItemCustomization(item.id, { milk: m })
+                                mutateCart(() =>
+                                  updateCartItemCustomization(item.id, {
+                                    milk: m,
+                                  }),
+                                )
                               }
                             >
                               {m}
@@ -422,9 +493,11 @@ export function CartWorkspace() {
                                 variant="outline"
                                 selected={item.sweetness === sweet}
                                 onClick={() =>
-                                  updateCartItemCustomization(item.id, {
-                                    sweetness: sweet,
-                                  })
+                                  mutateCart(() =>
+                                    updateCartItemCustomization(item.id, {
+                                      sweetness: sweet,
+                                    }),
+                                  )
                                 }
                               >
                                 {sweet}
@@ -444,9 +517,11 @@ export function CartWorkspace() {
                                 variant="outline"
                                 selected={item.serveTemperature === temp}
                                 onClick={() =>
-                                  updateCartItemCustomization(item.id, {
-                                    serveTemperature: temp,
-                                  })
+                                  mutateCart(() =>
+                                    updateCartItemCustomization(item.id, {
+                                      serveTemperature: temp,
+                                    }),
+                                  )
                                 }
                               >
                                 {temp}
@@ -468,9 +543,11 @@ export function CartWorkspace() {
                           type="text"
                           value={item.baristaNote}
                           onChange={(e) =>
-                            updateCartItemCustomization(item.id, {
-                              baristaNote: e.target.value,
-                            })
+                            mutateCart(() =>
+                              updateCartItemCustomization(item.id, {
+                                baristaNote: e.target.value,
+                              }),
+                            )
                           }
                           placeholder="Extra foam, light ice, cinnamon dust..."
                           className="min-h-10 w-full rounded-xl border border-border bg-bg px-3 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -498,7 +575,7 @@ export function CartWorkspace() {
         <GlassCard padding="lg" className="space-y-5 lg:sticky lg:top-24">
           <div className="border-b border-border pb-4">
             <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
-              Mock Summary
+              Server-Validated Summary
             </p>
             <h2 className="mt-1 font-serif text-2xl font-semibold text-fg">
               Order Subtotal
@@ -517,7 +594,7 @@ export function CartWorkspace() {
                     {item.quantity} × {item.name}{" "}
                     <span className="text-xs opacity-75">({item.size})</span>
                   </dt>
-                  <dd className="shrink-0 font-medium text-fg">
+                  <dd className="shrink-0 font-medium tabular-nums text-fg">
                     ${(unit * item.quantity).toFixed(2)}
                   </dd>
                 </div>
@@ -527,18 +604,46 @@ export function CartWorkspace() {
 
           <div className="flex items-baseline justify-between border-t border-border pt-4">
             <span className="text-sm font-medium text-fg-muted">
-              Simulated Subtotal ({totalCount} items)
+              Estimated Subtotal ({totalCount} items)
             </span>
-            <span className="font-serif text-2xl font-semibold text-fg">
+            <span className="font-serif text-2xl font-semibold tabular-nums text-fg">
               ${subtotal.toFixed(2)}
             </span>
           </div>
+
+          {authPrompt && (
+            <div
+              role="alert"
+              className="space-y-2.5 rounded-2xl border border-accent-border bg-accent-soft p-3.5 text-xs text-fg"
+            >
+              <p className="font-medium text-accent-text">
+                Sign in to place your order. Your cart items are safely saved in
+                your browser.
+              </p>
+              <Link
+                href="/#auth-gateway"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-accent-border bg-accent px-3.5 py-1.5 text-xs font-medium text-accent-ink shadow-sm hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sign In on Landing Gateway</span>
+              </Link>
+            </div>
+          )}
+
+          {orderError && (
+            <p
+              role="alert"
+              className="rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 text-xs font-medium text-danger"
+            >
+              {orderError}
+            </p>
+          )}
 
           <Button
             variant="primary"
             size="lg"
             disabled={isPlacing}
-            onClick={handlePlaceCartOrder}
+            onClick={() => void handlePlaceCartOrder()}
             className="w-full"
           >
             {isPlacing
@@ -547,7 +652,7 @@ export function CartWorkspace() {
           </Button>
 
           <p className="text-center text-xs text-fg-muted">
-            Local preview only — no real payment is processed.
+            Simulated order only — final total verified server-side.
           </p>
         </GlassCard>
       </div>
