@@ -1200,6 +1200,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Crisp, refreshing hot-brewed filter coffee rapidly chilled and poured over crystal-clear ice.",
+    ingredients: ["Brewed drip/filter coffee","Filtered ice"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Roast choice","Milk/cream add-ins","Simple syrup or flavored syrups (vanilla, caramel, hazelnut)"],
   },
   {
     slug: "iced-americano",
@@ -1218,6 +1223,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Bold espresso shots poured over cold filtered water and ice for a crisp, full-bodied black iced coffee.",
+    ingredients: ["Espresso","Cold filtered water","Ice"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Extra shots","Decaf espresso","Splash of milk","Sweetener"],
   },
   {
     slug: "iced-long-black",
@@ -1236,6 +1246,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Cold water and ice layered first, with fresh espresso floated gently on top to retain its rich, velvety crema.",
+    ingredients: ["Cold filtered water","Ice","Espresso"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Single or double shot","Bean roast","Sweetener on the side"],
   },
   {
     slug: "cold-brew",
@@ -1254,6 +1269,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Steeped in cold water for 16–24 hours for an ultra-smooth, naturally sweet, chocolatey concentrate with minimal acidity.",
+    ingredients: ["Coarsely ground coffee beans","Cold filtered water","Ice"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Dilution strength","Splash of dairy or oat milk","Vanilla/caramel syrup","Cold foam topping"],
   },
   {
     slug: "kyoto-style-cold-brew",
@@ -1272,6 +1292,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Brewed drop-by-drop over several hours through a glass tower, yielding a complex, wine-like, and silky cold coffee.",
+    ingredients: ["Single-origin ground coffee beans","Cold filtered water","Ice"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Single-origin bean choice","Served neat over a large ice sphere or with a splash of milk"],
   },
   {
     slug: "nitro-cold-brew",
@@ -1290,6 +1315,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Cold brew infused with nitrogen gas and poured from a pressurized tap, creating a cascading, creamy, stout-like foam head with zero dairy.",
+    ingredients: ["Cold brew coffee","Food-grade nitrogen gas"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Served straight (no ice needed)","Optional sweet cream cold foam or vanilla syrup"],
   },
   {
     slug: "flash-brew",
@@ -1308,6 +1338,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Hot pour-over coffee brewed directly onto ice cubes, locking in bright, fruity aromatics while chilling instantly.",
+    ingredients: ["Single-origin coffee beans","Hot water","Ice"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Bean origin selection","Simple syrup","Served black or with a splash of milk"],
   },
   {
     slug: "espresso-tonic",
@@ -1326,6 +1361,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Effervescent, zesty, and refreshing—chilled tonic water over ice topped with a rich shot of espresso and citrus.",
+    ingredients: ["Chilled tonic water (carbonated water, quinine, sugar)","Espresso","Ice","Fresh orange or lime wheel"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Regular or diet/light tonic","Grapefruit vs. lime garnish","Single or double espresso"],
   },
   {
     slug: "mazagran",
@@ -1344,6 +1384,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "A bright, historic iced coffee drink blending chilled coffee with fresh-squeezed lemon juice and ice for a citrusy pick-me-up.",
+    ingredients: ["Chilled brewed coffee or espresso","Fresh lemon juice","Simple syrup (cane sugar, water)","Ice"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Sweetness level","Sparkling water top-up","Fresh mint garnish"],
   },
   {
     slug: "iced-romano",
@@ -1362,6 +1407,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "light",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Crisp, bright espresso shaken or poured over ice with fresh lemon juice and an aromatic citrus twist.",
+    ingredients: ["Espresso","Fresh lemon juice","Lemon twist","Ice"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Optional simple syrup","Single or double shot","Sparkling water splash"],
   },
 
   // Sub-chapter: Iced Milk & Foam Coffees (10)
@@ -1382,6 +1432,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Cold milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Rich espresso poured over chilled milk and ice for a smooth, refreshing everyday favorite.",
+    ingredients: ["Espresso","Cold cow's milk","Ice"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk type (whole, skim, oat, almond, soy)","Flavored syrups","Extra shots","Cold foam topping"],
   },
   {
     slug: "iced-cappuccino",
@@ -1400,6 +1455,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Cold milk & cold foam",
     allergens: ["dairy"],
+    detailedDescription:
+      "Chilled espresso and cold milk over ice, crowned with a generous layer of airy cold-frothed milk foam.",
+    ingredients: ["Espresso","Cold cow's milk","Cold milk foam","Ice"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk alternative","Cocoa/cinnamon dusting","Flavored syrup","Extra shot"],
   },
   {
     slug: "iced-flat-white",
@@ -1418,6 +1478,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Cold milk & thin microfoam",
     allergens: ["dairy"],
+    detailedDescription:
+      "Smooth ristretto shots poured over cold milk and ice, finished with a thin layer of velvety cold microfoam.",
+    ingredients: ["Double ristretto espresso","Cold cow's milk","Ice"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk choice (oat, almond, soy, dairy)","Decaf option","Light sweetener"],
   },
   {
     slug: "iced-macchiato",
@@ -1436,6 +1501,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Cold milk base",
     allergens: ["dairy"],
+    detailedDescription:
+      "Cold milk over ice 'stained' from above with bold espresso shots and finished with a sweet drizzle.",
+    ingredients: ["Cold cow's milk","Espresso","Ice","Optional vanilla syrup and caramel sauce"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk alternative","Caramel or mocha drizzle","Extra espresso shot","Upside-down (stirred)"],
   },
   {
     slug: "iced-mocha",
@@ -1454,6 +1524,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Cold milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Rich chocolate sauce and bold espresso swirled into cold milk over ice, topped with whipped cream.",
+    ingredients: ["Espresso","Cold cow's milk","Chocolate syrup/sauce","Whipped cream","Ice"],
+    dietaryNotes: "Allergens: Dairy (may contain Soy)",
+    customizable: ["Milk alternative","Dark or white chocolate","With or without whipped cream"],
   },
   {
     slug: "cold-brew-latte",
@@ -1472,6 +1547,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Cold milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Smooth, low-acid cold brew concentrate mellowed with cold milk over ice for an extra-silky iced latte.",
+    ingredients: ["Cold brew coffee concentrate","Cold cow's milk","Ice"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk choice (oat, almond, soy, dairy)","Vanilla or brown sugar syrup","Cold foam"],
   },
   {
     slug: "vietnamese-iced-coffee",
@@ -1490,6 +1570,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Sweetened condensed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Bold, dark-roasted phin-dripped coffee stirred with sweet condensed milk and poured over crushed ice.",
+    ingredients: ["Vietnamese dark-roast coffee","Water","Sweetened condensed cow's milk","Ice"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Sweetness level (condensed milk ratio)","Vegan coconut condensed milk option"],
   },
   {
     slug: "spanish-iced-latte",
@@ -1508,6 +1593,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Cold milk & condensed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "A rich, velvety iced latte combining espresso, regular cold milk, and a touch of sweetened condensed milk.",
+    ingredients: ["Espresso","Cold cow's milk","Sweetened condensed cow's milk","Ice"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk alternative","Condensed milk sweetness level","Cinnamon dusting"],
   },
   {
     slug: "dalgona-coffee",
@@ -1526,6 +1616,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Cold milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Fluffy, velvety whipped coffee cloud spooned over chilled milk and ice for a rich, caramel-like sip.",
+    ingredients: ["Instant coffee granules","Cane sugar","Hot water","Cold cow's milk","Ice"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk choice (oat, almond, soy, dairy)","Cocoa powder dusting","Reduced sugar option"],
   },
   {
     slug: "coffee-milk",
@@ -1544,6 +1639,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Cold whole milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "A nostalgic, creamy treat blending sweet roasted coffee syrup into cold milk over ice.",
+    ingredients: ["Cold cow's milk","Sweetened coffee syrup (coffee extract, cane sugar, water)","Optional ice"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Milk choice (whole, skim, oat, soy)","Syrup sweetness level","Whipped cream topping"],
   },
 
   // Sub-chapter: Shaken, Blended & Dessert Cold Coffees (9)
@@ -1564,6 +1664,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "Optional evaporated milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "Whipped instant coffee, water, and sugar blitzed into a thick, towering, velvety foam over ice.",
+    ingredients: ["Instant coffee","Cold water","Cane sugar","Ice","Optional evaporated cow's milk"],
+    dietaryNotes: "Allergens: Optional Dairy",
+    customizable: ["Sweetness (sketos = unsweetened, metrios = medium, glykos = sweet)","With or without milk"],
   },
   {
     slug: "freddo-espresso",
@@ -1582,6 +1687,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Double shot of hot espresso whipped briefly with ice until frosty and velvety, then strained over fresh ice cubes.",
+    ingredients: ["Double espresso","Ice","Optional simple syrup"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Sweetness level (unsweetened, medium, sweet)","Decaf espresso"],
   },
   {
     slug: "freddo-cappuccino",
@@ -1600,6 +1710,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Cold whipped milk foam (afrogala)",
     allergens: ["dairy"],
+    detailedDescription:
+      "Greece's signature summer coffee—chilled Freddo Espresso crowned with a thick, dense cap of cold-whipped milk foam (afrogala).",
+    ingredients: ["Double espresso","Ice","Cold skimmed cow's milk (for foam)","Optional simple syrup"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Sweetness level","Oat milk cold foam alternative","Cinnamon dusting"],
   },
   {
     slug: "caffe-shakerato",
@@ -1618,6 +1733,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "medium",
     milk: "None",
     allergens: [],
+    detailedDescription:
+      "Hot espresso, simple syrup, and ice shaken vigorously in a cocktail shaker and strained into a chilled glass with a thick, frothy crema.",
+    ingredients: ["Double espresso","Simple syrup (cane sugar, water)","Ice"],
+    dietaryNotes: "100% Dairy-Free & Vegan",
+    customizable: ["Vanilla or hazelnut syrup","Unsweetened option","Orange peel twist"],
   },
   {
     slug: "ice-blended-coffee",
@@ -1636,6 +1756,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Milk & whipped cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "Coffee or espresso blended with ice, milk, and sweet syrups into a frosty, slushy indulgence topped with whipped cream.",
+    ingredients: ["Coffee/espresso","Cow's milk","Ice","Flavored syrup (caramel, mocha, vanilla)","Xanthan gum/base","Whipped cream"],
+    dietaryNotes: "Allergens: Dairy (may contain Soy)",
+    customizable: ["Milk alternative (oat, almond, soy)","Flavor selection","Whipped cream removal","Extra espresso shot"],
   },
   {
     slug: "affogato",
@@ -1654,6 +1779,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Vanilla gelato",
     allergens: ["dairy"],
+    detailedDescription:
+      "A classic Italian dessert-meets-coffee—a scoop of cold, creamy vanilla gelato 'drowned' in a shot of piping-hot espresso.",
+    ingredients: ["Vanilla bean gelato or ice cream (milk, cream, sugar, egg yolk, vanilla)","Hot espresso"],
+    dietaryNotes: "Allergens: Dairy, Egg",
+    customizable: ["Decaf espresso","Chocolate or hazelnut gelato swap","Crushed biscotti/nut topping (adds Gluten/Tree Nuts)"],
   },
   {
     slug: "eiskaffee",
@@ -1672,6 +1802,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Ice cream & whipped cream",
     allergens: ["dairy"],
+    detailedDescription:
+      "A refreshing German café classic layering chilled black coffee over scoops of vanilla ice cream, topped with whipped cream and chocolate shavings.",
+    ingredients: ["Chilled brewed coffee","Vanilla ice cream (milk, cream, sugar, egg yolk)","Heavy whipped cream","Chocolate shavings"],
+    dietaryNotes: "Allergens: Dairy, Egg (may contain Soy)",
+    customizable: ["Whipped cream removal","Decaf coffee","Wafer cookie garnish (contains Gluten)"],
   },
   {
     slug: "kopi-alpukat",
@@ -1690,6 +1825,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Sweetened condensed milk",
     allergens: ["dairy"],
+    detailedDescription:
+      "A rich, creamy Indonesian fusion blending ripe avocado, condensed milk, chocolate drizzle, and bold chilled coffee.",
+    ingredients: ["Ripe avocado","Sweetened condensed cow's milk","Strong chilled coffee/espresso","Chocolate syrup","Ice"],
+    dietaryNotes: "Allergens: Dairy",
+    customizable: ["Vegan coconut condensed milk swap","Chocolate drizzle removal","Extra espresso shot"],
   },
   {
     slug: "coffee-smoothie",
@@ -1708,6 +1848,11 @@ export const COFFEES: readonly CoffeeEntry[] = [
     body: "full",
     milk: "Milk (dairy or plant)",
     allergens: ["dairy"],
+    detailedDescription:
+      "A wholesome, energizing blend of cold brew coffee, creamy banana, milk, and ice.",
+    ingredients: ["Cold brew coffee","Ripe banana","Cow's milk or yogurt","Ice","Optional rolled oats, cocoa powder, or peanut butter"],
+    dietaryNotes: "Allergens: Dairy (optional Gluten/Peanuts)",
+    customizable: ["Plant-based milk (almond, oat, soy)","Protein powder boost","Nut-free/oat-free preparation"],
   },
 
   // =========================================================================

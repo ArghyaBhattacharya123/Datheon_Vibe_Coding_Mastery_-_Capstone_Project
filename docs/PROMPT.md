@@ -292,3 +292,11 @@ Part A — Update data/coffees.ts & CoffeeBookPageCard.tsx:
    - Customizable Options row.
 Part B — Update all 48 Hot & Warm coffees in data/coffees.ts with exact detailedDescription, ingredients, dietaryNotes, and customizable data.
 ```
+
+
+## Part 15 — Enriched Cold & Iced Coffees Data (2 of 3)
+
+```text
+Master Prompt (Part 2 of 3 — Update All 29 Cold & Iced Coffees in data/coffees.ts):
+Updated all 29 entries in category: "cold" (iced-coffee through coffee-smoothie) inside data/coffees.ts with exact detailedDescription, ingredients, dietaryNotes, and customizable fields while preserving all existing slugs and image paths.
+```
