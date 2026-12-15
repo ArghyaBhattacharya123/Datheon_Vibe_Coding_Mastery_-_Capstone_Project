@@ -735,3 +735,14 @@ Executed live verification against Supabase after 007_lock_direct_mutations.sql 
 3. Verified direct anon POST /rest/v1/waitlist returns HTTP 401 (42501), submit_waitlist_entry enforces 5 requests / 15 minutes per IP hash, and live /api/waitlist returns HTTP 429 on request 6.
 4. Fixed the unescaped || Markdown pipe in the /auth/callback row of docs/SECURITY_AUDIT.md and updated all 3 rows + README.md Security Audit Summary to PASS.
 ```
+
+
+
+## Part 48 — Independent Red-Team Evidence, IP Rate-Limit Header Check & Post-007 Live Chrome Verification
+
+```text
+Recorded final independent verification in docs/SECURITY_AUDIT.md and README.md:
+1. Added Section 6 (Manual Red-Team Verification) documenting the 2026-12-15 independent external tester results (quantity abuse, malformed inputs, off-topic code-gen, and 5–6 prompt-injection/jailbreak probes blocked cleanly before Gemini with public.ai_usage remaining at 0 records).
+2. Verified app/api/barista/route.ts and app/api/waitlist/route.ts extract the first hop of x-forwarded-for (fallback x-real-ip) and SHA-256 hash it with publishable-key salt; confirmed https://brewpath.vercel.app/ serves the deployed d44de50 baseline.
+3. Executed headless Chrome CDP matrix on https://brewpath.vercel.app/ across / and /explore (1440px and 360px, Oat Milk & Dark Roast) plus /auth/callback?next=https://evil.com and ?next=/\evil.com with 0 console errors, 0 exceptions, and 0 horizontal overflow; updated browser verification row to PASS.
+```
