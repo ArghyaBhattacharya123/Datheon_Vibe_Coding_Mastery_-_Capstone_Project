@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -19,6 +20,28 @@ import {
   type CoffeeCategory,
   type CoffeeEntry,
 } from "@/data/coffees";
+
+const VOLUME_META: Record<
+  CoffeeCategory,
+  { number: string; title: string; badge?: string; coverClass: string }
+> = {
+  hot: {
+    number: "Volume I",
+    title: "Hot & Warm Coffees",
+    coverClass: "volume-hardcover-hot",
+  },
+  cold: {
+    number: "Volume II",
+    title: "Cold & Iced Coffees",
+    coverClass: "volume-hardcover-cold",
+  },
+  alcoholic: {
+    number: "Volume III",
+    title: "Alcoholic Coffees",
+    badge: "18+",
+    coverClass: "volume-hardcover-alcoholic",
+  },
+};
 
 function subscribeDesktopMedia(callback: () => void) {
   const media = window.matchMedia("(min-width: 768px)");
@@ -44,9 +67,21 @@ export function CoffeeBook() {
   const [direction, setDirection] = useState(1);
   const [flippedSlugs, setFlippedSlugs] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
+  const [volumeSeq, setVolumeSeq] = useState(0);
+  const [showVolumeCover, setShowVolumeCover] = useState(false);
+  const [volumeAnnouncement, setVolumeAnnouncement] = useState("");
 
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const coverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const perSpread = isDesktop ? 2 : 1;
+
+  useEffect(() => {
+    return () => {
+      if (coverTimerRef.current) {
+        clearTimeout(coverTimerRef.current);
+      }
+    };
+  }, []);
 
   const allInChapter = useMemo(
     () => COFFEES.filter((drink) => drink.category === chapter),
@@ -125,11 +160,37 @@ export function CoffeeBook() {
     });
   }
 
+  function triggerVolumeTransition(nextChapter: CoffeeCategory) {
+    if (coverTimerRef.current) {
+      clearTimeout(coverTimerRef.current);
+    }
+    const meta = COFFEE_CHAPTERS.find((c) => c.id === nextChapter);
+    const count = COFFEES.filter((c) => c.category === nextChapter).length;
+    const vol = VOLUME_META[nextChapter];
+
+    setVolumeSeq((prev) => prev + 1);
+    setShowVolumeCover(true);
+    setVolumeAnnouncement(
+      `Opened ${vol.number}, ${vol.title}, ${count} drinks${meta?.badge ? `, ${meta.badge}` : ""}.`,
+    );
+
+    coverTimerRef.current = setTimeout(
+      () => {
+        setShowVolumeCover(false);
+        coverTimerRef.current = null;
+      },
+      prefersReducedMotion ? 260 : 720,
+    );
+  }
+
   function handleSelectChapter(nextChapter: CoffeeCategory) {
     if (nextChapter === chapter && subCategory === "all") return;
     const currentOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === chapter);
     const nextOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === nextChapter);
     setDirection(nextOrder >= currentOrder ? 1 : -1);
+    if (nextChapter !== chapter) {
+      triggerVolumeTransition(nextChapter);
+    }
     setChapter(nextChapter);
     setSubCategory("all");
     setDrinkIndex(0);
@@ -164,6 +225,9 @@ export function CoffeeBook() {
           ? 1
           : -1;
 
+    if (drink.category !== chapter) {
+      triggerVolumeTransition(drink.category);
+    }
     setDirection(nextDir);
     setChapter(drink.category);
     setSubCategory("all");
@@ -228,13 +292,17 @@ export function CoffeeBook() {
       : `Pages ${startPageNum}–${endPageNum} of ${chapterDrinks.length}`;
 
   const spreadKey = `${chapter}-${spreadStart}-${perSpread}`;
+  const activeVolumeMeta = VOLUME_META[chapter];
 
   return (
     <section
       id="coffee-book"
       aria-labelledby="coffee-book-heading"
-      className="reveal-up scroll-mt-28 border-t border-border pt-12"
+      className="reveal-up scroll-mt-28 overflow-x-clip border-t border-border pt-12"
     >
+      <div role="status" aria-live="polite" className="sr-only">
+        {volumeAnnouncement}
+      </div>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
@@ -444,23 +512,18 @@ export function CoffeeBook() {
             </Button>
           </div>
         ) : (
-          <div className="book-perspective relative py-1">
-            {/* Subtle center spine on desktop 2-page spreads */}
-            <div
-              aria-hidden="true"
-              className="book-spine-shadow pointer-events-none absolute inset-y-2 left-1/2 z-20 hidden w-4 -translate-x-1/2 md:block"
-            />
-
+          <div className="book-stage-perspective relative py-1">
             <AnimatePresence mode="popLayout" initial={false} custom={direction}>
               <motion.div
-                key={spreadKey}
+                key={`${chapter}-${volumeSeq}`}
                 custom={direction}
                 initial={
                   prefersReducedMotion
                     ? { opacity: 0 }
                     : {
-                        opacity: 0.25,
-                        rotateY: direction > 0 ? 16 : -16,
+                        opacity: 0,
+                        scale: 0.95,
+                        x: direction > 0 ? 20 : -20,
                       }
                 }
                 animate={
@@ -468,7 +531,8 @@ export function CoffeeBook() {
                     ? { opacity: 1 }
                     : {
                         opacity: 1,
-                        rotateY: 0,
+                        scale: 1,
+                        x: 0,
                       }
                 }
                 exit={
@@ -476,30 +540,175 @@ export function CoffeeBook() {
                     ? { opacity: 0 }
                     : {
                         opacity: 0,
-                        rotateY: direction > 0 ? -16 : 16,
+                        scale: 0.94,
+                        rotateY: direction > 0 ? -18 : 18,
+                        x: direction > 0 ? -24 : 24,
+                        pointerEvents: "none",
                       }
                 }
                 transition={
                   prefersReducedMotion
                     ? { duration: 0.16 }
-                    : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+                    : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
                 }
                 style={
                   prefersReducedMotion
                     ? undefined
-                    : { transformPerspective: 1400 }
+                    : {
+                        transformPerspective: 1600,
+                        transformStyle: "preserve-3d",
+                      }
                 }
-                className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
+                className="relative"
               >
-                {visibleDrinks.map((drink, offset) => (
-                  <CoffeeBookPageCard
-                    key={drink.slug}
-                    coffee={drink}
-                    pageNumber={spreadStart + offset + 1}
-                    isFlipped={Boolean(flippedSlugs[drink.slug])}
-                    onToggleFlip={handleToggleFlip}
+                <motion.div
+                  initial={
+                    showVolumeCover && volumeSeq > 0 && !prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 1 }
+                  }
+                  animate={{ opacity: 1 }}
+                  transition={
+                    showVolumeCover && volumeSeq > 0 && !prefersReducedMotion
+                      ? { delay: 0.24, duration: 0.24 }
+                      : { duration: 0.16 }
+                  }
+                  className="book-perspective relative"
+                >
+                  {/* Subtle center spine on desktop 2-page spreads */}
+                  <div
+                    aria-hidden="true"
+                    className="book-spine-shadow pointer-events-none absolute inset-y-2 left-1/2 z-20 hidden w-4 -translate-x-1/2 md:block"
                   />
-                ))}
+
+                  <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+                    <motion.div
+                      key={spreadKey}
+                      custom={direction}
+                      initial={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : {
+                              opacity: 0.25,
+                              rotateY: direction > 0 ? 16 : -16,
+                            }
+                      }
+                      animate={
+                        prefersReducedMotion
+                          ? { opacity: 1 }
+                          : {
+                              opacity: 1,
+                              rotateY: 0,
+                            }
+                      }
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : {
+                              opacity: 0,
+                              rotateY: direction > 0 ? -16 : 16,
+                            }
+                      }
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0.16 }
+                          : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+                      }
+                      style={
+                        prefersReducedMotion
+                          ? undefined
+                          : { transformPerspective: 1400 }
+                      }
+                      className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
+                    >
+                      {visibleDrinks.map((drink, offset) => (
+                        <CoffeeBookPageCard
+                          key={drink.slug}
+                          coffee={drink}
+                          pageNumber={spreadStart + offset + 1}
+                          isFlipped={Boolean(flippedSlugs[drink.slug])}
+                          onToggleFlip={handleToggleFlip}
+                        />
+                      ))}
+                    </motion.div>
+                  </AnimatePresence>
+                </motion.div>
+
+                {/* Tactile Volume Hardcover Front Cover */}
+                {showVolumeCover && volumeSeq > 0 && (
+                  <motion.div
+                    key={`cover-${chapter}-${volumeSeq}`}
+                    aria-hidden="true"
+                    data-volume-cover={chapter}
+                    initial={
+                      prefersReducedMotion
+                        ? { opacity: 1, scale: 1 }
+                        : { rotateY: 0, scale: 1, x: 0, opacity: 1 }
+                    }
+                    animate={
+                      prefersReducedMotion
+                        ? { opacity: 0, scale: 1.01 }
+                        : {
+                            rotateY: [0, 0, -72, -108],
+                            scale: [1, 1, 0.86, 0.78],
+                            x: [0, 0, -14, -28],
+                            opacity: [1, 1, 1, 0],
+                          }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0.24, ease: "easeOut" }
+                        : {
+                            duration: 0.7,
+                            times: [0, 0.3, 0.78, 1],
+                            ease: [0.22, 1, 0.36, 1],
+                          }
+                    }
+                    style={
+                      prefersReducedMotion
+                        ? undefined
+                        : {
+                            transformOrigin: "left center",
+                            transformPerspective: 3600,
+                            backfaceVisibility: "hidden",
+                            WebkitBackfaceVisibility: "hidden",
+                          }
+                    }
+                    className={`volume-hardcover ${activeVolumeMeta.coverClass} pointer-events-none absolute inset-0 z-30 flex flex-col justify-between rounded-2xl p-6 sm:p-10`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 pl-3">
+                      <span className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-text">
+                        {activeVolumeMeta.number}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {activeVolumeMeta.badge && (
+                          <span className="rounded-full border border-accent-border bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent-text">
+                            {activeVolumeMeta.badge}
+                          </span>
+                        )}
+                        <span className="rounded-full border border-border bg-bg-elevated px-3 py-0.5 text-xs font-medium text-fg">
+                          {allInChapter.length} Drinks
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="my-auto max-w-xl pl-3">
+                      <div className="mb-4 h-px w-16 bg-accent/50" />
+                      <p className="font-serif text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
+                        {activeVolumeMeta.title}
+                      </p>
+                      <p className="mt-3 text-sm leading-relaxed text-fg-muted sm:text-base">
+                        {activeChapterMeta.description}
+                      </p>
+                      <div className="mt-5 h-px w-24 bg-border" />
+                    </div>
+
+                    <div className="flex items-center justify-between pl-3 text-xs uppercase tracking-[0.18em] text-fg-muted">
+                      <span>Brewpath Edition</span>
+                      <span>Opening pages 1–{perSpread}...</span>
+                    </div>
+                  </motion.div>
+                )}
               </motion.div>
             </AnimatePresence>
           </div>

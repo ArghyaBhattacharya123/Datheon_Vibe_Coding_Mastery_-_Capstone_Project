@@ -58,6 +58,14 @@
   --book-page-bg: #fdf8f1;
   --book-page-back-bg: #f6ede0;
   --book-spine: rgba(112, 74, 44, 0.22);
+  --volume-hot-bg: #e7d1b5;
+  --volume-hot-trim: rgba(164, 92, 42, 0.42);
+  --volume-cold-bg: #dce2da;
+  --volume-cold-trim: rgba(74, 112, 98, 0.42);
+  --volume-alcoholic-bg: #dfd1cc;
+  --volume-alcoholic-trim: rgba(140, 68, 52, 0.46);
+  --volume-spine-edge: rgba(72, 42, 22, 0.16);
+  --volume-linen-thread: rgba(96, 62, 34, 0.05);
   --cup-ceramic: #fffaf3;
   --cup-ceramic-shade: #e9dac6;
   --cup-saucer: #e2cfb8;
@@ -104,6 +112,14 @@
   --book-page-bg: #221710;
   --book-page-back-bg: #1a110c;
   --book-spine: rgba(240, 171, 98, 0.22);
+  --volume-hot-bg: #2f1e13;
+  --volume-hot-trim: rgba(223, 145, 66, 0.48);
+  --volume-cold-bg: #1c2624;
+  --volume-cold-trim: rgba(142, 186, 174, 0.42);
+  --volume-alcoholic-bg: #2b191b;
+  --volume-alcoholic-trim: rgba(224, 134, 116, 0.48);
+  --volume-spine-edge: rgba(0, 0, 0, 0.42);
+  --volume-linen-thread: rgba(245, 235, 221, 0.035);
   --cup-ceramic: #2a1d15;
   --cup-ceramic-shade: #1c130d;
   --cup-saucer: #231811;
@@ -237,6 +253,52 @@
 
 .book-perspective {
   perspective: 1400px;
+}
+
+.book-stage-perspective {
+  perspective: 1600px;
+}
+
+.volume-hardcover {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      var(--volume-linen-thread) 0px,
+      var(--volume-linen-thread) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--volume-linen-thread) 0px,
+      var(--volume-linen-thread) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(
+      90deg,
+      var(--volume-spine-edge) 0%,
+      transparent 6%,
+      transparent 100%
+    );
+  box-shadow:
+    inset 10px 0 18px -12px var(--volume-spine-edge),
+    0 22px 42px -18px rgba(24, 14, 8, 0.42);
+}
+
+.volume-hardcover-hot {
+  background-color: var(--volume-hot-bg);
+  border: 1px solid var(--volume-hot-trim);
+}
+
+.volume-hardcover-cold {
+  background-color: var(--volume-cold-bg);
+  border: 1px solid var(--volume-cold-trim);
+}
+
+.volume-hardcover-alcoholic {
+  background-color: var(--volume-alcoholic-bg);
+  border: 1px solid var(--volume-alcoholic-trim);
 }
 
 .book-3d {

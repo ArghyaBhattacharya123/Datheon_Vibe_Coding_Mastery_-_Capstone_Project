@@ -308,3 +308,17 @@ Updated all 29 entries in category: "cold" (iced-coffee through coffee-smoothie)
 Master Prompt (Part 3 of 3 — Update All 34 Alcoholic Coffees & Final QA):
 Updated all 34 entries in category: "alcoholic" (irish-coffee through sicilian) inside data/coffees.ts with exact detailedDescription, ingredients, dietaryNotes (surfacing Alcohol · 18+ alongside Dairy, Egg, or Tree Nuts where applicable), and customizable arrays. Made all four enriched fields required on CoffeeEntry in data/coffees.ts, verified 111/111 catalog completion, tested across Hot & Warm, Cold & Iced, and Alcoholic at 360px and 1440px in both Oat Milk and Dark Roast themes, ran npm run lint and npm run build, and committed/pushed to main.
 ```
+
+
+## Part 17 — 3D Volume Hardcover Close & Open Book Transition
+
+```text
+Upgrade Chapter Switching into a 3D "Close Book & Open New Volume" Animation (CoffeeBook.tsx):
+1. Preserve both existing internal animations:
+   - Previous / Next / swipe / Left-Right arrows keep the page-flip transition.
+   - Tapping a drink illustration keeps the 180deg front/back card-flip animation.
+2. When switching between Hot & Warm (Volume I), Cold & Iced (Volume II), and Alcoholic 18+ (Volume III) tabs (or jumping across categories via search):
+   - Exiting volume folds shut toward the spine and scales slightly down (~280ms).
+   - Entering volume appears with its category-tinted linen/leather Volume Hardcover (displaying Volume number & title, subtitle, drink count, and 18+ badge where applicable) and swings open from the left spine (transformOrigin: "left center", rotateY: 0 -> -112deg) to reveal Pages 1–2 (~680ms total).
+3. Support rapid tab switching without stuck overlays or frozen inert states, zero horizontal scroll at 360px mobile and 1440px desktop, instant/crossfade motion under prefers-reduced-motion, and aria-live="polite" volume announcements.
+```
