@@ -23,6 +23,7 @@ import {
   type CoffeeCategory,
   type CoffeeEntry,
 } from "@/data/coffees";
+import { getCoffeeImageSrc, preloadAndDecodeImage } from "@/lib/coffee-images";
 import {
   getCoffeeSearchQuery,
   setCoffeeSearchQuery,
@@ -30,8 +31,13 @@ import {
   useCoffeeSearchQuery,
 } from "@/lib/search";
 
-const VOLUME_COVER_HOLD_MS = 1480;
-const VOLUME_REDUCED_HOLD_MS = 280;
+const CLOSE_PHASE_MS = 340;
+const REDUCED_CLOSE_PHASE_MS = 140;
+const DECODE_CAP_MS = 450;
+const OPEN_PHASE_MS = 440;
+const REDUCED_OPEN_PHASE_MS = 180;
+
+type VolumeSwitchPhase = "idle" | "closing" | "opening";
 
 const VOLUME_META: Record<
   CoffeeCategory,
@@ -94,18 +100,91 @@ export function CoffeeBook() {
   const searchParams = useSearchParams();
   const query = useCoffeeSearchQuery();
   const [volumeSeq, setVolumeSeq] = useState(0);
+  const [switchPhase, setSwitchPhase] = useState<VolumeSwitchPhase>("idle");
   const [showVolumeCover, setShowVolumeCover] = useState(false);
   const [volumeAnnouncement, setVolumeAnnouncement] = useState("");
 
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const coverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const transitionTokenRef = useRef(0);
+  const activeChapterRef = useRef<CoffeeCategory>(chapter);
   const perSpread = isDesktop ? 2 : 1;
 
   useEffect(() => {
+    activeChapterRef.current = chapter;
+  }, [chapter]);
+
+  useEffect(() => {
     return () => {
+      transitionTokenRef.current += 1;
       if (coverTimerRef.current) {
         clearTimeout(coverTimerRef.current);
       }
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  // Eagerly preload & decode covers cleanly in priority order (Cold -> Alcoholic -> Hot), then opening drinks
+  useEffect(() => {
+    let active = true;
+
+    async function preloadOpeningCatalog() {
+      // Load each volume's cover paired with its first 2 spread drinks (Cold -> Alcoholic -> Hot)
+      const orderedQueues = [
+        [
+          VOLUME_META.cold.coverImage,
+          getCoffeeImageSrc("iced-coffee", "cold").src,
+          getCoffeeImageSrc("iced-americano", "cold").src,
+        ],
+        [
+          VOLUME_META.alcoholic.coverImage,
+          getCoffeeImageSrc("irish-coffee", "alcoholic").src,
+          getCoffeeImageSrc("caffe-corretto", "alcoholic").src,
+        ],
+        [VOLUME_META.hot.coverImage],
+      ];
+
+      for (const [coverUrl, ...openingPair] of orderedQueues) {
+        await preloadAndDecodeImage(coverUrl, { highPriority: true });
+        if (!active) return;
+        if (openingPair.length > 0) {
+          await Promise.all(
+            openingPair.map((url) =>
+              preloadAndDecodeImage(url, { highPriority: true }),
+            ),
+          );
+          if (!active) return;
+        }
+      }
+
+      const remainingOpening = [
+        ...COFFEES.filter((drink) => drink.category === "cold").slice(2, 4),
+        ...COFFEES.filter((drink) => drink.category === "alcoholic").slice(
+          2,
+          4,
+        ),
+        ...COFFEES.filter((drink) => drink.category === "hot").slice(0, 4),
+      ];
+
+      for (let i = 0; i < remainingOpening.length; i += 2) {
+        const pair = remainingOpening.slice(i, i + 2);
+        await Promise.all(
+          pair.map((drink) =>
+            preloadAndDecodeImage(
+              getCoffeeImageSrc(drink.slug, drink.category).src,
+            ),
+          ),
+        );
+        if (!active) return;
+      }
+    }
+
+    void preloadOpeningCatalog();
+    return () => {
+      active = false;
     };
   }, []);
 
@@ -148,6 +227,18 @@ export function CoffeeBook() {
     [chapterDrinks, spreadStart, perSpread],
   );
 
+  // Preload the next adjacent spread whenever the user turns pages
+  useEffect(() => {
+    const adjacent = chapterDrinks.slice(
+      spreadStart + perSpread,
+      spreadStart + perSpread + 2,
+    );
+    for (const drink of adjacent) {
+      const { src } = getCoffeeImageSrc(drink.slug, drink.category);
+      void preloadAndDecodeImage(src);
+    }
+  }, [chapterDrinks, spreadStart, perSpread]);
+
   const findFirstMatch = useCallback((rawQuery: string): CoffeeEntry | undefined => {
     const trimmed = rawQuery.trim().toLowerCase();
     if (!trimmed) return undefined;
@@ -176,6 +267,94 @@ export function CoffeeBook() {
     }
   }, [searchParams]);
 
+  const startVolumeSwitch = useCallback(
+    (
+      nextChapter: CoffeeCategory,
+      options?: { subCategory?: string; drinkIndex?: number },
+    ) => {
+      const currentChapter = activeChapterRef.current;
+      const currentOrder = COFFEE_CHAPTERS.findIndex(
+        (c) => c.id === currentChapter,
+      );
+      const nextOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === nextChapter);
+      const nextDir = nextOrder >= currentOrder ? 1 : -1;
+
+      if (coverTimerRef.current) {
+        clearTimeout(coverTimerRef.current);
+        coverTimerRef.current = null;
+      }
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+
+      const token = ++transitionTokenRef.current;
+      const nextSub = options?.subCategory ?? "all";
+      const nextIdx = options?.drinkIndex ?? 0;
+      const vol = VOLUME_META[nextChapter];
+      const meta = COFFEE_CHAPTERS.find((c) => c.id === nextChapter);
+      const count = COFFEES.filter((c) => c.category === nextChapter).length;
+
+      setDirection(nextDir);
+      setShowVolumeCover(false);
+      setSwitchPhase("closing");
+
+      const closeDelay = new Promise<void>((resolve) => {
+        setTimeout(
+          resolve,
+          prefersReducedMotion ? REDUCED_CLOSE_PHASE_MS : CLOSE_PHASE_MS,
+        );
+      });
+
+      const coverPromise = preloadAndDecodeImage(vol.coverImage, {
+        highPriority: true,
+      });
+      const openingDrinks = COFFEES.filter(
+        (item) => item.category === nextChapter,
+      ).slice(0, 2);
+      const openingPromises = openingDrinks.map((item) =>
+        preloadAndDecodeImage(getCoffeeImageSrc(item.slug, item.category).src, {
+          highPriority: true,
+        }),
+      );
+
+      const boundedDecode = Promise.race([
+        Promise.all([coverPromise, ...openingPromises]).then(() => undefined),
+        new Promise<void>((resolve) => setTimeout(resolve, DECODE_CAP_MS)),
+      ]);
+
+      void Promise.all([closeDelay, boundedDecode]).then(() => {
+        if (transitionTokenRef.current !== token) return;
+
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = null;
+          if (transitionTokenRef.current !== token) return;
+
+          setChapter(nextChapter);
+          setSubCategory(nextSub);
+          setDrinkIndex(nextIdx);
+          setVolumeSeq((prev) => prev + 1);
+          setShowVolumeCover(true);
+          setSwitchPhase("opening");
+          setVolumeAnnouncement(
+            `Opened ${vol.number}, ${vol.title}, ${count} drinks${meta?.badge ? `, ${meta.badge}` : ""}.`,
+          );
+
+          coverTimerRef.current = setTimeout(
+            () => {
+              if (transitionTokenRef.current !== token) return;
+              setShowVolumeCover(false);
+              setSwitchPhase("idle");
+              coverTimerRef.current = null;
+            },
+            prefersReducedMotion ? REDUCED_OPEN_PHASE_MS : OPEN_PHASE_MS,
+          );
+        });
+      });
+    },
+    [prefersReducedMotion],
+  );
+
   useEffect(() => {
     return subscribeCoffeeSearchCommit((nextQuery) => {
       const firstMatch = findFirstMatch(nextQuery);
@@ -188,37 +367,19 @@ export function CoffeeBook() {
       );
       if (targetIdx === -1) return;
 
-      setChapter((prevChapter) => {
-        if (firstMatch.category !== prevChapter) {
-          if (coverTimerRef.current) {
-            clearTimeout(coverTimerRef.current);
-          }
-          const meta = COFFEE_CHAPTERS.find(
-            (c) => c.id === firstMatch.category,
-          );
-          const count = COFFEES.filter(
-            (c) => c.category === firstMatch.category,
-          ).length;
-          const vol = VOLUME_META[firstMatch.category];
-          setVolumeSeq((prev) => prev + 1);
-          setShowVolumeCover(true);
-          setVolumeAnnouncement(
-            `Opened ${vol.number}, ${vol.title}, ${count} drinks${meta?.badge ? `, ${meta.badge}` : ""}.`,
-          );
-          coverTimerRef.current = setTimeout(
-            () => {
-              setShowVolumeCover(false);
-              coverTimerRef.current = null;
-            },
-            prefersReducedMotion ? VOLUME_REDUCED_HOLD_MS : VOLUME_COVER_HOLD_MS,
-          );
-        }
-        return firstMatch.category;
-      });
+      if (firstMatch.category !== activeChapterRef.current) {
+        startVolumeSwitch(firstMatch.category, {
+          subCategory: "all",
+          drinkIndex: targetIdx,
+        });
+        return;
+      }
+
+      setDirection(targetIdx >= spreadStart ? 1 : -1);
       setSubCategory("all");
       setDrinkIndex(targetIdx);
     });
-  }, [findFirstMatch, prefersReducedMotion]);
+  }, [findFirstMatch, spreadStart, startVolumeSwitch]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const searchMatches = useMemo(() => {
@@ -258,38 +419,21 @@ export function CoffeeBook() {
     });
   }
 
-  function triggerVolumeTransition(nextChapter: CoffeeCategory) {
-    if (coverTimerRef.current) {
-      clearTimeout(coverTimerRef.current);
-    }
-    const meta = COFFEE_CHAPTERS.find((c) => c.id === nextChapter);
-    const count = COFFEES.filter((c) => c.category === nextChapter).length;
-    const vol = VOLUME_META[nextChapter];
-
-    setVolumeSeq((prev) => prev + 1);
-    setShowVolumeCover(true);
-    setVolumeAnnouncement(
-      `Opened ${vol.number}, ${vol.title}, ${count} drinks${meta?.badge ? `, ${meta.badge}` : ""}.`,
-    );
-
-    coverTimerRef.current = setTimeout(
-      () => {
-        setShowVolumeCover(false);
-        coverTimerRef.current = null;
-      },
-      prefersReducedMotion ? VOLUME_REDUCED_HOLD_MS : VOLUME_COVER_HOLD_MS,
-    );
-  }
-
   function handleSelectChapter(nextChapter: CoffeeCategory) {
-    if (nextChapter === chapter && subCategory === "all") return;
-    const currentOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === chapter);
-    const nextOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === nextChapter);
-    setDirection(nextOrder >= currentOrder ? 1 : -1);
-    if (nextChapter !== chapter) {
-      triggerVolumeTransition(nextChapter);
+    if (
+      nextChapter === chapter &&
+      subCategory === "all" &&
+      switchPhase === "idle"
+    ) {
+      return;
     }
-    setChapter(nextChapter);
+
+    if (nextChapter !== chapter) {
+      startVolumeSwitch(nextChapter, { subCategory: "all", drinkIndex: 0 });
+      return;
+    }
+
+    setDirection(1);
     setSubCategory("all");
     setDrinkIndex(0);
   }
@@ -310,24 +454,15 @@ export function CoffeeBook() {
     );
     if (targetIdx === -1) return;
 
-    const currentOrder = COFFEE_CHAPTERS.findIndex((c) => c.id === chapter);
-    const nextOrder = COFFEE_CHAPTERS.findIndex(
-      (c) => c.id === drink.category,
-    );
-    const nextDir =
-      drink.category !== chapter
-        ? nextOrder >= currentOrder
-          ? 1
-          : -1
-        : targetIdx >= spreadStart
-          ? 1
-          : -1;
-
     if (drink.category !== chapter) {
-      triggerVolumeTransition(drink.category);
+      startVolumeSwitch(drink.category, {
+        subCategory: "all",
+        drinkIndex: targetIdx,
+      });
+      return;
     }
-    setDirection(nextDir);
-    setChapter(drink.category);
+
+    setDirection(targetIdx >= spreadStart ? 1 : -1);
     setSubCategory("all");
     setDrinkIndex(targetIdx);
   }
@@ -461,7 +596,7 @@ export function CoffeeBook() {
         <div
           role="group"
           aria-label="Filter chapter by sub-category"
-          className="mt-3.5 flex flex-wrap items-center gap-2"
+          className="mt-3.5 flex min-h-[140px] flex-wrap content-start items-start gap-2 sm:min-h-[84px] lg:min-h-[76px]"
         >
           <Chip
             variant="outline"
@@ -541,7 +676,10 @@ export function CoffeeBook() {
             </Button>
           </div>
         ) : (
-          <div className="book-stage-perspective relative py-1">
+          <div
+            data-switch-phase={switchPhase}
+            className="book-stage-perspective relative h-[584px] overflow-hidden py-1 sm:h-[548px]"
+          >
             <AnimatePresence mode="popLayout" initial={false} custom={direction}>
               <motion.div
                 key={`${chapter}-${volumeSeq}`}
@@ -550,19 +688,29 @@ export function CoffeeBook() {
                   prefersReducedMotion
                     ? { opacity: 0 }
                     : {
-                        opacity: 0,
-                        scale: 0.95,
-                        x: direction > 0 ? 20 : -20,
+                        opacity: 0.88,
+                        scale: 0.96,
+                        x: direction > 0 ? 16 : -16,
                       }
                 }
                 animate={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : {
-                        opacity: 1,
-                        scale: 1,
-                        x: 0,
-                      }
+                  switchPhase === "closing"
+                    ? prefersReducedMotion
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          scale: 0.94,
+                          rotateY: direction > 0 ? -16 : 16,
+                          x: direction > 0 ? -24 : 24,
+                        }
+                    : prefersReducedMotion
+                      ? { opacity: 1 }
+                      : {
+                          opacity: 1,
+                          scale: 1,
+                          rotateY: 0,
+                          x: 0,
+                        }
                 }
                 exit={
                   prefersReducedMotion
@@ -570,20 +718,22 @@ export function CoffeeBook() {
                     : {
                         opacity: 0,
                         scale: 0.94,
-                        rotateY: direction > 0 ? -18 : 18,
-                        x: direction > 0 ? -24 : 24,
                         pointerEvents: "none",
                       }
                 }
                 transition={
                   prefersReducedMotion
-                    ? { duration: 0.18 }
-                    : { duration: 0.44, ease: [0.25, 1, 0.5, 1] }
+                    ? { duration: 0.14 }
+                    : {
+                        duration: switchPhase === "closing" ? 0.34 : 0.38,
+                        ease: [0.22, 1, 0.36, 1],
+                      }
                 }
                 style={
                   prefersReducedMotion
-                    ? undefined
+                    ? { willChange: "opacity" }
                     : {
+                        willChange: "transform, opacity",
                         transformPerspective: 1600,
                         transformStyle: "preserve-3d",
                       }
@@ -599,7 +749,7 @@ export function CoffeeBook() {
                   animate={{ opacity: 1 }}
                   transition={
                     showVolumeCover && volumeSeq > 0 && !prefersReducedMotion
-                      ? { delay: 0.56, duration: 0.36, ease: "easeOut" }
+                      ? { delay: 0.16, duration: 0.26, ease: "easeOut" }
                       : { duration: 0.16 }
                   }
                   className="book-perspective relative"
@@ -678,32 +828,33 @@ export function CoffeeBook() {
                       prefersReducedMotion
                         ? { opacity: 0, scale: 1.01 }
                         : {
-                            rotateY: [0, 0, -76, -110],
-                            scale: [1, 1, 0.86, 0.78],
-                            x: [0, 0, -14, -28],
-                            opacity: [1, 1, 1, 0],
+                            rotateY: [0, 0, -82, -108],
+                            scale: [1, 1, 0.9, 0.84],
+                            x: [0, 0, -14, -26],
+                            opacity: [1, 1, 0.94, 0],
                           }
                     }
                     transition={
                       prefersReducedMotion
-                        ? { duration: 0.26, ease: "easeOut" }
+                        ? { duration: 0.18, ease: "easeOut" }
                         : {
-                            duration: 1.44,
-                            times: [0, 0.4, 0.86, 1],
-                            ease: [0.25, 1, 0.5, 1],
+                            duration: 0.44,
+                            times: [0, 0.25, 0.82, 1],
+                            ease: [0.22, 1, 0.36, 1],
                           }
                     }
                     style={
                       prefersReducedMotion
-                        ? undefined
+                        ? { willChange: "opacity" }
                         : {
+                            willChange: "transform, opacity",
                             transformOrigin: "left center",
                             transformPerspective: 3600,
                             backfaceVisibility: "hidden",
                             WebkitBackfaceVisibility: "hidden",
                           }
                     }
-                    className={`volume-hardcover ${activeVolumeMeta.coverClass} pointer-events-none absolute inset-0 z-30 flex flex-col justify-between overflow-hidden rounded-2xl p-6 sm:p-10`}
+                    className={`volume-hardcover ${activeVolumeMeta.coverClass} pointer-events-none absolute inset-0 z-30 flex min-h-[576px] flex-col justify-between overflow-hidden rounded-2xl p-6 sm:min-h-[540px] sm:p-10`}
                   >
                     <Image
                       src={activeVolumeMeta.coverImage}
@@ -711,6 +862,8 @@ export function CoffeeBook() {
                       fill
                       unoptimized
                       priority
+                      decoding="sync"
+                      sizes="(max-width: 768px) 92vw, 1024px"
                       className={`pointer-events-none object-cover object-right-bottom ${activeVolumeMeta.objectPosClass}`}
                     />
                     <div

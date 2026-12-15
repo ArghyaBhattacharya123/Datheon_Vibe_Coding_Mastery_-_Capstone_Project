@@ -91,7 +91,7 @@ function CoffeeVisualInner({
       }
       whileHover={prefersReducedMotion ? undefined : { scale: 1.03, y: -2 }}
       className={cn(
-        "relative mx-auto flex shrink-0 items-center justify-center select-none",
+        "relative mx-auto flex aspect-square shrink-0 items-center justify-center select-none",
         boxClass,
         className,
       )}
@@ -103,6 +103,8 @@ function CoffeeVisualInner({
         height={px}
         unoptimized
         priority={priority}
+        loading={priority ? undefined : "eager"}
+        decoding="async"
         onError={() => {
           setStage((prev) => (prev === "slug" ? "default" : "svg"));
         }}

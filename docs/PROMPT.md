@@ -639,3 +639,17 @@ Verify Live Production Deployment (https://brewpath.vercel.app/) & Update README
 2. Captured fresh 1440px production screenshots directly from https://brewpath.vercel.app/ into docs/screenshots/ (Landing Oat Milk & Dark Roast, 3-Volume Coffee Book + flipped Doppio details, Emily Barista Dark Cart Proposal & Light Discovery, Cart & Customizer Dark).
 3. Updated README.md with a Live Demo badge & clickable link (https://brewpath.vercel.app/), full production feature & architecture summary (111-Drink Coffee Book, 6-Layer Emily AI Barista, Real-Time Brew Journal & Orders, Single-Admin Console), updated screenshots, and marked Task 4 Done.
 ```
+
+
+
+## Part 40 — Cold-Cache Coffee Book Preloading, Gated Volume Switch & Image Compression
+
+```text
+Fix Cold-Cache Book Switch Animation & Preload Cover + First-Spread Drink Artwork (/explore):
+1. Added deduplicated preloadAndDecodeImage(src, { highPriority }) in lib/coffee-images.ts (new Image() + fetchPriority="high" + img.decode()) and eager mount/spread preloading inside components/menu/CoffeeBook.tsx:
+   - Mount immediately pre-decodes all 3 volume covers (volume-hot.png, volume-cold.png, volume-alcoholic.png) plus the first 4 drinks of Hot & Warm, Cold & Iced, and Alcoholic.
+   - Spread effect pre-decodes the next 2 adjacent spread drinks on page navigation.
+   - Configured loading="eager", decoding="async", priority, and explicit square containers on active CoffeeBookPageCard / CoffeeVisual renders to prevent layout shifts (CLS).
+2. Implemented a deterministic 3-phase volume switch state machine (idle -> closing [340ms] + bounded cover/drink decode wait [450ms cap] -> requestAnimationFrame swap -> opening [440ms] with will-change: transform, opacity and cancellation tokens for rapid tab clicks).
+3. Configured Cache-Control: public, max-age=31536000, immutable for /images/coffees/*, /images/covers/*, and /images/barista/* in next.config.ts, resized/optimized all oversized coffee/barista PNGs losslessly (~3.37 MB saved) and compressed volume covers from ~1.5 MB to ~199–256 KB each while preserving crisp watercolor detail.
+```

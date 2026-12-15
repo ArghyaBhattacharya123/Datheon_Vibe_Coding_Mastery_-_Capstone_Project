@@ -220,6 +220,7 @@ export function CoffeeBookPageCard({
           category={coffee.category}
           name={coffee.name}
           size="book"
+          priority
         />
       </button>
 

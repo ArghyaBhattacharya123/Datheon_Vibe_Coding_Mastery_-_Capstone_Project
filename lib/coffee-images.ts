@@ -137,3 +137,67 @@ export function getCoffeeImageSrc(
     initialStage: "default",
   };
 }
+
+const preloadedImagePromises = new Map<string, Promise<void>>();
+const retainedPreloadImages = new Map<string, HTMLImageElement>();
+
+/**
+ * Eagerly preloads and decodes an image once per session so animations
+ * and spread transitions never pause waiting on cold image decoding.
+ */
+export function preloadAndDecodeImage(
+  src: string,
+  options?: { highPriority?: boolean },
+): Promise<void> {
+  if (typeof window === "undefined") {
+    return Promise.resolve();
+  }
+
+  const existing = preloadedImagePromises.get(src);
+  if (existing) {
+    return existing;
+  }
+
+  const promise = new Promise<void>((resolve) => {
+    const img = new window.Image();
+    img.decoding = "async";
+    retainedPreloadImages.set(src, img);
+
+    if (options?.highPriority) {
+      try {
+        (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority =
+          "high";
+      } catch {
+        // Ignore browsers without fetchPriority property
+      }
+    }
+
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+
+    img.onload = () => {
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {}).finally(finish);
+      } else {
+        finish();
+      }
+    };
+    img.onerror = finish;
+    img.src = src;
+
+    if (img.complete) {
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {}).finally(finish);
+      } else {
+        finish();
+      }
+    }
+  });
+
+  preloadedImagePromises.set(src, promise);
+  return promise;
+}

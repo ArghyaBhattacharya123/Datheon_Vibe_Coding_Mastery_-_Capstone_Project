@@ -18,7 +18,7 @@ export default function ExplorePage() {
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-8 sm:gap-14 sm:px-6 sm:py-12">
         <Suspense
           fallback={
-            <GlassCard padding="lg">
+            <GlassCard padding="lg" className="min-h-[820px]">
               <p className="text-sm text-fg-muted">Opening Coffee Book...</p>
             </GlassCard>
           }
