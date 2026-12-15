@@ -357,3 +357,11 @@ UI Cleanup, Auth-Aware Navbar Search & Experimental Landing Page Scroll Animatio
    - CoffeeScrollClock.tsx: fixed liquid-glass circular scroll dial with rotating minimalist iced-latte & tilted straw clock hand and coffee-bean pivot.
    - Both respect useReducedMotion().
 ```
+
+
+## Part 20 — Volume I Hardcover Artwork (`Hot & Warm Coffees`)
+
+```text
+Generate & Wire Hardcover Art for Volume I (Hot & Warm Coffees):
+Generated vertical 3:4 watercolor and sepia-ink cover illustration (vintage 3-book stack topped with a steaming espresso cup, saucer, beans, and cinnamon stick in lower right with warm watercolor blooms in upper-left negative space), saved to public/images/covers/volume-hot.png, and wired into CoffeeBook.tsx Volume I hardcover with theme-aware contrast scrims in app/globals.css.
+```

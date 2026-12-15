@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
@@ -31,12 +32,19 @@ import {
 
 const VOLUME_META: Record<
   CoffeeCategory,
-  { number: string; title: string; badge?: string; coverClass: string }
+  {
+    number: string;
+    title: string;
+    badge?: string;
+    coverClass: string;
+    coverImage?: string;
+  }
 > = {
   hot: {
     number: "Volume I",
     title: "Hot & Warm Coffees",
     coverClass: "volume-hardcover-hot",
+    coverImage: "/images/covers/volume-hot.png",
   },
   cold: {
     number: "Volume II",
@@ -690,9 +698,26 @@ export function CoffeeBook() {
                             WebkitBackfaceVisibility: "hidden",
                           }
                     }
-                    className={`volume-hardcover ${activeVolumeMeta.coverClass} pointer-events-none absolute inset-0 z-30 flex flex-col justify-between rounded-2xl p-6 sm:p-10`}
+                    className={`volume-hardcover ${activeVolumeMeta.coverClass} pointer-events-none absolute inset-0 z-30 flex flex-col justify-between overflow-hidden rounded-2xl p-6 sm:p-10`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 pl-3">
+                    {activeVolumeMeta.coverImage && (
+                      <>
+                        <Image
+                          src={activeVolumeMeta.coverImage}
+                          alt=""
+                          fill
+                          unoptimized
+                          priority
+                          className="pointer-events-none object-cover object-right-bottom sm:object-[100%_72%]"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="volume-art-scrim pointer-events-none absolute inset-0"
+                        />
+                      </>
+                    )}
+
+                    <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pl-3">
                       <span className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-text">
                         {activeVolumeMeta.number}
                       </span>
@@ -708,7 +733,7 @@ export function CoffeeBook() {
                       </div>
                     </div>
 
-                    <div className="my-auto max-w-xl pl-3">
+                    <div className="relative z-10 my-auto max-w-xl pl-3">
                       <div className="mb-4 h-px w-16 bg-accent/50" />
                       <p className="font-serif text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
                         {activeVolumeMeta.title}
@@ -719,7 +744,7 @@ export function CoffeeBook() {
                       <div className="mt-5 h-px w-24 bg-border" />
                     </div>
 
-                    <div className="flex items-center justify-between pl-3 text-xs uppercase tracking-[0.18em] text-fg-muted">
+                    <div className="relative z-10 flex items-center justify-between pl-3 text-xs uppercase tracking-[0.18em] text-fg-muted">
                       <span>Brewpath Edition</span>
                       <span>Opening pages 1–{perSpread}...</span>
                     </div>
