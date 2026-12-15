@@ -36,34 +36,37 @@ create table if not exists public.brew_entries (
 
 alter table public.brew_entries enable row level security;
 
+create index if not exists brew_entries_user_created_idx
+  on public.brew_entries (user_id, created_at desc);
+
 drop policy if exists "brew_entries_select_own" on public.brew_entries;
 create policy "brew_entries_select_own"
   on public.brew_entries
   for select
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 drop policy if exists "brew_entries_insert_own" on public.brew_entries;
 create policy "brew_entries_insert_own"
   on public.brew_entries
   for insert
   to authenticated
-  with check (auth.uid() = user_id);
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "brew_entries_update_own" on public.brew_entries;
 create policy "brew_entries_update_own"
   on public.brew_entries
   for update
   to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "brew_entries_delete_own" on public.brew_entries;
 create policy "brew_entries_delete_own"
   on public.brew_entries
   for delete
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 do $$
 begin
@@ -91,34 +94,37 @@ create table if not exists public.recommendations (
 
 alter table public.recommendations enable row level security;
 
+create index if not exists recommendations_user_created_idx
+  on public.recommendations (user_id, created_at desc);
+
 drop policy if exists "recommendations_select_own" on public.recommendations;
 create policy "recommendations_select_own"
   on public.recommendations
   for select
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 drop policy if exists "recommendations_insert_own" on public.recommendations;
 create policy "recommendations_insert_own"
   on public.recommendations
   for insert
   to authenticated
-  with check (auth.uid() = user_id);
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "recommendations_update_own" on public.recommendations;
 create policy "recommendations_update_own"
   on public.recommendations
   for update
   to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "recommendations_delete_own" on public.recommendations;
 create policy "recommendations_delete_own"
   on public.recommendations
   for delete
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 -- 4. mock_orders: idempotent simulated café orders
 create table if not exists public.mock_orders (
@@ -135,34 +141,37 @@ create table if not exists public.mock_orders (
 
 alter table public.mock_orders enable row level security;
 
+create index if not exists mock_orders_user_created_idx
+  on public.mock_orders (user_id, created_at desc);
+
 drop policy if exists "mock_orders_select_own" on public.mock_orders;
 create policy "mock_orders_select_own"
   on public.mock_orders
   for select
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 drop policy if exists "mock_orders_insert_own" on public.mock_orders;
 create policy "mock_orders_insert_own"
   on public.mock_orders
   for insert
   to authenticated
-  with check (auth.uid() = user_id);
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "mock_orders_update_own" on public.mock_orders;
 create policy "mock_orders_update_own"
   on public.mock_orders
   for update
   to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "mock_orders_delete_own" on public.mock_orders;
 create policy "mock_orders_delete_own"
   on public.mock_orders
   for delete
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 -- 5. ai_usage: per-user 24h rolling Gemini quota tracker
 create table if not exists public.ai_usage (
@@ -178,29 +187,29 @@ create policy "ai_usage_select_own"
   on public.ai_usage
   for select
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 drop policy if exists "ai_usage_insert_own" on public.ai_usage;
 create policy "ai_usage_insert_own"
   on public.ai_usage
   for insert
   to authenticated
-  with check (auth.uid() = user_id);
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "ai_usage_update_own" on public.ai_usage;
 create policy "ai_usage_update_own"
   on public.ai_usage
   for update
   to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "ai_usage_delete_own" on public.ai_usage;
 create policy "ai_usage_delete_own"
   on public.ai_usage
   for delete
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 -- 6. View: mock_orders_export (invoker security respects caller RLS)
 create or replace view public.mock_orders_export
@@ -472,7 +481,7 @@ begin
 end;
 $$;
 
-revoke all on function public.place_mock_order(text, jsonb) from public;
+revoke all on function public.place_mock_order(text, jsonb) from public, anon;
 grant execute on function public.place_mock_order(text, jsonb) to authenticated;
 
 -- 8. RPC: consume_ai_quota (atomic 24h window reset + 20 req limit)
@@ -517,5 +526,5 @@ begin
 end;
 $$;
 
-revoke all on function public.consume_ai_quota() from public;
+revoke all on function public.consume_ai_quota() from public, anon;
 grant execute on function public.consume_ai_quota() to authenticated;
