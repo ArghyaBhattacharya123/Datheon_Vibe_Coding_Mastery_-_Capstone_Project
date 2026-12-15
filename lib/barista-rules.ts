@@ -144,11 +144,11 @@ export function drinkContainsAllergen(
 
   const rawCombined =
     `${coffee.dietaryNotes} ${coffee.ingredients.join(" ")} ${coffee.milk}`.toLowerCase();
-  const sanitizedCombined = rawCombined.replace(/dairy-free[^,;.)]*/g, "");
+  const sanitizedCombined = rawCombined.replace(/dairy[\s-]+free[^,;.)]*/g, "");
 
   switch (allergen) {
     case "dairy":
-      return /\b(dairy|cow'?s?\s*milk|whole\s*milk|steamed\s*milk|frothed\s*milk|cold\s*milk|condensed\s*milk|evaporated\s*milk|heavy\s*cream|whipped\s*cream|whipping\s*cream|half-and-half|butter|cheese|ice\s*cream|gelato|yogurt|baileys|irish\s*cream|dulce\s*de\s*leche)\b/i.test(
+      return /\b(dairy|cow'?s?\s*milk|whole\s*milk|steamed\s*milk|frothed\s*milk|cold\s*milk|condensed\s*milk|evaporated\s*milk|heavy\s*cream|whipped\s*cream|whipping\s*cream|half[\s-]+and[\s-]+half|butter|cheese|ice\s*cream|gelato|yogurt|baileys|irish\s*cream|dulce\s*de\s*leche)\b/i.test(
         sanitizedCombined,
       );
     case "egg":

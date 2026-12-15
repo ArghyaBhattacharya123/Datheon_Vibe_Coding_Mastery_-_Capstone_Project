@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Footer } from "@/components/landing/Footer";
 import { OrdersWorkspace } from "@/components/orders/OrdersWorkspace";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 async function OrdersServerGate() {
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },

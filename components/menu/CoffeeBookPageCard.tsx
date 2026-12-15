@@ -19,7 +19,7 @@ interface CoffeeBookPageCardProps {
 }
 
 const CAFFEINE_LABELS: Record<CoffeeEntry["caffeine"], string> = {
-  none: "Caffeine-free",
+  none: "Caffeine free",
   low: "Low caffeine",
   medium: "Medium caffeine",
   high: "High caffeine",

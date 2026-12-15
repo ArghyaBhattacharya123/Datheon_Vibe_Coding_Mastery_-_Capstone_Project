@@ -590,3 +590,14 @@ Global Copy Cleanup (Remove Em-Dashes —), Disable Next.js Dev Tools Indicator,
 3. Updated components/landing/AiBaristaTeaser.tsx to remove all outdated "Preview: coming soon" badges and replace them with live Emily AI Barista highlights + 4 live feature cards linking directly to /explore, /explore#ai-barista, /journal, and /order. Also cleaned HeroSection, ProblemSection, HowItWorksSection, and SidebarDrawer ("Guest session").
 4. Captured fresh 1440px screenshots in both Oat Milk and Dark Roast themes via headless Chrome against npm run start into docs/screenshots/ and updated README.md to showcase the updated landing page, Coffee Book, Emily Barista, and Cart Customizer views.
 ```
+
+
+
+## Part 36 — Fix /orders Date.now() Prerender Error, Remove Volume Subtitle & Scrub Card Back Hyphens
+
+```text
+Fix /orders Date.now() Prerender Error, Remove Volume Subtitle Line & Scrub Hyphens (-) from All Drink Detail Cards:
+1. Added await connection() (from next/server) before createClient() and supabase.auth.getUser() inside OrdersServerGate in app/orders/page.tsx (and JournalServerGate in app/journal/page.tsx) so Next.js 16 cacheComponents + partialPrefetching defers request-time Supabase Auth checks cleanly past connection time with zero Date.now() prerender errors.
+2. Removed the chapter subtitle paragraph beside the Volume tabs in components/menu/CoffeeBook.tsx while keeping hardcover cover metadata intact.
+3. Scrubbed all hyphens (-), en-dashes (–), and em-dashes (—) across all 111 drink entries in data/coffees.ts (preserving numeric ratios like 1:2 / 1:1 and gram/milliliter units like 18g, 30ml, 150ml) and updated CAFFEINE_LABELS.none ("Caffeine free") in CoffeeBookPageCard.tsx, updating lib/barista-rules.ts (/dairy[\s-]+free/ and /half[\s-]+and[\s-]+half/) so allergen safety checks remain 100% intact.
+```

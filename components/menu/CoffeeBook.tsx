@@ -421,7 +421,7 @@ export function CoffeeBook() {
       </div>
 
       {/* Chapter tabs */}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6">
         <div
           role="tablist"
           aria-label="Coffee Book chapters"
@@ -454,10 +454,6 @@ export function CoffeeBook() {
             );
           })}
         </div>
-
-        <p className="text-xs text-fg-muted sm:text-sm">
-          {activeChapterMeta.description}
-        </p>
       </div>
 
       {/* Sub-category filter chips */}
