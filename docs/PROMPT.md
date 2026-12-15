@@ -249,3 +249,18 @@ Sheets:
 Final Catalog Audit & Verification:
 Compare every slug in data/coffees.ts against public/images/coffees/*.png to confirm 100% of all 111 drinks have their own unique transparent PNG, verify /explore and /order load cleanly at 360px and 1440px with zero console errors or broken images, archive all three batch prompts in docs/PROMPT.md, and commit/push to main.
 ```
+
+
+## Part 12 — CoffeeBookPageCard Centered Visual Card Layout Redesign
+
+```text
+Redesign CoffeeBookPageCard Front Layout Across All Coffee Book Pages (Reference Annotated Screenshot Attached):
+Apply vertical hierarchy globally to every coffee card in CoffeeBookPageCard.tsx:
+1. Top Meta Bar: PAGE XX on the left, category / 18+ badge on the right.
+2. Title Block (Top-Left, Full Width): Sub-category eyebrow + bold drink name (Fraunces heading) directly under PAGE XX.
+3. Hero Visual Stage (Centered, Larger): Enlarged transparent drink illustration (<CoffeeVisual size="book" />) centered horizontally (~148px mobile / ~176px desktop) with balanced vertical padding.
+4. Description Block (Below Image): Concise 2–3 line description cleanly spaced beneath the image.
+5. Footer Meta & Actions (Bottom): Flavor/serve tags line + Details flip button on the left and Order This Drink -> button on the right, aligned cleanly across left and right pages on desktop two-page spreads.
+
+Verify zero horizontal overflow and clean spacing across 360px mobile and 1440px desktop in both Oat Milk / Daylight and Dark Roast Espresso / Night themes, confirm Details flip preserves inert and aria-hidden, run npm run lint and npm run build, verify in headless Chrome, and commit/push to main.
+```

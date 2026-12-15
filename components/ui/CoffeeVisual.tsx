@@ -8,7 +8,7 @@ import type { CoffeeCategory } from "@/data/coffees";
 import { cn } from "@/lib/cn";
 import { getCoffeeImageSrc } from "@/lib/coffee-images";
 
-type VisualSize = "sm" | "md" | "lg";
+type VisualSize = "sm" | "md" | "book" | "lg";
 
 export interface CoffeeVisualProps {
   slug: string;
@@ -25,6 +25,7 @@ const SIZE_CONFIG: Record<
 > = {
   sm: { px: 112, boxClass: "h-24 w-24 sm:h-28 sm:w-28" },
   md: { px: 168, boxClass: "h-36 w-36 sm:h-40 sm:w-40" },
+  book: { px: 176, boxClass: "h-[148px] w-[148px] sm:h-[176px] sm:w-[176px]" },
   lg: { px: 256, boxClass: "h-52 w-52 sm:h-60 sm:w-60" },
 };
 
