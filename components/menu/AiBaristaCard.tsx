@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Check,
   Send,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
 } from "lucide-react";
@@ -17,11 +16,7 @@ import { Chip } from "@/components/ui/Chip";
 import { CoffeeVisual } from "@/components/ui/CoffeeVisual";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { COFFEE_CHAPTERS, COFFEES, type CoffeeEntry } from "@/data/coffees";
-import {
-  ALLERGEN_OPTIONS,
-  filterSafeCoffeePool,
-  type BaristaAllergen,
-} from "@/lib/barista-rules";
+import { ALLERGEN_OPTIONS, type BaristaAllergen } from "@/lib/barista-rules";
 import type { ProposedCartAction } from "@/lib/barista/intent";
 import type { BaristaLayerName } from "@/lib/barista/pipeline";
 import { addToCart } from "@/lib/cart";
@@ -67,11 +62,6 @@ export function AiBaristaCard() {
   const [includeAlcohol, setIncludeAlcohol] = useState(false);
   const [confirmedLegalAge, setConfirmedLegalAge] = useState(false);
 
-  // Live header status metadata
-  const [activeSource, setActiveSource] = useState<"gemini" | "rules">(
-    "rules",
-  );
-  const [remainingQuota, setRemainingQuota] = useState<number | null>(null);
   const [addedSlugFeedback, setAddedSlugFeedback] = useState<string | null>(
     null,
   );
@@ -88,16 +78,6 @@ export function AiBaristaCard() {
     }
     return map;
   }, []);
-
-  const safePoolCount = useMemo(
-    () =>
-      filterSafeCoffeePool({
-        excludeAllergens,
-        includeAlcohol,
-        confirmedLegalAge: includeAlcohol ? confirmedLegalAge : false,
-      }).length,
-    [excludeAllergens, includeAlcohol, confirmedLegalAge],
-  );
 
   useEffect(() => {
     return () => {
@@ -231,10 +211,6 @@ export function AiBaristaCard() {
       );
 
       const nextSource = payload.source === "gemini" ? "gemini" : "rules";
-      setActiveSource(nextSource);
-      if (typeof payload.remainingQuota === "number") {
-        setRemainingQuota(payload.remainingQuota);
-      }
 
       const assistantMsg: ChatMessage = {
         id: `assistant-${++msgCounterRef.current}`,
@@ -290,40 +266,16 @@ export function AiBaristaCard() {
                 />
               </div>
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2
-                    id="ai-barista-heading"
-                    className="font-serif text-xl font-semibold tracking-tight text-fg sm:text-2xl"
-                  >
-                    Emily · Barista
-                  </h2>
-                  <Chip
-                    variant={activeSource === "gemini" ? "accent" : "outline"}
-                  >
-                    {activeSource === "gemini"
-                      ? "Gemini Barista"
-                      : "Rules Barista"}
-                  </Chip>
-                  {remainingQuota !== null && (
-                    <span className="text-xs font-medium text-fg-muted">
-                      {remainingQuota}/20 daily AI picks left
-                    </span>
-                  )}
-                </div>
+                <h2
+                  id="ai-barista-heading"
+                  className="font-serif text-xl font-semibold tracking-tight text-fg sm:text-2xl"
+                >
+                  Emily Barista
+                </h2>
                 <p className="mt-0.5 text-xs text-fg-muted">
-                  Safety-filtered across{" "}
-                  <strong className="text-fg">{safePoolCount}</strong> eligible
-                  drinks
+                  Your AI Barista, at your service.
                 </p>
               </div>
-            </div>
-
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-3 py-1 text-xs font-medium text-fg-muted">
-              <ShieldCheck
-                className="h-3.5 w-3.5 text-accent-text"
-                aria-hidden="true"
-              />
-              <span>Safety Guardrails Active</span>
             </div>
           </div>
 

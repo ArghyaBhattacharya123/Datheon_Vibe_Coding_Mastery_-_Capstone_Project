@@ -61,14 +61,6 @@ export function Navbar() {
                 className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-bg-elevated text-fg transition-colors hover:border-accent-border hover:bg-accent-soft motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
-                {cartCount > 0 && (
-                  <span
-                    aria-label={`${cartCount} items in cart`}
-                    className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-accent-ink shadow-sm"
-                  >
-                    {cartCount}
-                  </span>
-                )}
               </button>
             )}
           </div>

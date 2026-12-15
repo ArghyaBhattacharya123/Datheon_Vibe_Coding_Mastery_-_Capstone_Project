@@ -372,7 +372,7 @@ export async function runBaristaPipeline(
       proposedCartActions: [],
       safeCount,
       remainingQuota: null,
-      statusNote: "Rules Barista active · Share a flavor or mood to refine.",
+      statusNote: "Share a flavor, roast, or mood to narrow down your cup.",
     };
   }
 
@@ -386,7 +386,7 @@ export async function runBaristaPipeline(
       proposedCartActions: [],
       safeCount,
       remainingQuota: null,
-      statusNote: "Rules Barista active · Sign in for AI-personalized notes.",
+      statusNote: "Sign in anytime for AI-personalized notes from Emily.",
     };
   }
 
@@ -399,7 +399,7 @@ export async function runBaristaPipeline(
       proposedCartActions: [],
       safeCount,
       remainingQuota: null,
-      statusNote: "Showing deterministic Rules Barista recommendations.",
+      statusNote: "Hand-picked from Emily's classic café menu.",
     };
   }
 
@@ -419,7 +419,7 @@ export async function runBaristaPipeline(
           safeCount,
           remainingQuota: 0,
           statusNote:
-            "Daily AI picks reached (20/20). Showing your Rules Barista match.",
+            "Daily AI picks reached (20/20). Showing Emily's classic menu match.",
         };
       }
     } catch (err) {
@@ -432,7 +432,7 @@ export async function runBaristaPipeline(
         proposedCartActions: [],
         safeCount,
         remainingQuota: null,
-        statusNote: "Showing deterministic Rules Barista match.",
+        statusNote: "Hand-picked from Emily's classic café menu.",
       };
     }
   }
@@ -507,7 +507,7 @@ export async function runBaristaPipeline(
       proposedCartActions: [],
       safeCount,
       remainingQuota,
-      statusNote: "Pulled a classic from our Rules Barista shelf for you.",
+      statusNote: "Pulled a favorite straight from Emily's café shelf.",
     };
   }
 }

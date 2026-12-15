@@ -565,3 +565,16 @@ Generate Emily Barista Mascot Avatar, Clean Outer Background & Rebrand Barista t
    - Updated every assistant bubble label to "EMILY" with a 20x20 circular Emily avatar thumbnail and updated the initial welcome greeting to "Hi, I'm Emily, your Brewpath Barista! What would you like to have today? Tell me the flavors or mood you're craving, or ask me to prep drinks for your bag."
 3. Updated persona lines in lib/barista/intent.ts and systemInstruction in lib/barista/pipeline.ts consistently to Emily while keeping all 6 security/cost layers intact.
 ```
+
+
+
+## Part 34 — UI Polish: Clean Navbar Menu Button & Emily Barista Header
+
+```text
+UI Polish — Clean Up Emily Barista Header Badges & Remove Duplicate Cart Badge from Hamburger Menu Button:
+1. Removed the orange cart quantity badge from the top-left 3-line hamburger menu button in components/landing/Navbar.tsx while preserving the cart count badge on the top-right Navbar Cart icon button and beside My Cart inside SidebarDrawer.tsx.
+2. Polished components/menu/AiBaristaCard.tsx header:
+   - Changed title from "Emily · Barista" to "Emily Barista" (clean space, no middle dot).
+   - Removed internal engineering badges ("Rules Barista" / "Gemini Barista" pill, daily quota readout, and "Safety Guardrails Active" pill) from the header while keeping all underlying 6-layer safety, quota, and rate-limit logic intact.
+   - Replaced "Safety-filtered across X eligible drinks" with warm hospitality subtitle: "Your AI Barista, at your service."
+```
