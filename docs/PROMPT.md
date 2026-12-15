@@ -202,3 +202,50 @@ Strict Rules for Every Added Entry:
 ```text
 Generated 6 editorial watercolor-and-ink illustrations (default-hot, default-cold, default-alcoholic, cortado, vietnamese-egg-coffee, affogato), processed to transparent PNGs in public/images/coffees/ via rembg, and wired <CoffeeVisual /> across /, /explore, and /order with fallback chain: /images/coffees/<slug>.png -> /images/coffees/default-<category>.png -> CoffeeCupIllustration SVG.
 ```
+
+
+## Part 9 — Batch 1 of 3: 36 Unique Hot & Warm Coffee Illustrations
+
+```text
+Batch 1 of 3 — Generate & Slice 36 Unique Hot & Warm Coffee Illustrations:
+Read data/coffees.ts and check public/images/coffees/ so you match the exact slug names in COFFEES (skipping any slug that already has a custom PNG in public/images/coffees/, excluding default-*).
+
+Call image-generator in parallel for three 4×3 grid sheets (sheet-1.png, sheet-2.png, sheet-3.png saved in raw-coffee-images/), then slice each one with python scripts/remove-bg.py --grid 4x3 --names <exact-12-slugs> into transparent PNGs inside public/images/coffees/.
+
+Sheets:
+- Sheet 1 (Pure Black Extractions): espresso, doppio, ristretto, lungo, americano, long-black, filter-drip-coffee, pour-over, french-press, moka-pot-coffee, aeropress, siphon-coffee
+- Sheet 2 (Black Variations & Milk/Foam Espresso Drinks): red-eye, espresso-romano, canadiano, espresso-macchiato, piccolo-latte, flat-white, cappuccino, wet-dry-cappuccino, caffe-latte, latte-macchiato, gibraltar, breve
+- Sheet 3 (Sweet, Layered & Regional Hot Coffees): caffe-mocha, white-mocha, espresso-con-panna, vienna-coffee, marocchino, bicerin, dirty-chai, turkish-coffee, arabic-qahwa, indian-filter-coffee, cafe-au-lait, cafe-con-leche
+```
+
+
+## Part 10 — Batch 2 of 3: 38 Remaining Hot & Cold Illustrations (including `kopi-alpukat`)
+
+```text
+Batch 2 of 3 — Generate & Slice 36 Remaining Hot + Cold & Iced Coffee Illustrations:
+Call image-generator in parallel for three 4×3 grid sheets (sheet-4.png, sheet-5.png, sheet-6.png in raw-coffee-images/) using the exact same locked editorial guidebook style, then run python scripts/remove-bg.py --grid 4x3 --names <exact-12-slugs> on each sheet into public/images/coffees/.
+
+Sheets & Individual Drinks:
+- Sheet 4 (Remaining Regional Hot + Chilled Black Coffees): cafe-bombon, ca-phe-sua-nong, kopi-tubruk, kopi-tarik, kopi-gu-you, cafe-de-olla, cafe-touba, kaffeost, yazdi-coffee, double-double, iced-coffee, iced-americano
+- Sheet 5 (Cold Extractions & Iced Milk Coffees): iced-long-black, cold-brew, kyoto-style-cold-brew, nitro-cold-brew, flash-brew, espresso-tonic, mazagran, iced-romano, iced-latte, iced-cappuccino, iced-flat-white, iced-macchiato
+- Sheet 6 (Specialty Iced, Shaken & Blended Cold Coffees): iced-mocha, cold-brew-latte, vietnamese-iced-coffee, spanish-iced-latte, dalgona-coffee, coffee-milk, greek-frappe, freddo-espresso, freddo-cappuccino, caffe-shakerato, ice-blended-coffee, eiskaffee
+- Individual Cold Drinks: coffee-smoothie, kopi-alpukat
+```
+
+
+## Part 11 — Batch 3 of 3: 34 Alcoholic Illustrations & Full 111/111 Catalog Audit
+
+```text
+Batch 3 of 3 — Generate & Slice All 34 Unique Alcoholic Coffee Illustrations:
+Read data/coffees.ts to match the exact slug names for all 34 entries in category: "alcoholic".
+
+Call image-generator in parallel for three 4×3 grid sheets (sheet-7.png, sheet-8.png, sheet-9.png in raw-coffee-images/) using the exact same locked editorial guidebook style (hand-drawn fine dark-sepia ink outlines, warm gouache and watercolor shading, pure flat solid white background #FFFFFF, STRICTLY NO TEXT, NO LABELS, NO BORDERS), then run python scripts/remove-bg.py --grid 4x3 --names <exact-slugs> into public/images/coffees/.
+
+Sheets:
+- Sheet 7 (First 12 Hot Alcoholic Coffees): irish-coffee, caffe-corretto, carajillo, barraquito, pharisaer, rudesheimer-kaffee, kaisermelange, fiaker, cafe-maria-theresia, spanish-coffee-flamed, mexican-coffee, kentucky-coffee
+- Sheet 8 (Remaining 9 Hot + First 3 Cold Alcoholic Coffees): highland-gaelic-coffee, cafe-royale, cafe-brulot, kafi-luz, amaretto-coffee, baileys-coffee, nutty-irishman, keoke-coffee, cafe-com-cheirinho, espresso-martini, black-russian, white-russian
+- Sheet 9 (Final 10 Cold & Shaken Alcoholic Coffees, Cells 1–10; Cells 11–12 blank white #FFFFFF): cold-brew-old-fashioned, iced-carajillo, revolver, mudslide, bushwacker, espresso-margarita, coffee-negroni, b-52, mind-eraser, sicilian
+
+Final Catalog Audit & Verification:
+Compare every slug in data/coffees.ts against public/images/coffees/*.png to confirm 100% of all 111 drinks have their own unique transparent PNG, verify /explore and /order load cleanly at 360px and 1440px with zero console errors or broken images, archive all three batch prompts in docs/PROMPT.md, and commit/push to main.
+```
