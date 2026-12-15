@@ -35,7 +35,6 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string;
-  requestedAdmin?: boolean;
   signedIn: true;
 }
 
@@ -64,7 +63,6 @@ function mapSupabaseUser(user: User | null): AuthUser | null {
     id: user.id,
     name: metaName || deriveDisplayNameFromEmail(user.email),
     email: user.email,
-    requestedAdmin: user.user_metadata?.requested_admin === true,
     signedIn: true,
   };
 }

@@ -17,7 +17,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { resolveAdminStatusOnClient } from "@/lib/admin";
+import { fetchIsCurrentUserAdmin } from "@/lib/admin";
 import { signOutUser, useSupabaseUser } from "@/lib/auth";
 import { getCartTotalCount, useCart } from "@/lib/cart";
 import { cn } from "@/lib/cn";
@@ -53,7 +53,7 @@ export function SidebarDrawer({
       };
     }
 
-    void resolveAdminStatusOnClient().then((ok) => {
+    void fetchIsCurrentUserAdmin().then((ok) => {
       if (active) setIsAdmin(ok);
     });
     return () => {

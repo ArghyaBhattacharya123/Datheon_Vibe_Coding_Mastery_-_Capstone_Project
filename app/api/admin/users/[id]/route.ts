@@ -31,8 +31,7 @@ export async function DELETE(
   if (parsedId.data === auth.user.id) {
     return NextResponse.json(
       {
-        error:
-          "Active admin self-deletion is blocked here. Use the dedicated Delete Admin Account control instead.",
+        error: "Administrator accounts cannot be deleted from the application.",
       },
       { status: 400 },
     );

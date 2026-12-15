@@ -27,8 +27,8 @@ Next.js 16 App Router (Vercel) + proxy.ts (CSP, Security Headers & Admin/User Ro
   - Full CRUD on Supabase `brew_entries` isolated by strict RLS (`(select auth.uid()) = user_id`) with live cross-tab `supabase_realtime` sync deduplicated by `id` and `1–5` star ratings.
   - Guest-friendly `brewpath_cart` preserved across sign-in, interactive customizer drawers (`Size`, `Milk`, `Sweetness`, `Temperature`, `Barista Note`), server-priced idempotent checkout via Supabase RPC `place_mock_order`, and `/orders` history with one-tap **Reorder**.
 - **Single-Admin Management Console (`/admin` & `/api/admin/*`):**
-  - Database-enforced singleton admin registration via `public.admin_registry` (`singleton_key boolean primary key default true check (singleton_key = true)`), dynamically exposing **Create Account as Admin** during signup only when unclaimed and preserving `requested_admin` across email confirmation.
-  - Protected in `proxy.ts`, server components (`app/admin/page.tsx`), API routes, and Postgres `SECURITY DEFINER` RPCs—providing database overview metrics, single/bulk history cleanup (`Orders`, `Brew Journal`, `AI Picks`, `Waitlist`), non-admin user deletion with cascade, and admin self-delete slot reset.
+  - Database-enforced singleton admin assignment via `public.admin_registry` (`singleton_key boolean primary key default true check (singleton_key = true)`), assigned strictly by a trusted database operator in the SQL Editor (`supabase/migrations/006_admin_trusted.sql`, zero public self-assignment or app-level admin deletion).
+  - Protected in `proxy.ts`, server components (`app/admin/page.tsx`), API routes, and Postgres `SECURITY DEFINER` RPCs verifying `auth.uid()` against `admin_registry`—providing database overview metrics, single/bulk history cleanup (`Orders`, `Brew Journal`, `AI Picks`, `Waitlist`), and non-admin user deletion with cascade.
 - **Storytelling Landing, Dual Themes & Security (`/`):**
   - Custom SVG/CSS steaming espresso cup hero, problem breakdown, *How It Works*, live **Emily AI Barista** showcase, scroll-linked animations (`CoffeeZigzagStream` & `CoffeeScrollClock`), Supabase Auth gateway (`AuthGatewayCard`), Oat Milk / Daylight & Dark Roast Espresso / Night palettes (`next-themes`), and strict HTTP Security Headers / CSP in `next.config.ts`.
 
@@ -133,7 +133,7 @@ npm run start
 │   ├── barista/                 # Custom transparent Emily AI Barista mascot emblem
 │   ├── coffees/                 # 114 transparent PNGs (111 drinks + 3 defaults)
 │   └── covers/                  # 3 vertical 3:4 watercolor volume covers
-├── supabase/migrations/         # 001_init.sql - 005_single_admin.sql
+├── supabase/migrations/         # 001_init.sql - 006_admin_trusted.sql
 ├── proxy.ts                     # Next.js 16 Proxy session refresh & protected route redirects
 ├── next.config.ts               # Cache Components, devIndicators: false, Security Headers & CSP
 ├── .env.example                 # Environment variable template

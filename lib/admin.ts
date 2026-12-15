@@ -100,33 +100,11 @@ export const adminCleanupSchema = z.discriminatedUnion("action", [
   }),
 ]);
 
-export const adminDeleteSelfSchema = z.object({
-  confirmation: z
-    .string()
-    .trim()
-    .refine((val) => val === "DELETE ADMIN", {
-      message: 'Please type "DELETE ADMIN" to confirm permanent removal.',
-    }),
-});
-
 export const adminUuidSchema = z.string().uuid("Invalid user identifier.");
 
 /**
- * Checks via Supabase RPC whether the single-admin slot is unclaimed.
- */
-export async function fetchIsAdminSlotAvailable(): Promise<boolean> {
-  try {
-    const supabase = createClient();
-    const { data, error } = await supabase.rpc("is_admin_slot_available");
-    if (error) return false;
-    return data === true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Checks via Supabase RPC whether the currently authenticated user holds the admin slot.
+ * Checks via Supabase RPC whether the currently authenticated user holds the admin slot
+ * inside `public.admin_registry`. Never reads user_metadata or client flags.
  */
 export async function fetchIsCurrentUserAdmin(): Promise<boolean> {
   try {
@@ -134,34 +112,6 @@ export async function fetchIsCurrentUserAdmin(): Promise<boolean> {
     const { data, error } = await supabase.rpc("check_is_current_admin");
     if (error) return false;
     return data === true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * If the signed-in user opted into `requested_admin: true` during email-verified sign-up,
- * attempts to atomically claim the single-admin slot, clears the pending metadata flag,
- * and returns whether the current user is the active admin.
- */
-export async function resolveAdminStatusOnClient(): Promise<boolean> {
-  try {
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return false;
-
-    if (user.user_metadata?.requested_admin === true) {
-      await supabase.rpc("claim_admin_role");
-      await supabase.auth.updateUser({ data: { requested_admin: false } });
-    }
-
-    const { data: isAdmin, error } = await supabase.rpc(
-      "check_is_current_admin",
-    );
-    if (error) return false;
-    return isAdmin === true;
   } catch {
     return false;
   }

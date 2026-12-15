@@ -685,3 +685,15 @@ Update Stale UNRESOLVED Security Audit Rows in README.md & docs/SECURITY_AUDIT.m
    - Marked Authenticated UI Quota & Order E2E Flow as VERIFIED.
    - Updated Supabase Security Advisors — Auth Leaked Password Protection (auth_leaked_password_protection) from UNRESOLVED to FREE-TIER LIMITATION (ACCEPTED).
 ```
+
+
+
+## Part 44 — Security Review & Trusted Single-Admin Assignment (006_admin_trusted.sql)
+
+```text
+Security review of the single-admin feature (supabase/migrations/005_single_admin.sql, lib/admin.ts, lib/admin-server.ts, app/admin, app/api/admin, proxy.ts, AuthGatewayCard):
+1. Removed "Create Account as Admin", the requested_admin metadata/cookie flow, fetchIsAdminSlotAvailable, and resolveAdminStatusOnClient from AuthGatewayCard.tsx, app/auth/callback/route.ts, SidebarDrawer.tsx, lib/auth.ts, and lib/admin.ts so public signup can never offer or accept an admin request.
+2. Removed the self-delete / slot-reset path cleanly (deleted app/api/admin/self/route.ts, removed handleDeleteAdminSelf / Danger Zone UI from components/admin/AdminDashboardWorkspace.tsx, removed adminDeleteSelfSchema from lib/admin.ts).
+3. Authored supabase/migrations/006_admin_trusted.sql (without editing 005_single_admin.sql and without applying 006 remotely) to drop claim_admin_role(), is_admin_slot_available(), and admin_delete_self(), revoke all table/function privileges from anon/public, require auth.uid() membership inside public.admin_registry directly in every admin RPC, and explicitly block deleting any admin account inside admin_delete_user().
+4. Confirmed zero admin checks anywhere inspect user_metadata or browser-supplied values, documented TOTP MFA + optional aal2 enforcement, and verified anon and normal-user denial across admin RPCs and /api/admin/* routes using the publishable key.
+```

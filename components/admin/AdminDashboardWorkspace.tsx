@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
   Database,
   NotebookPen,
   ReceiptText,
@@ -80,9 +79,6 @@ export function AdminDashboardWorkspace({
     id: string;
     email: string;
   } | null>(null);
-  const [showSelfDelete, setShowSelfDelete] = useState(false);
-  const [selfConfirmText, setSelfConfirmText] = useState("");
-  const [deletingSelf, setDeletingSelf] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -239,32 +235,6 @@ export function AdminDashboardWorkspace({
       setErrorMessage("Network error while deleting user.");
     } finally {
       setBusyKey(null);
-    }
-  }
-
-  async function handleDeleteAdminSelf() {
-    if (deletingSelf) return;
-    setDeletingSelf(true);
-    setErrorMessage(null);
-
-    try {
-      const res = await fetch("/api/admin/self", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirmation: selfConfirmText }),
-      });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok) {
-        setErrorMessage(json.error ?? "Unable to delete admin account.");
-        setDeletingSelf(false);
-        return;
-      }
-
-      router.push("/");
-      router.refresh();
-    } catch {
-      setErrorMessage("Network error while deleting admin account.");
-      setDeletingSelf(false);
     }
   }
 
@@ -824,97 +794,6 @@ export function AdminDashboardWorkspace({
                 );
               })}
             </ul>
-          )}
-        </GlassCard>
-      </section>
-
-      {/* 4. Danger Zone: Delete Admin Account & Re-Open Slot */}
-      <section aria-labelledby="admin-danger-heading">
-        <GlassCard
-          padding="lg"
-          className="space-y-4 border-danger-border"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="max-w-2xl space-y-1.5">
-              <div className="flex items-center gap-2 text-danger">
-                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="text-xs font-semibold uppercase tracking-widest">
-                  Danger Zone
-                </span>
-              </div>
-              <h2
-                id="admin-danger-heading"
-                className="font-serif text-2xl font-semibold text-fg"
-              >
-                Delete Admin Account
-              </h2>
-              <p className="text-xs leading-relaxed text-fg-muted sm:text-sm">
-                Permanently removes your administrator account and personal
-                records, frees the single-admin database slot so a new admin can
-                register from the landing page, signs you out, and returns to{" "}
-                <span className="font-medium text-fg">/</span>.
-              </p>
-            </div>
-
-            {!showSelfDelete && (
-              <Button
-                type="button"
-                variant="glass"
-                size="sm"
-                onClick={() => setShowSelfDelete(true)}
-                className="border-danger-border text-danger hover:bg-danger-soft"
-              >
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                <span>Delete Admin Account</span>
-              </Button>
-            )}
-          </div>
-
-          {showSelfDelete && (
-            <div className="space-y-3 rounded-2xl border border-danger-border bg-danger-soft p-4">
-              <p className="text-xs font-medium leading-relaxed text-danger sm:text-sm">
-                Type <span className="font-mono font-bold">DELETE ADMIN</span>{" "}
-                below to permanently delete your admin user and re-open the
-                single-admin slot.
-              </p>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <input
-                  type="text"
-                  aria-label="Confirm DELETE ADMIN"
-                  value={selfConfirmText}
-                  onChange={(e) => setSelfConfirmText(e.target.value)}
-                  placeholder="DELETE ADMIN"
-                  className="min-h-11 flex-1 rounded-xl border border-danger-border bg-bg px-3.5 py-2 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="glass"
-                    size="sm"
-                    disabled={deletingSelf}
-                    onClick={() => {
-                      setShowSelfDelete(false);
-                      setSelfConfirmText("");
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    disabled={
-                      deletingSelf || selfConfirmText.trim() !== "DELETE ADMIN"
-                    }
-                    onClick={() => void handleDeleteAdminSelf()}
-                  >
-                    {deletingSelf
-                      ? "Deleting Admin..."
-                      : "Confirm Permanent Delete"}
-                  </Button>
-                </div>
-              </div>
-            </div>
           )}
         </GlassCard>
       </section>

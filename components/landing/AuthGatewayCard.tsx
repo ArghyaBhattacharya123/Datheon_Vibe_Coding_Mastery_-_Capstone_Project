@@ -2,14 +2,11 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, KeyRound, MailCheck, ShieldCheck } from "lucide-react";
+import { ArrowRight, KeyRound, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { GlassCard } from "@/components/ui/GlassCard";
-import {
-  fetchIsAdminSlotAvailable,
-  resolveAdminStatusOnClient,
-} from "@/lib/admin";
+import { fetchIsCurrentUserAdmin } from "@/lib/admin";
 import { signInSchema, signUpSchema } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/cn";
@@ -40,8 +37,6 @@ export function AuthGatewayCard() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [adminSlotAvailable, setAdminSlotAvailable] = useState(false);
-  const [claimAdmin, setClaimAdmin] = useState(false);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -57,20 +52,6 @@ export function AuthGatewayCard() {
       });
     }
   }, []);
-
-  useEffect(() => {
-    let active = true;
-    void fetchIsAdminSlotAvailable().then((available) => {
-      if (!active) return;
-      setAdminSlotAvailable(available);
-      if (!available) {
-        setClaimAdmin(false);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [mode]);
 
   function validateSingleField(field: AuthField, nextValues: AuthValues) {
     if (mode === "signin" && field === "name") return undefined;
@@ -119,9 +100,6 @@ export function AuthGatewayCard() {
     setErrors({});
     setAuthError(null);
     setConfirmationEmail(null);
-    if (nextMode === "signin") {
-      setClaimAdmin(false);
-    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -173,19 +151,10 @@ export function AuthGatewayCard() {
           return;
         }
 
-        const isAdmin = await resolveAdminStatusOnClient();
+        const isAdmin = await fetchIsCurrentUserAdmin();
         router.push(isAdmin ? "/admin" : "/explore");
         router.refresh();
         return;
-      }
-
-      const wantsAdminClaim = adminSlotAvailable && claimAdmin;
-      if (wantsAdminClaim) {
-        document.cookie =
-          "brewpath_pending_admin_claim=1; Path=/; Max-Age=3600; SameSite=Lax";
-      } else {
-        document.cookie =
-          "brewpath_pending_admin_claim=; Path=/; Max-Age=0; SameSite=Lax";
       }
 
       const { data, error } = await supabase.auth.signUp({
@@ -194,15 +163,12 @@ export function AuthGatewayCard() {
         options: {
           data: {
             full_name: values.name.trim(),
-            ...(wantsAdminClaim ? { requested_admin: true } : {}),
           },
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
 
       if (error) {
-        document.cookie =
-          "brewpath_pending_admin_claim=; Path=/; Max-Age=0; SameSite=Lax";
         setAuthError(
           error.message || "Unable to create your account right now.",
         );
@@ -211,15 +177,7 @@ export function AuthGatewayCard() {
       }
 
       if (data.session) {
-        document.cookie =
-          "brewpath_pending_admin_claim=; Path=/; Max-Age=0; SameSite=Lax";
-        const isAdmin = await resolveAdminStatusOnClient();
-        const stillOpen = await fetchIsAdminSlotAvailable();
-        setAdminSlotAvailable(stillOpen);
-        if (!stillOpen) {
-          setClaimAdmin(false);
-        }
-
+        const isAdmin = await fetchIsCurrentUserAdmin();
         router.push(isAdmin ? "/admin" : "/explore");
         router.refresh();
         return;
@@ -458,30 +416,6 @@ export function AuthGatewayCard() {
                     )}
                   </div>
                 </div>
-
-                {mode === "signup" && adminSlotAvailable && (
-                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-accent-border bg-accent-soft px-3.5 py-2.5 text-sm transition-colors hover:border-accent motion-reduce:transition-none">
-                    <input
-                      type="checkbox"
-                      checked={claimAdmin}
-                      onChange={(event) => setClaimAdmin(event.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5 font-medium text-fg">
-                        <ShieldCheck
-                          className="h-4 w-4 shrink-0 text-accent-text"
-                          aria-hidden="true"
-                        />
-                        <span>Create Account as Admin</span>
-                      </span>
-                      <span className="mt-0.5 block text-xs leading-relaxed text-fg-muted">
-                        Claim the single Brewpath administrator slot to manage
-                        registered accounts and database records.
-                      </span>
-                    </span>
-                  </label>
-                )}
 
                 <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <Button
