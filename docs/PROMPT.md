@@ -481,3 +481,26 @@ Prompt 6 — Upgrade /api/barista with Server-Side Gemini (@google/genai), Daily
    - Step 5: Logs only error type/code on fallback (zero user notes/prompts/keys) and persists final recommendation row (source: "gemini" | "rules") to Supabase recommendations.
 3. Updated components/menu/AiBaristaCard.tsx to display the Gemini Barista vs. Rules Barista badge, remaining daily AI picks, and safe fallback status note.
 ```
+
+
+
+## Part 29 — Task 2 Prompt 7: Security Headers & Content Security Policy (`next.config.ts`)
+
+```text
+Prompt 7 — Configure Security Headers & Content Security Policy (next.config.ts):
+1. Added async headers() in next.config.ts applying across all routes (source: "/:path*"):
+   - X-Frame-Options: DENY
+   - X-Content-Type-Options: nosniff
+   - Referrer-Policy: strict-origin-when-cross-origin
+   - Permissions-Policy: camera=(), microphone=(), geolocation=()
+   - Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+2. Configured compatible Content-Security-Policy:
+   - default-src 'self'
+   - script-src 'self' 'unsafe-inline' (plus 'unsafe-eval' in development only)
+   - style-src 'self' 'unsafe-inline'
+   - img-src 'self' data: blob:
+   - font-src 'self' data:
+   - connect-src 'self' https://xodomjmcricuwyegcdal.supabase.co wss://xodomjmcricuwyegcdal.supabase.co (plus localhost ws in dev)
+   - frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+3. Verified headers on HTTP responses and zero CSP violations or console errors across /, /explore, /journal, /cart, /order, and /orders in both Oat Milk and Dark Roast themes at 360px and 1440px.
+```
