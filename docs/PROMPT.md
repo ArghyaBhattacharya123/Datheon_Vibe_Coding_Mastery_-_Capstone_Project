@@ -452,3 +452,17 @@ Prompt 4 — Server-Validated Idempotent Mock Orders (/order, /cart, and /orders
    - Preserves brewpath_cart in localStorage for signed-out guests and prompts them to sign in at /#auth-gateway; clears cart upon signed-in checkout and displays server-returned order_code and total_amount with a direct link to /orders.
 3. Upgraded app/orders/page.tsx (with Suspense server auth check) and OrdersWorkspace.tsx to query supabase.from("mock_orders").select("id, order_code, items, total_amount, status, created_at").order("created_at", { ascending: false }), rendering each order's code, status, timestamp, itemized customizations, server total, and a Reorder button that restores items into brewpath_cart and navigates to /cart.
 ```
+
+
+
+## Part 27 — Task 2 Prompt 5: Deterministic Rules-Based AI Barista (`/api/barista` + `AiBaristaCard`)
+
+```text
+Prompt 5 — Build Deterministic Rules-Based AI Barista (lib/barista-rules.ts + Interactive UI on /explore):
+1. Created lib/barista-rules.ts with strict BaristaPreferences types, Zod schema (sanitizing control characters and clamping notes to 300 chars), and recommendWithRules():
+   - Non-negotiable Alcohol Opt-In Gate: excludes 100% of category === "alcoholic" drinks unless both includeAlcohol === true AND confirmedLegalAge === true.
+   - Non-negotiable Allergen Exclusion: inspects structured allergens, dietaryNotes, ingredients, and milk so Dairy-Free, Egg-Free, Nut-Free, and Soy-Free exclude any drink that contains or may contain that allergen.
+   - Deterministic Scoring & Safe Fallback: ranks safe candidates by temperature, caffeine level, mood keyword profile, and taste notes, relaxing mood/temperature preference only if needed and never relaxing safety gates.
+2. Created app/api/barista/route.ts validating JSON with Zod, calling recommendWithRules(), and persisting recommendations with source: "rules" when authenticated via lib/supabase/server.ts.
+3. Built components/menu/AiBaristaCard.tsx on app/explore/page.tsx with mood pills, temperature/caffeine toggles, Dairy/Egg/Nut/Soy exclusion chips, explicit 18+ alcohol opt-in + confirmation checkbox, 300-char taste note field, <CoffeeVisual/> result card, "Order This Match", "Add to Cart", "Save to Journal", and 2 safe runner-up pills.
+```

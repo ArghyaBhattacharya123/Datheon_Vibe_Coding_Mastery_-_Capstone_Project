@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { AiBaristaTeaser } from "@/components/landing/AiBaristaTeaser";
+import { AiBaristaCard } from "@/components/menu/AiBaristaCard";
 import { Footer } from "@/components/landing/Footer";
 import { CoffeeBook } from "@/components/menu/CoffeeBook";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -25,7 +25,7 @@ export default function ExplorePage() {
         >
           <CoffeeBook />
         </Suspense>
-        <AiBaristaTeaser showOrderCta />
+        <AiBaristaCard />
       </main>
       <Footer />
     </>
