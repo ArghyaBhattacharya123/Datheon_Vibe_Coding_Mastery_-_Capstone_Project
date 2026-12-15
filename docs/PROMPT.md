@@ -673,3 +673,15 @@ Show Only the Clicked Volume's Hardcover Cover Reveal & Opening Animation (compo
 1. Removed the outgoing volume closing animation so clicking Hot & Warm, Cold & Iced, or Alcoholic immediately switches active volume state (chapter tab pill, sub-category chips, and Page 1–2 spread underneath) and displays ONLY the clicked volume's hardcover over the stage.
 2. Configured the clicked volume hardcover to start at full opacity (opacity: 1, rotateY(0deg)) with a smooth 240ms settle-in (scale: 0.96 -> 1, y: 8 -> 0, cubic-bezier(0.22, 1, 0.36, 1)), hold briefly for 180ms so the user clearly reads the new cover, and swing open smoothly from the left spine (rotateY(0deg) -> rotateY(-105deg) + smooth fade-out over 500ms, backfaceVisibility: "hidden").
 ```
+
+
+
+## Part 43 — Update Security Audit Status Across README & docs/SECURITY_AUDIT.md
+
+```text
+Update Stale UNRESOLVED Security Audit Rows in README.md & docs/SECURITY_AUDIT.md:
+1. Updated docs/SECURITY_AUDIT.md and added a Security Audit Summary table to README.md reflecting the current verified production state on https://brewpath.vercel.app/:
+   - Marked Cross-user runtime isolation (User A vs. User B & Singleton Admin RLS) as VERIFIED.
+   - Marked Authenticated UI Quota & Order E2E Flow as VERIFIED.
+   - Updated Supabase Security Advisors — Auth Leaked Password Protection (auth_leaked_password_protection) from UNRESOLVED to FREE-TIER LIMITATION (ACCEPTED).
+```

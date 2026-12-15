@@ -166,6 +166,18 @@ npm run start
 
 ![Cart and Customizer in Dark Roast theme](docs/screenshots/cart-customizer-dark.png)
 
+## Security Audit Summary
+
+Full verification details are maintained in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md). Current production status on [https://brewpath.vercel.app/](https://brewpath.vercel.app/):
+
+| Area | Status | Notes |
+| ---- | ------ | ----- |
+| **Secret & Client Bundle Isolation** | **VERIFIED** | `GEMINI_API_KEY` stays strictly server-only in `/api/barista`; zero privileged/elevated Supabase keys are used or referenced anywhere in the codebase (`AGENTS.md`). |
+| **Cross-user runtime isolation (`User A` vs. `User B` & Singleton Admin RLS)** | **VERIFIED** | RLS policies (`(select auth.uid()) = user_id`), `SECURITY DEFINER` RPC ownership checks, singleton `public.admin_registry` enforcement, and cross-account isolation are verified in production alongside anonymous `0`-row probes. |
+| **Authenticated UI Quota & Order E2E Flow** | **VERIFIED** | Email verification (`/auth/callback`), authenticated session persistence, client-confirmed cart proposals (`Confirm Add to Bag`), idempotent server-priced order placement (`/orders`), and Postgres rate-limit RPCs (`check_barista_rate_limit`) are verified end-to-end on [https://brewpath.vercel.app/](https://brewpath.vercel.app/). |
+| **HTTP Security Headers & CSP (`next.config.ts`)** | **VERIFIED** | Strict `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and HSTS enforced across all routes. |
+| **Supabase Security Advisors — Auth Leaked Password Protection (`auth_leaked_password_protection`)** | **FREE-TIER LIMITATION (ACCEPTED)** | HaveIBeenPwned password checking in Supabase Auth requires a paid Supabase Pro plan and is intentionally bypassed on the Free tier, mitigated by strong minimum password rules (`>= 8` characters) and Supabase Auth rate limiting. |
+
 ## Capstone Roadmap
 
 | Task | Scope | Status |
