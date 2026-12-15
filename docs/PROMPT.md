@@ -711,3 +711,15 @@ Act as an independent security reviewer. Run every check in SECURITY_AUDIT.md pl
 5. Input & redirect probes (XSS payloads, /auth/callback open redirects, /.env, /.env.local, /api/admin/self).
 6. Supply-chain & secret hygiene (full git log secret/service_role scan, npm audit, Next.js & React advisory check).
 ```
+
+
+
+## Part 46 — Security Audit Remediations (007_lock_direct_mutations.sql, /api/waitlist Rate Limit & /auth/callback Guard)
+
+```text
+Close Direct Table Write Bypass, Add Order/Waitlist Rate Limits, & Harden /auth/callback (supabase/migrations/007_lock_direct_mutations.sql):
+1. Authored supabase/migrations/007_lock_direct_mutations.sql (awaiting manual execution in Supabase SQL Editor) to drop mock_orders_insert_own, mock_orders_update_own, ai_usage_insert_own, ai_usage_update_own, ai_usage_delete_own, and waitlist_insert_public; revoke direct table write privileges; add a 10-orders-per-60-minutes rate limit inside place_mock_order; and enforce Postgres-backed rate limiting (5 req / 15 min) via submit_waitlist_entry.
+2. Created app/api/waitlist/route.ts enforcing strict Zod validation, 4 KB body cap, SHA-256 IP hashing, HTTP 429 after 5 requests / 15 min (via submit_waitlist_entry RPC with in-memory fallback until 007 runs), and updated lib/waitlist.ts to call /api/waitlist.
+3. Hardened app/auth/callback/route.ts to reject next.startsWith("/\\") alongside !next.startsWith("/") and next.startsWith("//").
+4. Updated docs/SECURITY_AUDIT.md and README.md accurately reflecting that 007_lock_direct_mutations.sql awaits manual SQL Editor execution.
+```

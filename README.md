@@ -86,6 +86,7 @@ npm run start
 │   ├── admin/page.tsx           # /admin single-admin management console (admin-protected)
 │   ├── api/admin/               # Server-verified admin overview, cleanup & user delete APIs
 │   ├── api/barista/route.ts     # 6-layer Emily AI Barista endpoint (rules, quota, Gemini, fallback)
+│   ├── api/waitlist/route.ts    # Rate-limited Tasting Club signup endpoint (5 req / 15 min)
 │   ├── auth/callback/route.ts   # Supabase PKCE email verification session exchange
 │   ├── cart/page.tsx            # /cart click-to-customize queue & server-priced checkout
 │   ├── explore/page.tsx         # /explore 3-volume Coffee Book & AI Barista workspace
@@ -133,7 +134,7 @@ npm run start
 │   ├── barista/                 # Custom transparent Emily AI Barista mascot emblem
 │   ├── coffees/                 # 114 transparent PNGs (111 drinks + 3 defaults)
 │   └── covers/                  # 3 vertical 3:4 watercolor volume covers
-├── supabase/migrations/         # 001_init.sql - 006_admin_trusted.sql
+├── supabase/migrations/         # 001_init.sql - 007_lock_direct_mutations.sql
 ├── proxy.ts                     # Next.js 16 Proxy session refresh & protected route redirects
 ├── next.config.ts               # Cache Components, devIndicators: false, Security Headers & CSP
 ├── .env.example                 # Environment variable template
@@ -174,10 +175,10 @@ Full verification details (including **PASS**, **FAIL**, **UNRESOLVED**, and **F
 | ---- | ------ | ----- |
 | **Secret, Git History & Supply-Chain Hygiene** | **PASS** | `GEMINI_API_KEY` is server-only in `/api/barista`; full `48`-commit git history scan found zero leaked keys or `service_role` code usage; `npm audit` reported `0` vulnerabilities across `491` dependencies (`next@16.5.1`, `react@19.3.1`). |
 | **Cross-User RLS Isolation (`brew_entries`, `mock_orders`, `recommendations`)** | **PASS** | Verified via rolled-back Postgres isolation test (`User B` sees/updates/deletes `0` rows of `User A`) and anonymous `0`-row REST probes. |
-| **Direct Client Writes (`mock_orders`, `ai_usage`)** | **FAIL (Remediation Pending)** | While `anon` is blocked (`401` / `0` rows), existing `{authenticated}` table policies in `001_init.sql` still permit signed-in direct `INSERT`/`UPDATE` on own `mock_orders` and `ai_usage` rows outside `place_mock_order` / `consume_ai_quota`. |
-| **Rate & Quota Limits** | **PARTIAL (`PASS` AI / `FAIL` Orders & Waitlist)** | `consume_ai_quota()` (`20/24h`) and `check_barista_rate_limit()` (`20/60s`) enforce exact ceilings; `place_mock_order` and `waitlist` currently lack rate limiting. |
+| **Direct Client Writes (`mock_orders`, `ai_usage`)** | **PENDING `007` SQL RUN (Fix Authored)** | `supabase/migrations/007_lock_direct_mutations.sql` (awaiting manual SQL Editor execution) drops direct `{authenticated}` write policies (`mock_orders_insert_own`, `mock_orders_update_own`, `ai_usage_insert_own`, `ai_usage_update_own`, `ai_usage_delete_own`) while keeping own-row `SELECT`. |
+| **Rate & Quota Limits** | **PASS (`AI` & `/api/waitlist`) / PENDING `007` SQL RUN (`Orders` & DB Waitlist Lock)** | `consume_ai_quota()` (`20/24h`), `check_barista_rate_limit()` (`20/60s`), and `/api/waitlist` (`5 req / 15 min`, HTTP `429` verified) are active; `007_lock_direct_mutations.sql` adds `10 orders/hour` inside `place_mock_order` and Postgres `submit_waitlist_entry` locking direct `waitlist` inserts once run manually. |
 | **Trusted Single-Admin (`006_admin_trusted.sql`) & `/api/admin/*`** | **PASS (`anon` HTTP + `authenticated` RPC) / UNRESOLVED (live non-admin cookie HTTP `403`)** | Dropped `claim_admin_role`, `is_admin_slot_available`, and `admin_delete_self` (`404`); `anon` HTTP & RPCs denied (`401`/`42501`); normal `authenticated` RPCs denied (`Forbidden`); live HTTP `403` with a confirmed non-admin cookie awaits manual non-admin browser test. |
-| **HTTP Security Headers, CSP, XSS & Sensitive Paths** | **PASS** | Strict CSP, HSTS, `X-Frame-Options: DENY`, `0` DOM XSS sinks, `/.env` / `/.env.local` / `/api/admin/self` return `404`; `/auth/callback` blocks `https://` and `//` open redirects (low-risk note on `/\` defense-in-depth). |
+| **HTTP Security Headers, CSP, XSS & Sensitive Paths** | **PASS** | Strict CSP, HSTS, `X-Frame-Options: DENY`, `0` DOM XSS sinks, `/.env` / `/.env.local` / `/api/admin/self` return `404`; `/auth/callback` blocks `https://`, `//`, and `/\` open redirects. |
 | **Post-`006` Headless Chrome UI & Live Signed-In E2E Flow** | **UNRESOLVED** | Not re-executed in the post-`006_admin_trusted.sql` audit pass. |
 | **Supabase Auth Leaked Password Protection (`auth_leaked_password_protection`)** | **FREE-TIER LIMITATION (ACCEPTED)** | HaveIBeenPwned password checking requires Supabase Pro; mitigated by `>= 8` char minimum password rules and Supabase Auth rate limiting. |
 

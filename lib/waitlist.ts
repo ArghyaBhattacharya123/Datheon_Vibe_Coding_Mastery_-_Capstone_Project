@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/client";
 
 export const waitlistSchema = z.object({
   name: z
@@ -27,37 +26,37 @@ export interface WaitlistResult {
 }
 
 /**
- * Inserts a Tasting Club waitlist signup directly into Supabase without `.select()`.
- * Treats Postgres unique violation (`23505`) as a friendly already-subscribed success state.
+ * Submits a Tasting Club waitlist signup through the rate-limited `/api/waitlist` endpoint.
  */
 export async function submitWaitlistSignup(
-  payload: Omit<WaitlistPayload, "consent">
+  payload: Omit<WaitlistPayload, "consent">,
 ): Promise<WaitlistResult> {
-  const supabase = createClient();
+  try {
+    const response = await fetch("/api/waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: payload.name.trim(),
+        email: payload.email.trim().toLowerCase(),
+        ...(payload.mood ? { mood: payload.mood } : {}),
+      }),
+    });
 
-  const { error } = await supabase.from("waitlist").insert({
-    name: payload.name.trim(),
-    email: payload.email.trim().toLowerCase(),
-    mood: payload.mood ?? null,
-  });
-
-  if (error) {
-    if (error.code === "23505") {
-      return {
-        ok: true,
-        alreadySubscribed: true,
-        message: "You're already on the list!",
-      };
-    }
-
+    const data = (await response.json()) as WaitlistResult;
+    return {
+      ok: Boolean(data?.ok),
+      alreadySubscribed: Boolean(data?.alreadySubscribed),
+      message:
+        data?.message ||
+        (response.ok
+          ? "Welcome to the Tasting Club! You're on the list."
+          : "Unable to join the waitlist right now. Please try again shortly."),
+    };
+  } catch {
     return {
       ok: false,
-      message: "Unable to join the waitlist right now. Please try again shortly.",
+      message:
+        "Unable to join the waitlist right now. Please try again shortly.",
     };
   }
-
-  return {
-    ok: true,
-    message: "Welcome to the Tasting Club! You're on the list.",
-  };
 }
