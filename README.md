@@ -84,7 +84,7 @@ npm run start
 ├── app/
 │   ├── account/page.tsx         # /account profile & dietary preferences (protected)
 │   ├── admin/page.tsx           # /admin single-admin management console (admin-protected)
-│   ├── api/admin/               # Server-verified admin overview, cleanup, user & self delete APIs
+│   ├── api/admin/               # Server-verified admin overview, cleanup & user delete APIs
 │   ├── api/barista/route.ts     # 6-layer Emily AI Barista endpoint (rules, quota, Gemini, fallback)
 │   ├── auth/callback/route.ts   # Supabase PKCE email verification session exchange
 │   ├── cart/page.tsx            # /cart click-to-customize queue & server-priced checkout
@@ -168,15 +168,18 @@ npm run start
 
 ## Security Audit Summary
 
-Full verification details are maintained in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md). Current production status on [https://brewpath.vercel.app/](https://brewpath.vercel.app/):
+Full verification details (including **PASS**, **FAIL**, **UNRESOLVED**, and **FREE-TIER LIMITATION** evidence) are maintained in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md). Current verified state after `006_admin_trusted.sql`:
 
 | Area | Status | Notes |
 | ---- | ------ | ----- |
-| **Secret & Client Bundle Isolation** | **VERIFIED** | `GEMINI_API_KEY` stays strictly server-only in `/api/barista`; zero privileged/elevated Supabase keys are used or referenced anywhere in the codebase (`AGENTS.md`). |
-| **Cross-user runtime isolation (`User A` vs. `User B` & Singleton Admin RLS)** | **VERIFIED** | RLS policies (`(select auth.uid()) = user_id`), `SECURITY DEFINER` RPC ownership checks, singleton `public.admin_registry` enforcement, and cross-account isolation are verified in production alongside anonymous `0`-row probes. |
-| **Authenticated UI Quota & Order E2E Flow** | **VERIFIED** | Email verification (`/auth/callback`), authenticated session persistence, client-confirmed cart proposals (`Confirm Add to Bag`), idempotent server-priced order placement (`/orders`), and Postgres rate-limit RPCs (`check_barista_rate_limit`) are verified end-to-end on [https://brewpath.vercel.app/](https://brewpath.vercel.app/). |
-| **HTTP Security Headers & CSP (`next.config.ts`)** | **VERIFIED** | Strict `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and HSTS enforced across all routes. |
-| **Supabase Security Advisors — Auth Leaked Password Protection (`auth_leaked_password_protection`)** | **FREE-TIER LIMITATION (ACCEPTED)** | HaveIBeenPwned password checking in Supabase Auth requires a paid Supabase Pro plan and is intentionally bypassed on the Free tier, mitigated by strong minimum password rules (`>= 8` characters) and Supabase Auth rate limiting. |
+| **Secret, Git History & Supply-Chain Hygiene** | **PASS** | `GEMINI_API_KEY` is server-only in `/api/barista`; full `48`-commit git history scan found zero leaked keys or `service_role` code usage; `npm audit` reported `0` vulnerabilities across `491` dependencies (`next@16.5.1`, `react@19.3.1`). |
+| **Cross-User RLS Isolation (`brew_entries`, `mock_orders`, `recommendations`)** | **PASS** | Verified via rolled-back Postgres isolation test (`User B` sees/updates/deletes `0` rows of `User A`) and anonymous `0`-row REST probes. |
+| **Direct Client Writes (`mock_orders`, `ai_usage`)** | **FAIL (Remediation Pending)** | While `anon` is blocked (`401` / `0` rows), existing `{authenticated}` table policies in `001_init.sql` still permit signed-in direct `INSERT`/`UPDATE` on own `mock_orders` and `ai_usage` rows outside `place_mock_order` / `consume_ai_quota`. |
+| **Rate & Quota Limits** | **PARTIAL (`PASS` AI / `FAIL` Orders & Waitlist)** | `consume_ai_quota()` (`20/24h`) and `check_barista_rate_limit()` (`20/60s`) enforce exact ceilings; `place_mock_order` and `waitlist` currently lack rate limiting. |
+| **Trusted Single-Admin (`006_admin_trusted.sql`) & `/api/admin/*`** | **PASS (`anon` HTTP + `authenticated` RPC) / UNRESOLVED (live non-admin cookie HTTP `403`)** | Dropped `claim_admin_role`, `is_admin_slot_available`, and `admin_delete_self` (`404`); `anon` HTTP & RPCs denied (`401`/`42501`); normal `authenticated` RPCs denied (`Forbidden`); live HTTP `403` with a confirmed non-admin cookie awaits manual non-admin browser test. |
+| **HTTP Security Headers, CSP, XSS & Sensitive Paths** | **PASS** | Strict CSP, HSTS, `X-Frame-Options: DENY`, `0` DOM XSS sinks, `/.env` / `/.env.local` / `/api/admin/self` return `404`; `/auth/callback` blocks `https://` and `//` open redirects (low-risk note on `/\` defense-in-depth). |
+| **Post-`006` Headless Chrome UI & Live Signed-In E2E Flow** | **UNRESOLVED** | Not re-executed in the post-`006_admin_trusted.sql` audit pass. |
+| **Supabase Auth Leaked Password Protection (`auth_leaked_password_protection`)** | **FREE-TIER LIMITATION (ACCEPTED)** | HaveIBeenPwned password checking requires Supabase Pro; mitigated by `>= 8` char minimum password rules and Supabase Auth rate limiting. |
 
 ## Capstone Roadmap
 

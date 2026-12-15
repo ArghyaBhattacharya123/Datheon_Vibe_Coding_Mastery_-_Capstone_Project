@@ -697,3 +697,17 @@ Security review of the single-admin feature (supabase/migrations/005_single_admi
 3. Authored supabase/migrations/006_admin_trusted.sql (without editing 005_single_admin.sql and without applying 006 remotely) to drop claim_admin_role(), is_admin_slot_available(), and admin_delete_self(), revoke all table/function privileges from anon/public, require auth.uid() membership inside public.admin_registry directly in every admin RPC, and explicitly block deleting any admin account inside admin_delete_user().
 4. Confirmed zero admin checks anywhere inspect user_metadata or browser-supplied values, documented TOTP MFA + optional aal2 enforcement, and verified anon and normal-user denial across admin RPCs and /api/admin/* routes using the publishable key.
 ```
+
+
+
+## Part 45 — Independent Security Review & Honest Verification Audit (Post-006)
+
+```text
+Act as an independent security reviewer. Run every check in SECURITY_AUDIT.md plus all items below against the live codebase and Supabase database (note: 006_admin_trusted.sql has now been applied in Supabase). Report every single check honestly as PASS, FAIL, or UNRESOLVED with exact command/HTTP/SQL evidence, then update SECURITY_AUDIT.md (and any summary table in README.md if out of sync) so nothing is marked VERIFIED without recorded runtime evidence:
+1. Cross-user isolation (two test accounts) across brew_entries, mock_orders, and recommendations.
+2. Direct writes & sensitive reads using only the publishable key (mock_orders tampered price insert/update; ai_usage and mock_orders_export direct select).
+3. Rate & quota limits triggering at boundary (order rate limit, waitlist rate limit, consume_ai_quota 20-request ceiling).
+4. Admin authorization attempts by both anon and a normal authenticated user against every admin RPC and /api/admin/* route, confirming 006_admin_trusted.sql dropped claim_admin_role, is_admin_slot_available, and admin_delete_self.
+5. Input & redirect probes (XSS payloads, /auth/callback open redirects, /.env, /.env.local, /api/admin/self).
+6. Supply-chain & secret hygiene (full git log secret/service_role scan, npm audit, Next.js & React advisory check).
+```
