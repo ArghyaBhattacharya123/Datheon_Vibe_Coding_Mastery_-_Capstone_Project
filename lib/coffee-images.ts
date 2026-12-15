@@ -60,6 +60,7 @@ export const AVAILABLE_COFFEE_IMAGES = new Set<string>([
   "iced-romano",
   "indian-filter-coffee",
   "kaffeost",
+  "kopi-alpukat",
   "kopi-gu-you",
   "kopi-tarik",
   "kopi-tubruk",
