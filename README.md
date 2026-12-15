@@ -1,34 +1,36 @@
 # Brewpath — Coffee Discovery & AI Barista
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-brewpath.vercel.app-c27a3d?style=for-the-badge)](https://brewpath.vercel.app/)
+
+**Live Demo:** [https://brewpath.vercel.app/](https://brewpath.vercel.app/)
+
 An interactive digital coffeehouse built for everyday coffee drinkers who usually order the same latte or cappuccino and want to discover espresso, filter, cold-extracted, and spirited coffee classics by mood, ingredients, and dietary profile—without feeling lost.
 
 ## Architecture Overview
 
 ```text
-Next.js 16 App Router + proxy.ts (CSP, Security Headers & Route Guard)
+Next.js 16 App Router (Vercel) + proxy.ts (CSP, Security Headers & Admin/User Route Guards)
    ├── Server & Client Auth (@supabase/ssr + Supabase Auth Email/Password + /auth/callback)
-   ├── Postgres + RLS + Realtime (waitlist, brew_entries, recommendations, mock_orders, ai_usage)
-   ├── Deterministic Safety Engine (lib/barista-rules.ts — alcohol & allergen gates first)
-   └── Server-Side Gemini AI Barista (/api/barista + @google/genai + consume_ai_quota fallback)
+   ├── Postgres + RLS + Realtime (waitlist, brew_entries, recommendations, mock_orders, ai_usage, admin_registry, barista_rate_limits)
+   ├── 6-Layer Emily AI Barista (/api/barista: Zod + PG Rate Limit -> Typo NLP -> Bag Proposal -> Intent Gate + Rules -> @google/genai + Quota)
+   └── Single-Admin Console (/admin & /api/admin/* via authenticated SECURITY DEFINER RPCs)
 ```
 
 ## Key Features Implemented
 
-- **`/` — Storytelling Landing, Scroll Motion & Supabase Auth Gateway:**
-  - Editorial hero with custom SVG/CSS steaming espresso cup, problem breakdown, 3-step *How It Works*, live **Emily AI Barista** showcase & 4 direct feature links (`/explore`, `/explore#ai-barista`, `/journal`, `/order`), scroll-linked animations (`CoffeeZigzagStream` & `CoffeeScrollClock`), and live **Supabase Email + Password Auth** (`AuthGatewayCard` with Zod min 8-character password validation and email confirmation flow via `/auth/callback`).
-- **`/explore` — 3-Volume Interactive Coffee Book (111 Drinks) + Live AI Barista:**
-  - Three physical hardcover volumes (**Volume I · Hot & Warm (48)**, **Volume II · Cold & Iced (29)**, **Volume III · Alcoholic · 18+ (34)**) with custom watercolor cover illustrations, 3D cover-swing transitions, and `111/111` custom transparent PNG illustrations (`<CoffeeVisual />`).
-  - Tap-to-flip tasting cards with specs (`Ratio`, `Roast`, `Caffeine`, `Origin`), itemized `ingredients`, highlighted `dietaryNotes`, `customizable` options, live **`Add to Cart` $\leftrightarrow$ `[ − qty + ]`** steppers, **Order This Drink ->**, and one-tap **Save to Journal**.
-  - **Safety-First AI Barista (`AiBaristaCard` + `/api/barista`):** Applies deterministic alcohol (`18+` opt-in + confirmation) and allergen (`Dairy-Free`, `Egg-Free`, `Nut-Free`, `Soy-Free`) safety filters first via `lib/barista-rules.ts`, checks atomic Supabase `consume_ai_quota` (`20/24h` rolling limit), constrains `@google/genai` to safe candidates, and automatically falls back to `Rules Barista` on guest mode, quota exhaustion, timeouts, or unsafe outputs.
-- **`/journal` — Real-Time Personal Brew Journal (Protected):**
-  - Full CRUD on Supabase `brew_entries` isolated by RLS (`(select auth.uid()) = user_id`), live cross-tab `supabase_realtime` sync deduplicated by `id`, `1–5` star rating selector, and tasting notes.
-- **`/cart`, `/order` & `/orders` — Server-Validated Idempotent Mock Orders:**
-  - Guest-friendly `brewpath_cart` (`localStorage`) preserved across sign-in, click-to-customize drawers (`Size`, `Milk`, `Sweetness`, `Temperature`, `Barista Note`), and idempotent server-priced checkout via Supabase RPC `place_mock_order` (verifying `order_code` & `total_amount` strictly in SQL).
-  - `/orders` queries authenticated user history from `mock_orders` with one-tap **Reorder** back into `/cart`.
-- **Security & Dual Themes:**
-  - `proxy.ts` refreshes auth claims via `getClaims()` and redirects unauthenticated visitors from `/journal`, `/account`, and `/orders` back to `/`.
-  - `next.config.ts` enforces strict CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`.
-  - Oat Milk / Daylight and Dark Roast Espresso / Night palettes via `next-themes`, `SkyBackground`, and `SunToggle`.
+- **111-Drink Interactive 3-Volume Coffee Book (`/explore`):**
+  - Three physical hardcover volumes (**Hot & Warm (48)**, **Cold & Iced (29)**, **Alcoholic · 18+ (34)**) with custom watercolor covers (`volume-hot.png`, `volume-cold.png`, `volume-alcoholic.png`), 3D cover-swing transitions, tactile page flips, instant cross-route search, flavor/mood discovery, and `111/111` custom transparent PNG illustrations (`<CoffeeVisual />`).
+  - Tap-to-flip tasting cards with specs (`Ratio`, `Roast`, `Caffeine`, `Origin`), itemized `ingredients`, highlighted `dietaryNotes`, `customizable` options, live **`Add to Cart` ↔ `[ − qty + ]`** steppers, **Order This Drink ->**, and one-tap **Save to Journal**.
+- **Emily AI Barista (`/explore#ai-barista` & `/api/barista`):**
+  - **6-layer conversational hospitality pipeline** featuring Postgres-backed rate limiting, zero-dependency typo-tolerant catalog lookup (`"espreso"` → `"Espresso"`), deterministic allergen (`Dairy-Free`, `Egg-Free`, `Nut-Free`, `Soy-Free`) & `18+` safety gates, Layer 3 coffee-scope deflection, client-confirmed cart proposals (`Confirm Add to Bag`), and constrained `@google/genai` personalization gated behind atomic `consume_ai_quota` (`20/24h`) with automatic `Rules` fallback.
+- **Real-Time Brew Journal & Idempotent Cart/Orders (`/journal`, `/cart`, `/order`, `/orders`):**
+  - Full CRUD on Supabase `brew_entries` isolated by strict RLS (`(select auth.uid()) = user_id`) with live cross-tab `supabase_realtime` sync deduplicated by `id` and `1–5` star ratings.
+  - Guest-friendly `brewpath_cart` preserved across sign-in, interactive customizer drawers (`Size`, `Milk`, `Sweetness`, `Temperature`, `Barista Note`), server-priced idempotent checkout via Supabase RPC `place_mock_order`, and `/orders` history with one-tap **Reorder**.
+- **Single-Admin Management Console (`/admin` & `/api/admin/*`):**
+  - Database-enforced singleton admin registration via `public.admin_registry` (`singleton_key boolean primary key default true check (singleton_key = true)`), dynamically exposing **Create Account as Admin** during signup only when unclaimed and preserving `requested_admin` across email confirmation.
+  - Protected in `proxy.ts`, server components (`app/admin/page.tsx`), API routes, and Postgres `SECURITY DEFINER` RPCs—providing database overview metrics, single/bulk history cleanup (`Orders`, `Brew Journal`, `AI Picks`, `Waitlist`), non-admin user deletion with cascade, and admin self-delete slot reset.
+- **Storytelling Landing, Dual Themes & Security (`/`):**
+  - Custom SVG/CSS steaming espresso cup hero, problem breakdown, *How It Works*, live **Emily AI Barista** showcase, scroll-linked animations (`CoffeeZigzagStream` & `CoffeeScrollClock`), Supabase Auth gateway (`AuthGatewayCard`), Oat Milk / Daylight & Dark Roast Espresso / Night palettes (`next-themes`), and strict HTTP Security Headers / CSP in `next.config.ts`.
 
 ## Tech Stack
 
@@ -81,7 +83,9 @@ npm run start
 ```text
 ├── app/
 │   ├── account/page.tsx         # /account profile & dietary preferences (protected)
-│   ├── api/barista/route.ts     # Server-side AI Barista (rules filter + quota + Gemini + fallback)
+│   ├── admin/page.tsx           # /admin single-admin management console (admin-protected)
+│   ├── api/admin/               # Server-verified admin overview, cleanup, user & self delete APIs
+│   ├── api/barista/route.ts     # 6-layer Emily AI Barista endpoint (rules, quota, Gemini, fallback)
 │   ├── auth/callback/route.ts   # Supabase PKCE email verification session exchange
 │   ├── cart/page.tsx            # /cart click-to-customize queue & server-priced checkout
 │   ├── explore/page.tsx         # /explore 3-volume Coffee Book & AI Barista workspace
@@ -95,6 +99,7 @@ npm run start
 │   └── page.tsx                 # / landing story, scroll motion & Supabase auth gateway
 ├── components/
 │   ├── account/                 # AccountWorkspace
+│   ├── admin/                   # AdminDashboardWorkspace
 │   ├── cart/                    # CartWorkspace
 │   ├── journal/                 # BrewJournalWorkspace (realtime CRUD)
 │   ├── landing/                 # Navbar, SidebarDrawer, HeroSection, ScrollMotion, AuthGatewayCard, Footer
@@ -112,6 +117,7 @@ npm run start
 ├── lib/
 │   ├── supabase/                # client.ts, server.ts, proxy.ts
 │   ├── barista/                 # Layered NLP pipeline (normalize, intent, cart-parser, pipeline)
+│   ├── admin.ts & admin-server.ts # Single-admin client RPC helpers & server verification guard
 │   ├── auth.ts                  # Zod auth schemas & Supabase useSupabaseUser / signOutUser
 │   ├── barista-rules.ts         # Deterministic alcohol/allergen filter & mood scorer
 │   ├── cart.ts                  # Reactive brewpath_cart store & UI price estimators
@@ -127,7 +133,7 @@ npm run start
 │   ├── barista/                 # Custom transparent Emily AI Barista mascot emblem
 │   ├── coffees/                 # 114 transparent PNGs (111 drinks + 3 defaults)
 │   └── covers/                  # 3 vertical 3:4 watercolor volume covers
-├── supabase/migrations/         # 001_init.sql - 004_barista_rate_limit.sql
+├── supabase/migrations/         # 001_init.sql - 005_single_admin.sql
 ├── proxy.ts                     # Next.js 16 Proxy session refresh & protected route redirects
 ├── next.config.ts               # Cache Components, devIndicators: false, Security Headers & CSP
 ├── .env.example                 # Environment variable template
@@ -167,4 +173,4 @@ npm run start
 | **Task 1** | Multi-page App Router UX, Oat Milk / Dark Roast theme system, 3-volume 3D Coffee Book (`111` drinks + custom PNG illustrations & covers), tap-to-flip cards, and live `- qty +` cart steppers | **Done** |
 | **Task 2** | Supabase SSR Auth + `/auth/callback`, `proxy.ts` protection, `waitlist`, real-time `/journal` (`brew_entries` + strict RLS), and idempotent server-priced `/order` & `/cart` via `place_mock_order` | **Done** |
 | **Task 3** | Deterministic safety-first rules barista (`lib/barista-rules.ts`) + server-side `@google/genai` (`/api/barista`), atomic `consume_ai_quota`, `recommendations` persistence, CSP/headers & [Security Audit](docs/SECURITY_AUDIT.md) | **Done** |
-| **Task 4** | Live Vercel deployment (`NEXT_PUBLIC_SITE_URL`, production redirect allowlist), telemetry & BI discovery analytics | Ready for Deployment |
+| **Task 4** | Live Vercel deployment ([brewpath.vercel.app](https://brewpath.vercel.app/)), Supabase production redirect allowlist, Single-Admin `/admin` console & live QA verification | **Done** |

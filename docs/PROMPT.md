@@ -624,3 +624,18 @@ Fix Email-Confirmation Admin Claim Flow & Rename Sidebar Link to "Admin Dashboar
 2. Populated public.admin_registry via Supabase MCP for the existing confirmed initial account (8fc2e740-0c0d-4f94-beab-b5d1edb649fa / arghyapersonalhandel@gmail.com) so is_admin_slot_available() immediately returns false and "Create Account as Admin" is hidden until the admin deletes their account.
 3. Renamed the admin link in SidebarDrawer.tsx from "Admin Console" to "Admin Dashboard" (/admin), rendered strictly when check_is_current_admin() returns true.
 ```
+
+
+
+## Part 39 — Live Vercel Production Verification & README Update
+
+```text
+Verify Live Production Deployment (https://brewpath.vercel.app/) & Update README.md with Live Demo Link + Production Screenshots:
+1. Audited live https://brewpath.vercel.app/ and https://brewpath.vercel.app/explore in headless Chrome across 1440px desktop and 360px mobile in both Oat Milk and Dark Roast themes:
+   - Verified 0 console errors and 0 horizontal overflows across all checked viewports/themes.
+   - Verified HTTP 200 for all 3 watercolor volume covers (volume-hot.png, volume-cold.png, volume-alcoholic.png).
+   - Verified Emily Barista on live /explore cleanly deflects "write python code" at Layer 3 and converts "put 2 espreso and 3 ice coffe in my bag" into a Confirm Add to Bag cart proposal card.
+   - Verified https://brewpath.vercel.app/admin returns 307 redirecting unauthenticated visitors cleanly to /.
+2. Captured fresh 1440px production screenshots directly from https://brewpath.vercel.app/ into docs/screenshots/ (Landing Oat Milk & Dark Roast, 3-Volume Coffee Book + flipped Doppio details, Emily Barista Dark Cart Proposal & Light Discovery, Cart & Customizer Dark).
+3. Updated README.md with a Live Demo badge & clickable link (https://brewpath.vercel.app/), full production feature & architecture summary (111-Drink Coffee Book, 6-Layer Emily AI Barista, Real-Time Brew Journal & Orders, Single-Admin Console), updated screenshots, and marked Task 4 Done.
+```
