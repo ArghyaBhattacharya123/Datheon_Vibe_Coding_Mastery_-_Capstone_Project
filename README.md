@@ -169,14 +169,14 @@ npm run start
 
 ## Security Audit Summary
 
-Full verification details (including **PASS**, **FAIL**, **UNRESOLVED**, and **FREE-TIER LIMITATION** evidence) are maintained in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md). Current verified state after `006_admin_trusted.sql`:
+Full verification details (including **PASS**, **UNRESOLVED**, and **FREE-TIER LIMITATION** evidence) are maintained in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md). Current verified state after `007_lock_direct_mutations.sql`:
 
 | Area | Status | Notes |
 | ---- | ------ | ----- |
 | **Secret, Git History & Supply-Chain Hygiene** | **PASS** | `GEMINI_API_KEY` is server-only in `/api/barista`; full `48`-commit git history scan found zero leaked keys or `service_role` code usage; `npm audit` reported `0` vulnerabilities across `491` dependencies (`next@16.5.1`, `react@19.3.1`). |
 | **Cross-User RLS Isolation (`brew_entries`, `mock_orders`, `recommendations`)** | **PASS** | Verified via rolled-back Postgres isolation test (`User B` sees/updates/deletes `0` rows of `User A`) and anonymous `0`-row REST probes. |
-| **Direct Client Writes (`mock_orders`, `ai_usage`)** | **PENDING `007` SQL RUN (Fix Authored)** | `supabase/migrations/007_lock_direct_mutations.sql` (awaiting manual SQL Editor execution) drops direct `{authenticated}` write policies (`mock_orders_insert_own`, `mock_orders_update_own`, `ai_usage_insert_own`, `ai_usage_update_own`, `ai_usage_delete_own`) while keeping own-row `SELECT`. |
-| **Rate & Quota Limits** | **PASS (`AI` & `/api/waitlist`) / PENDING `007` SQL RUN (`Orders` & DB Waitlist Lock)** | `consume_ai_quota()` (`20/24h`), `check_barista_rate_limit()` (`20/60s`), and `/api/waitlist` (`5 req / 15 min`, HTTP `429` verified) are active; `007_lock_direct_mutations.sql` adds `10 orders/hour` inside `place_mock_order` and Postgres `submit_waitlist_entry` locking direct `waitlist` inserts once run manually. |
+| **Direct Client Writes (`mock_orders`, `ai_usage`, `waitlist`)** | **PASS** | `007_lock_direct_mutations.sql` applied & verified: direct `{authenticated}` write policies/privileges on `mock_orders` & `ai_usage` removed (`permission denied`), and direct `waitlist` inserts blocked (`401`/`42501`), while own-row `SELECT` remains intact. |
+| **Rate & Quota Limits** | **PASS** | Verified at live DB/HTTP boundaries: `consume_ai_quota()` (`20/24h`), `check_barista_rate_limit()` (`20/60s`), `place_mock_order()` (`10/60m`, preserving idempotent retries), and `/api/waitlist` + `submit_waitlist_entry()` (`5/15m`, HTTP `429`). |
 | **Trusted Single-Admin (`006_admin_trusted.sql`) & `/api/admin/*`** | **PASS (`anon` HTTP + `authenticated` RPC) / UNRESOLVED (live non-admin cookie HTTP `403`)** | Dropped `claim_admin_role`, `is_admin_slot_available`, and `admin_delete_self` (`404`); `anon` HTTP & RPCs denied (`401`/`42501`); normal `authenticated` RPCs denied (`Forbidden`); live HTTP `403` with a confirmed non-admin cookie awaits manual non-admin browser test. |
 | **HTTP Security Headers, CSP, XSS & Sensitive Paths** | **PASS** | Strict CSP, HSTS, `X-Frame-Options: DENY`, `0` DOM XSS sinks, `/.env` / `/.env.local` / `/api/admin/self` return `404`; `/auth/callback` blocks `https://`, `//`, and `/\` open redirects. |
 | **Post-`006` Headless Chrome UI & Live Signed-In E2E Flow** | **UNRESOLVED** | Not re-executed in the post-`006_admin_trusted.sql` audit pass. |

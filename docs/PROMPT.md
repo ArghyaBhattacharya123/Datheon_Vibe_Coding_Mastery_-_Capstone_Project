@@ -723,3 +723,15 @@ Close Direct Table Write Bypass, Add Order/Waitlist Rate Limits, & Harden /auth/
 3. Hardened app/auth/callback/route.ts to reject next.startsWith("/\\") alongside !next.startsWith("/") and next.startsWith("//").
 4. Updated docs/SECURITY_AUDIT.md and README.md accurately reflecting that 007_lock_direct_mutations.sql awaits manual SQL Editor execution.
 ```
+
+
+
+## Part 47 — Live Verification of Migration 007 & Audit Table Sync
+
+```text
+Executed live verification against Supabase after 007_lock_direct_mutations.sql was applied:
+1. Verified direct authenticated INSERT/UPDATE on mock_orders, INSERT/UPDATE/DELETE on ai_usage, and direct INSERT on waitlist are denied (42501 / permission denied) while own-row SELECT remains intact.
+2. Verified place_mock_order enforces max 10 new orders per 60 minutes while preserving idempotent retries at the limit, and fails on the 11th order.
+3. Verified direct anon POST /rest/v1/waitlist returns HTTP 401 (42501), submit_waitlist_entry enforces 5 requests / 15 minutes per IP hash, and live /api/waitlist returns HTTP 429 on request 6.
+4. Fixed the unescaped || Markdown pipe in the /auth/callback row of docs/SECURITY_AUDIT.md and updated all 3 rows + README.md Security Audit Summary to PASS.
+```
