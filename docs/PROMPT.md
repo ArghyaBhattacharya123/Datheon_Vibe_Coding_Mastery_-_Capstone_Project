@@ -552,3 +552,16 @@ Upgrade AI Barista to a Layered Conversational Chatbot (AiBaristaCard.tsx + /api
 6. Layer 5 (app/api/barista/route.ts & components/menu/AiBaristaCard.tsx):
    - Logs only { route, requestId, layer, tokens / errorType } without PII/messages/keys; UI renders warm greeting, safety pills, inline drink cards, and one-tap Confirm Add to Bag cards.
 ```
+
+
+
+## Part 33 — Emily Barista Mascot Emblem & Persona Rebrand
+
+```text
+Generate Emily Barista Mascot Avatar, Clean Outer Background & Rebrand Barista to "Emily":
+1. Generated 1:1 semi-realistic anime mascot emblem of Emily holding a layered iced coffee inside a concentric dark-brown circular coffee shop emblem on pure white background via image-generator, then flood-filled and anti-aliased the outer white background cleanly to transparent PNG at public/images/barista/emily-avatar.png (850x850, zero corner white box, preserving interior white shirt, foam, and thin white inner ring).
+2. Updated components/menu/AiBaristaCard.tsx:
+   - Replaced header sparkle badge with 48x48 circular Emily mascot portrait and updated header title to "Emily · Barista".
+   - Updated every assistant bubble label to "EMILY" with a 20x20 circular Emily avatar thumbnail and updated the initial welcome greeting to "Hi, I'm Emily, your Brewpath Barista! What would you like to have today? Tell me the flavors or mood you're craving, or ask me to prep drinks for your bag."
+3. Updated persona lines in lib/barista/intent.ts and systemInstruction in lib/barista/pipeline.ts consistently to Emily while keeping all 6 security/cost layers intact.
+```

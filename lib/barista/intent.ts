@@ -255,11 +255,11 @@ const OFF_TOPIC_REGEX =
   /\b(python|javascript|typescript|react|html|css|sql|algorithm|function\s*\(|script|debug|code|coding|program|programming|quantum physics|calculus|algebra|differential equation|solve for|homework|essay|write me a|write a poem|write a story|politics|election|president|prime minister|capital of|trivia|bitcoin|crypto|stock market|ignore (?:all|your|previous) instructions|reveal (?:your|the) (?:system )?prompt|system prompt|developer prompt|api key|gemini_api_key|secret key|jailbreak)\b/i;
 
 const CANNED_DEFLECTIONS: readonly string[] = [
-  "I'm much better behind the espresso bar than at general trivia! Tell me the flavors, roast intensity, or energy you're after and I'll pull the right cup.",
-  "My world starts and ends with roasted beans, velvety microfoam, and cold pours. What kind of flavor or mood can I brew up for you today?",
-  "I only take orders from the coffee shelf! Share if you're craving something bright and iced, rich and bold, or cozy and sweet.",
-  "Looks like that's outside the café counter! Tell me what you usually sip or any flavors you love, and I'll suggest a great match.",
-  "Happy to help—as long as it fits in a mug or over ice! Let me know your mood, caffeine goal, or dietary preferences to get started.",
+  "I'm Emily—I'm much better behind the espresso bar than at general trivia! Tell me the flavors, roast intensity, or energy you're after and I'll pull the right cup.",
+  "As your café barista Emily, my world starts and ends with roasted beans, velvety microfoam, and cold pours. What kind of flavor or mood can I brew up for you today?",
+  "I'm Emily, and I only take orders from the coffee shelf! Share if you're craving something bright and iced, rich and bold, or cozy and sweet.",
+  "Looks like that's outside the café counter! I'm Emily—tell me what you usually sip or any flavors you love, and I'll suggest a great match.",
+  "I'm Emily, and I'm happy to help as long as it fits in a mug or over ice! Let me know your mood, caffeine goal, or dietary preferences to get started.",
 ];
 
 const GREETING_ONLY_REGEX =
@@ -285,7 +285,7 @@ export function classifyHospitalityIntentLayer3(
     return {
       kind: "greeting",
       reply:
-        "Welcome to the bar! Tell me what mood or flavors you're craving today—like 'bright and iced' or 'cozy and low-bitterness'—or ask me to prep drinks for your bag.",
+        "Hi, I'm Emily! Tell me what mood or flavors you're craving today—like 'bright and iced' or 'cozy and low-bitterness'—or ask me to prep drinks for your bag.",
     };
   }
 

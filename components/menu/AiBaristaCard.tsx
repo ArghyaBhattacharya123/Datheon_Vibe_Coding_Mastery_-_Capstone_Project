@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   Check,
-  Coffee,
   Send,
   ShieldCheck,
   ShoppingBag,
@@ -51,7 +51,7 @@ const INITIAL_GREETING: ChatMessage = {
   id: "barista-welcome",
   role: "assistant",
   content:
-    "Welcome to Brewpath! What would you like to have today? Tell me the flavors or mood you're craving, or ask me to prep drinks for your bag.",
+    "Hi, I'm Emily, your Brewpath Barista! What would you like to have today? Tell me the flavors or mood you're craving, or ask me to prep drinks for your bag.",
 };
 
 export function AiBaristaCard() {
@@ -279,16 +279,23 @@ export function AiBaristaCard() {
         <div className="flex flex-col gap-4 border-b border-border bg-bg-elevated/70 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent-border bg-accent-soft text-accent-text">
-                <Sparkles className="h-5 w-5" aria-hidden="true" />
-              </span>
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-accent-border shadow-sm">
+                <Image
+                  src="/images/barista/emily-avatar.png"
+                  alt="Emily, Brewpath Barista"
+                  width={48}
+                  height={48}
+                  priority
+                  className="h-full w-full object-cover"
+                />
+              </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2
                     id="ai-barista-heading"
                     className="font-serif text-xl font-semibold tracking-tight text-fg sm:text-2xl"
                   >
-                    Brewpath Barista
+                    Emily · Barista
                   </h2>
                   <Chip
                     variant={activeSource === "gemini" ? "accent" : "outline"}
@@ -401,13 +408,20 @@ export function AiBaristaCard() {
                 >
                   {!isUser && (
                     <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-accent-text">
-                        <Coffee className="h-3 w-3" aria-hidden="true" />
-                        Barista
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-accent-text">
+                        <Image
+                          src="/images/barista/emily-avatar.png"
+                          alt=""
+                          width={20}
+                          height={20}
+                          aria-hidden="true"
+                          className="h-5 w-5 rounded-full object-cover ring-1 ring-accent-border"
+                        />
+                        EMILY
                       </span>
                       {msg.layer && (
                         <span className="text-[10px] font-medium text-fg-muted">
-                          · {msg.source === "gemini" ? "Gemini" : "Barista"}
+                          · {msg.source === "gemini" ? "Gemini" : "Rules"}
                         </span>
                       )}
                     </div>
@@ -606,7 +620,7 @@ export function AiBaristaCard() {
                   className="h-3.5 w-3.5 animate-pulse text-accent-text motion-reduce:animate-none"
                   aria-hidden="true"
                 />
-                <span>Barista is checking the roast shelf...</span>
+                <span>Emily is checking the roast shelf...</span>
               </div>
             </div>
           )}
@@ -628,7 +642,7 @@ export function AiBaristaCard() {
             className="flex items-center gap-2 sm:gap-3"
           >
             <label htmlFor="barista-chat-input" className="sr-only">
-              Message the Brewpath Barista
+              Message Emily, your Brewpath Barista
             </label>
             <input
               id="barista-chat-input"
@@ -637,7 +651,7 @@ export function AiBaristaCard() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={sending}
-              placeholder="Ask about a drink, describe your mood, or ask to prep your bag..."
+              placeholder="Ask Emily about a drink, describe your mood, or ask to prep your bag..."
               className="min-h-11 min-w-0 flex-1 rounded-full border border-border bg-bg px-4 py-2 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-60"
             />
             <Button
@@ -645,7 +659,7 @@ export function AiBaristaCard() {
               variant="primary"
               size="md"
               disabled={sending || input.trim().length === 0}
-              aria-label="Send message to Barista"
+              aria-label="Send message to Emily"
               className="shrink-0"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
