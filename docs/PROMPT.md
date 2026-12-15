@@ -385,3 +385,13 @@ Two Deliverables — Local-Only Master Context Handoff File (Git-Ignored) + Full
 2. Updated public README.md with current features, complete folder tree, updated 4-task capstone roadmap table, and theme screenshots.
 3. Verified via git check-ignore -v .local-workflow/MASTER_CONTEXT.md, npm run lint, and npm run build before committing and pushing only public files (.gitignore, README.md, docs/PROMPT.md) to origin/main.
 ```
+
+
+## Part 23 — Task 2 Setup: Environment Config, Production SQL Schema (`001_init.sql`) & Supabase Link
+
+```text
+Task 2 Setup — Configure .env.local, Create Database Schema (001_init.sql), and Link Supabase:
+1. Configured git-ignored .env.local and updated .env.example with placeholder keys (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, GEMINI_API_KEY, GEMINI_MODEL).
+2. Updated AGENTS.md to allow @supabase/supabase-js, @supabase/ssr, and @google/genai and strictly forbid using or referencing a Supabase service_role key anywhere.
+3. Initialized Supabase CLI and created supabase/migrations/001_init.sql with all 5 tables (waitlist, brew_entries with supabase_realtime, recommendations, mock_orders, ai_usage), strict RLS policies, mock_orders_export view (security_invoker = true), and SECURITY DEFINER RPCs (place_mock_order with 111-slug validation, server-side pricing & idempotency; consume_ai_quota with atomic 24h rolling 20-request cap).
+```
