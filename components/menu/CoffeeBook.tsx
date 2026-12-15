@@ -31,11 +31,13 @@ import {
   useCoffeeSearchQuery,
 } from "@/lib/search";
 
-const CLOSE_PHASE_MS = 340;
+const CLOSE_PHASE_MS = 360;
 const REDUCED_CLOSE_PHASE_MS = 140;
 const DECODE_CAP_MS = 450;
-const OPEN_PHASE_MS = 440;
-const REDUCED_OPEN_PHASE_MS = 180;
+const OPEN_HOLD_MS = 140;
+const OPEN_SWING_MS = 520;
+const OPEN_PHASE_MS = OPEN_HOLD_MS + OPEN_SWING_MS;
+const REDUCED_OPEN_PHASE_MS = 200;
 
 type VolumeSwitchPhase = "idle" | "closing" | "opening";
 
@@ -296,7 +298,8 @@ export function CoffeeBook() {
       const count = COFFEES.filter((c) => c.category === nextChapter).length;
 
       setDirection(nextDir);
-      setShowVolumeCover(false);
+      setVolumeSeq((prev) => prev + 1);
+      setShowVolumeCover(true);
       setSwitchPhase("closing");
 
       const closeDelay = new Promise<void>((resolve) => {
@@ -680,192 +683,136 @@ export function CoffeeBook() {
             data-switch-phase={switchPhase}
             className="book-stage-perspective relative h-[584px] overflow-hidden py-1 sm:h-[548px]"
           >
-            <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-              <motion.div
-                key={`${chapter}-${volumeSeq}`}
-                custom={direction}
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 0 }
-                    : {
-                        opacity: 0.88,
-                        scale: 0.96,
-                        x: direction > 0 ? 16 : -16,
-                      }
-                }
-                animate={
-                  switchPhase === "closing"
-                    ? prefersReducedMotion
-                      ? { opacity: 0 }
-                      : {
-                          opacity: 0,
-                          scale: 0.94,
-                          rotateY: direction > 0 ? -16 : 16,
-                          x: direction > 0 ? -24 : 24,
-                        }
-                    : prefersReducedMotion
-                      ? { opacity: 1 }
-                      : {
-                          opacity: 1,
-                          scale: 1,
-                          rotateY: 0,
-                          x: 0,
-                        }
-                }
-                exit={
-                  prefersReducedMotion
-                    ? { opacity: 0 }
-                    : {
-                        opacity: 0,
-                        scale: 0.94,
-                        pointerEvents: "none",
-                      }
-                }
-                transition={
-                  prefersReducedMotion
-                    ? { duration: 0.14 }
-                    : {
-                        duration: switchPhase === "closing" ? 0.34 : 0.38,
-                        ease: [0.22, 1, 0.36, 1],
-                      }
-                }
-                style={
-                  prefersReducedMotion
-                    ? { willChange: "opacity" }
-                    : {
-                        willChange: "transform, opacity",
-                        transformPerspective: 1600,
-                        transformStyle: "preserve-3d",
-                      }
-                }
-                className="relative"
-              >
-                <motion.div
-                  initial={
-                    showVolumeCover && volumeSeq > 0 && !prefersReducedMotion
-                      ? { opacity: 0 }
-                      : { opacity: 1 }
-                  }
-                  animate={{ opacity: 1 }}
-                  transition={
-                    showVolumeCover && volumeSeq > 0 && !prefersReducedMotion
-                      ? { delay: 0.16, duration: 0.26, ease: "easeOut" }
-                      : { duration: 0.16 }
-                  }
-                  className="book-perspective relative"
-                >
-                  {/* Subtle center spine on desktop 2-page spreads */}
-                  <div
-                    aria-hidden="true"
-                    className="book-spine-shadow pointer-events-none absolute inset-y-2 left-1/2 z-20 hidden w-4 -translate-x-1/2 md:block"
-                  />
+            <div className="relative">
+              <div className="book-perspective relative">
+                {/* Subtle center spine on desktop 2-page spreads */}
+                <div
+                  aria-hidden="true"
+                  className="book-spine-shadow pointer-events-none absolute inset-y-2 left-1/2 z-20 hidden w-4 -translate-x-1/2 md:block"
+                />
 
-                  <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-                    <motion.div
-                      key={spreadKey}
-                      custom={direction}
-                      initial={
-                        prefersReducedMotion
+                <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+                  <motion.div
+                    key={spreadKey}
+                    custom={direction}
+                    initial={
+                      switchPhase !== "idle"
+                        ? false
+                        : prefersReducedMotion
                           ? { opacity: 0 }
                           : {
                               opacity: 0.25,
                               rotateY: direction > 0 ? 16 : -16,
                             }
-                      }
-                      animate={
-                        prefersReducedMotion
-                          ? { opacity: 1 }
-                          : {
-                              opacity: 1,
-                              rotateY: 0,
-                            }
-                      }
-                      exit={
-                        prefersReducedMotion
+                    }
+                    animate={
+                      prefersReducedMotion
+                        ? { opacity: 1 }
+                        : {
+                            opacity: 1,
+                            rotateY: 0,
+                          }
+                    }
+                    exit={
+                      switchPhase !== "idle"
+                        ? { opacity: 1 }
+                        : prefersReducedMotion
                           ? { opacity: 0 }
                           : {
                               opacity: 0,
                               rotateY: direction > 0 ? -16 : 16,
                             }
-                      }
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0.16 }
-                          : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
-                      }
-                      style={
-                        prefersReducedMotion
-                          ? undefined
-                          : { transformPerspective: 1400 }
-                      }
-                      className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
-                    >
-                      {visibleDrinks.map((drink, offset) => (
-                        <CoffeeBookPageCard
-                          key={drink.slug}
-                          coffee={drink}
-                          pageNumber={spreadStart + offset + 1}
-                          isFlipped={Boolean(flippedSlugs[drink.slug])}
-                          onToggleFlip={handleToggleFlip}
-                        />
-                      ))}
-                    </motion.div>
-                  </AnimatePresence>
-                </motion.div>
-
-                {/* Tactile Volume Hardcover Front Cover */}
-                {showVolumeCover && volumeSeq > 0 && (
-                  <motion.div
-                    key={`cover-${chapter}-${volumeSeq}`}
-                    aria-hidden="true"
-                    data-volume-cover={chapter}
-                    initial={
-                      prefersReducedMotion
-                        ? { opacity: 1, scale: 1 }
-                        : { rotateY: 0, scale: 1, x: 0, opacity: 1 }
-                    }
-                    animate={
-                      prefersReducedMotion
-                        ? { opacity: 0, scale: 1.01 }
-                        : {
-                            rotateY: [0, 0, -82, -108],
-                            scale: [1, 1, 0.9, 0.84],
-                            x: [0, 0, -14, -26],
-                            opacity: [1, 1, 0.94, 0],
-                          }
                     }
                     transition={
-                      prefersReducedMotion
-                        ? { duration: 0.18, ease: "easeOut" }
-                        : {
-                            duration: 0.44,
-                            times: [0, 0.25, 0.82, 1],
-                            ease: [0.22, 1, 0.36, 1],
-                          }
+                      switchPhase !== "idle"
+                        ? { duration: 0 }
+                        : prefersReducedMotion
+                          ? { duration: 0.16 }
+                          : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
                     }
                     style={
                       prefersReducedMotion
-                        ? { willChange: "opacity" }
-                        : {
-                            willChange: "transform, opacity",
-                            transformOrigin: "left center",
-                            transformPerspective: 3600,
-                            backfaceVisibility: "hidden",
-                            WebkitBackfaceVisibility: "hidden",
-                          }
+                        ? undefined
+                        : { transformPerspective: 1400 }
                     }
-                    className={`volume-hardcover ${activeVolumeMeta.coverClass} pointer-events-none absolute inset-0 z-30 flex min-h-[576px] flex-col justify-between overflow-hidden rounded-2xl p-6 sm:min-h-[540px] sm:p-10`}
+                    className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
                   >
-                    <Image
-                      src={activeVolumeMeta.coverImage}
-                      alt=""
-                      fill
-                      unoptimized
-                      priority
-                      decoding="sync"
-                      sizes="(max-width: 768px) 92vw, 1024px"
-                      className={`pointer-events-none object-cover object-right-bottom ${activeVolumeMeta.objectPosClass}`}
-                    />
+                    {visibleDrinks.map((drink, offset) => (
+                      <CoffeeBookPageCard
+                        key={drink.slug}
+                        coffee={drink}
+                        pageNumber={spreadStart + offset + 1}
+                        isFlipped={Boolean(flippedSlugs[drink.slug])}
+                        onToggleFlip={handleToggleFlip}
+                      />
+                    ))}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Tactile Volume Hardcover Front Cover (Close outgoing cover -> Swap at 0deg -> Hold 140ms -> Swing open 520ms) */}
+              {showVolumeCover && switchPhase !== "idle" && (
+                <motion.div
+                  key={`cover-${switchPhase}-${chapter}-${volumeSeq}`}
+                  aria-hidden="true"
+                  data-volume-cover={chapter}
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: switchPhase === "closing" ? 0 : 1 }
+                      : switchPhase === "closing"
+                        ? { rotateY: -95, opacity: 0 }
+                        : { rotateY: 0, opacity: 1 }
+                  }
+                  animate={
+                    prefersReducedMotion
+                      ? { opacity: switchPhase === "closing" ? 1 : 0 }
+                      : switchPhase === "closing"
+                        ? { rotateY: 0, opacity: 1 }
+                        : {
+                            rotateY: [0, 0, -78, -105],
+                            opacity: [1, 1, 0.94, 0],
+                          }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? {
+                          duration: switchPhase === "closing" ? 0.14 : 0.2,
+                          ease: "easeOut",
+                        }
+                      : switchPhase === "closing"
+                        ? {
+                            duration: 0.36,
+                            ease: [0.22, 1, 0.36, 1],
+                          }
+                        : {
+                            duration: 0.66,
+                            times: [0, 0.21, 0.85, 1],
+                            ease: [0.22, 1, 0.36, 1],
+                          }
+                  }
+                  style={
+                    prefersReducedMotion
+                      ? { willChange: "opacity" }
+                      : {
+                          willChange: "transform, opacity",
+                          transformOrigin: "left center",
+                          transformPerspective: 2800,
+                          backfaceVisibility: "hidden",
+                          WebkitBackfaceVisibility: "hidden",
+                        }
+                  }
+                  className={`volume-hardcover ${activeVolumeMeta.coverClass} pointer-events-none absolute inset-0 z-30 flex min-h-[576px] flex-col justify-between overflow-hidden rounded-2xl p-6 sm:min-h-[540px] sm:p-10`}
+                >
+                  <Image
+                    src={activeVolumeMeta.coverImage}
+                    alt=""
+                    fill
+                    unoptimized
+                    priority
+                    decoding="sync"
+                    sizes="(max-width: 768px) 92vw, 1024px"
+                    className={`pointer-events-none object-cover object-right-bottom ${activeVolumeMeta.objectPosClass}`}
+                  />
                     <div
                       aria-hidden="true"
                       className="volume-art-scrim pointer-events-none absolute inset-0"
@@ -901,11 +848,10 @@ export function CoffeeBook() {
                     <div className="relative z-10 flex items-center justify-between pl-3 text-xs uppercase tracking-[0.18em] text-fg-muted">
                       <span>Brewpath Edition</span>
                       <span>Opening pages 1–{perSpread}...</span>
-                    </div>
-                  </motion.div>
-                )}
-              </motion.div>
-            </AnimatePresence>
+                  </div>
+                </motion.div>
+              )}
+            </div>
           </div>
         )}
 

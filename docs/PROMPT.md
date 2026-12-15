@@ -653,3 +653,13 @@ Fix Cold-Cache Book Switch Animation & Preload Cover + First-Spread Drink Artwor
 2. Implemented a deterministic 3-phase volume switch state machine (idle -> closing [340ms] + bounded cover/drink decode wait [450ms cap] -> requestAnimationFrame swap -> opening [440ms] with will-change: transform, opacity and cancellation tokens for rapid tab clicks).
 3. Configured Cache-Control: public, max-age=31536000, immutable for /images/coffees/*, /images/covers/*, and /images/barista/* in next.config.ts, resized/optimized all oversized coffee/barista PNGs losslessly (~3.37 MB saved) and compressed volume covers from ~1.5 MB to ~199–256 KB each while preserving crisp watercolor detail.
 ```
+
+
+
+## Part 41 — Smooth 3D Hardcover Close -> Cover Reveal -> Swing-Open Choreography
+
+```text
+Fix the Blank Dark Flash & Add Smooth 3D Hardcover Close/Open Animation on Volume Switch (components/menu/CoffeeBook.tsx):
+1. Removed the outer AnimatePresence fade-out wrapper during closing so outgoing open pages stay visible underneath while the outgoing volume hardcover folds smoothly shut from the left spine (transformOrigin: "left center", rotateY(-95deg) + opacity: 0 -> rotateY(0deg) + opacity: 1 over 360ms with cubic-bezier(0.22, 1, 0.36, 1)).
+2. Swaps seamlessly in requestAnimationFrame onto the pre-decoded incoming volume hardcover starting closed at rotateY(0deg) and opacity: 1 while the incoming spread sits ready beneath, holds the closed cover for a ~140ms tactile beat, and swings open cleanly from the left spine (rotateY(0deg) -> rotateY(-105deg) with backfaceVisibility: "hidden" and smooth fade-out over 520ms).
+```
