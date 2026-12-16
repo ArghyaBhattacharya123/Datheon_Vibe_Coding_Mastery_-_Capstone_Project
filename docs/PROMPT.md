@@ -746,3 +746,15 @@ Recorded final independent verification in docs/SECURITY_AUDIT.md and README.md:
 2. Verified app/api/barista/route.ts and app/api/waitlist/route.ts extract the first hop of x-forwarded-for (fallback x-real-ip) and SHA-256 hash it with publishable-key salt; confirmed https://brewpath.vercel.app/ serves the deployed d44de50 baseline.
 3. Executed headless Chrome CDP matrix on https://brewpath.vercel.app/ across / and /explore (1440px and 360px, Oat Milk & Dark Roast) plus /auth/callback?next=https://evil.com and ?next=/\evil.com with 0 console errors, 0 exceptions, and 0 horizontal overflow; updated browser verification row to PASS.
 ```
+
+
+
+## Part 49 — Individual Indian Rupee (₹) Drink Pricing & Modifiers (Frontend + 008 SQL RPC)
+
+```text
+Switch All 111 Drink Prices & Modifiers to Individual Indian Rupee (₹) Market Pricing (Frontend + Server SQL RPC):
+1. Added canonical `COFFEE_PRICE_INR_BY_SLUG` and required numeric `priceInr` across all 111 entries in `data/coffees.ts` (`getCoffeeBasePriceInr`).
+2. Updated `lib/orders.ts` and `lib/cart.ts` with `LARGE_SIZE_SURCHARGE_INR = 40`, `PLANT_MILK_SURCHARGE_INR = 50`, `formatInr()`, and per-slug INR pricing (`calculateMockPrice`, `calculateCartItemUnitPrice`).
+3. Replaced all USD `$` UI displays and hardcoded `(+$0.65)` strings across `components/cart/CartWorkspace.tsx`, `components/order/OrderGateway.tsx`, `components/orders/OrdersWorkspace.tsx`, and `components/admin/AdminDashboardWorkspace.tsx` with `formatInr()` (`₹`, whole-rupee formatting without redundant `.00`).
+4. Authored `supabase/migrations/008_inr_drink_pricing.sql` (awaiting manual SQL Editor execution) updating `place_mock_order()` to compute canonical server-side INR totals from the 111-drink table (`+₹40` Large, `+₹50` Oat/Almond/Soy) while preserving all security, advisory lock, 10 orders/60m rate limit, and idempotency rules from `007`.
+```

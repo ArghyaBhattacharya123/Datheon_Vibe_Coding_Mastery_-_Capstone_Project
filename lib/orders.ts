@@ -1,9 +1,16 @@
-import type { CoffeeCategory, CoffeeEntry } from "@/data/coffees";
+import {
+  getCoffeeBasePriceInr,
+  type CoffeeCategory,
+  type CoffeeEntry,
+} from "@/data/coffees";
 import { createClient } from "@/lib/supabase/client";
+
+export const LARGE_SIZE_SURCHARGE_INR = 40;
+export const PLANT_MILK_SURCHARGE_INR = 50;
 
 export const ORDER_SIZES = [
   { id: "Regular", label: "Regular", delta: 0 },
-  { id: "Large", label: "Large", delta: 0.75 },
+  { id: "Large", label: "Large", delta: LARGE_SIZE_SURCHARGE_INR },
 ] as const;
 
 export const ORDER_MILKS = ["Whole", "Oat", "Almond", "Soy", "None"] as const;
@@ -47,12 +54,6 @@ export interface SupabaseMockOrder {
   created_at: string;
 }
 
-const BASE_PRICE_BY_CATEGORY: Record<CoffeeCategory, number> = {
-  hot: 4.5,
-  cold: 5.0,
-  alcoholic: 11.5,
-};
-
 export function getDefaultTemperature(coffee: CoffeeEntry): OrderTemperature {
   return coffee.temperature === "cold" ? "Iced" : "Hot";
 }
@@ -62,20 +63,40 @@ export function getDefaultMilk(coffee: CoffeeEntry): OrderMilk {
   return "None";
 }
 
+export function getPlantMilkSurchargeInr(milk: OrderMilk): number {
+  return milk === "Oat" || milk === "Almond" || milk === "Soy"
+    ? PLANT_MILK_SURCHARGE_INR
+    : 0;
+}
+
+/**
+ * Formats an Indian Rupee amount cleanly (e.g. `₹140`, `₹1,120`, or `₹4.50` for fractional legacy values).
+ */
+export function formatInr(amount: number): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  const isWhole = Math.abs(safe - Math.round(safe)) < 0.005;
+  const formatted = isWhole
+    ? Math.round(safe).toLocaleString("en-IN")
+    : safe.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+  return `₹${formatted}`;
+}
+
 /**
  * Client-side estimate ONLY for live UI preview before checkout.
  * Authoritative order pricing is always computed server-side inside `place_mock_order`.
  */
 export function calculateMockPrice(
-  category: CoffeeCategory,
+  slug: string,
   size: OrderSize,
   milk: OrderMilk,
 ) {
-  const base = BASE_PRICE_BY_CATEGORY[category];
-  const sizeAdd = size === "Large" ? 0.75 : 0;
-  const milkAdd =
-    milk === "Oat" || milk === "Almond" || milk === "Soy" ? 0.65 : 0;
-  const total = Number((base + sizeAdd + milkAdd).toFixed(2));
+  const base = getCoffeeBasePriceInr(slug);
+  const sizeAdd = size === "Large" ? LARGE_SIZE_SURCHARGE_INR : 0;
+  const milkAdd = getPlantMilkSurchargeInr(milk);
+  const total = Math.round(base + sizeAdd + milkAdd);
   return { base, sizeAdd, milkAdd, total };
 }
 

@@ -21,6 +21,7 @@ import type {
   AdminCleanupScope,
   AdminDashboardData,
 } from "@/lib/admin";
+import { formatInr } from "@/lib/orders";
 
 type HistoryTab =
   | "mock_orders"
@@ -543,7 +544,7 @@ export function AdminDashboardWorkspace({
                           {order.user_email}
                         </span>
                         <span className="text-xs font-semibold tabular-nums text-fg">
-                          ${Number(order.total_amount).toFixed(2)}
+                          {formatInr(Number(order.total_amount))}
                         </span>
                       </div>
                       <p className="text-xs text-fg-muted">

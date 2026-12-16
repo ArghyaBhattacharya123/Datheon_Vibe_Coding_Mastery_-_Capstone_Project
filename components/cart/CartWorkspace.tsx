@@ -36,7 +36,9 @@ import {
   ORDER_SIZES,
   ORDER_SWEETNESS,
   ORDER_TEMPERATURES,
+  PLANT_MILK_SURCHARGE_INR,
   estimatePrepTime,
+  formatInr,
   placeSupabaseOrder,
   type OrderMilk,
   type SupabaseMockOrder,
@@ -192,7 +194,7 @@ export function CartWorkspace() {
                       {estimatePrepTime(line.category)}
                     </span>
                     <span className="tabular-nums">
-                      ${line.lineTotal.toFixed(2)}
+                      {formatInr(line.lineTotal)}
                     </span>
                   </div>
                 </li>
@@ -205,7 +207,7 @@ export function CartWorkspace() {
               Server-Verified Total
             </span>
             <span className="font-serif text-2xl font-semibold tabular-nums text-fg">
-              ${placedOrder.total_amount.toFixed(2)}
+              {formatInr(placedOrder.total_amount)}
             </span>
           </div>
 
@@ -296,7 +298,7 @@ export function CartWorkspace() {
           {cartItems.map((item) => {
             const isExpanded = expandedId === item.id;
             const unitPrice = calculateCartItemUnitPrice(item);
-            const lineTotal = (unitPrice * item.quantity).toFixed(2);
+            const lineTotal = formatInr(unitPrice * item.quantity);
             const chapterMeta = COFFEE_CHAPTERS.find(
               (c) => c.id === item.category,
             );
@@ -354,7 +356,7 @@ export function CartWorkspace() {
 
                     <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
                       <span className="font-serif text-lg font-semibold tabular-nums text-fg">
-                        ${lineTotal}
+                        {lineTotal}
                       </span>
                       <span className="inline-flex items-center gap-1 text-xs font-medium text-accent-text">
                         <SlidersHorizontal
@@ -448,7 +450,7 @@ export function CartWorkspace() {
                               }
                             >
                               {s.label}
-                              {s.delta > 0 ? ` (+$${s.delta.toFixed(2)})` : ""}
+                              {s.delta > 0 ? ` (+${formatInr(s.delta)})` : ""}
                             </Chip>
                           ))}
                         </div>
@@ -474,7 +476,7 @@ export function CartWorkspace() {
                             >
                               {m}
                               {m === "Oat" || m === "Almond" || m === "Soy"
-                                ? " (+$0.65)"
+                                ? ` (+${formatInr(PLANT_MILK_SURCHARGE_INR)})`
                                 : ""}
                             </Chip>
                           ))}
@@ -595,7 +597,7 @@ export function CartWorkspace() {
                     <span className="text-xs opacity-75">({item.size})</span>
                   </dt>
                   <dd className="shrink-0 font-medium tabular-nums text-fg">
-                    ${(unit * item.quantity).toFixed(2)}
+                    {formatInr(unit * item.quantity)}
                   </dd>
                 </div>
               );
@@ -607,7 +609,7 @@ export function CartWorkspace() {
               Estimated Subtotal ({totalCount} items)
             </span>
             <span className="font-serif text-2xl font-semibold tabular-nums text-fg">
-              ${subtotal.toFixed(2)}
+              {formatInr(subtotal)}
             </span>
           </div>
 

@@ -25,9 +25,11 @@ import {
   ORDER_SIZES,
   ORDER_SWEETNESS,
   ORDER_TEMPERATURES,
+  PLANT_MILK_SURCHARGE_INR,
   calculateMockPrice,
   estimatePrepTime,
   fetchSupabaseOrders,
+  formatInr,
   getDefaultMilk,
   getDefaultTemperature,
   placeSupabaseOrder,
@@ -114,8 +116,8 @@ function OrderGatewayContent({
   );
 
   const pricing = useMemo(
-    () => calculateMockPrice(selectedCoffee.category, size, milk),
-    [selectedCoffee.category, size, milk],
+    () => calculateMockPrice(selectedCoffee.slug, size, milk),
+    [selectedCoffee.slug, size, milk],
   );
 
   function rotateIdempotencyKey() {
@@ -275,7 +277,7 @@ function OrderGatewayContent({
                   Server-Verified Total
                 </dt>
                 <dd className="mt-1 font-serif text-xl font-semibold tabular-nums text-fg">
-                  ${confirmedOrder.total_amount.toFixed(2)}
+                  {formatInr(confirmedOrder.total_amount)}
                 </dd>
                 <dd className="mt-1 text-xs text-fg-muted">
                   {confirmedLine.baristaNote
@@ -372,7 +374,7 @@ function OrderGatewayContent({
                     }}
                   >
                     {option.label}
-                    {option.delta > 0 ? ` (+$${option.delta.toFixed(2)})` : ""}
+                    {option.delta > 0 ? ` (+${formatInr(option.delta)})` : ""}
                   </Chip>
                 ))}
               </div>
@@ -393,7 +395,7 @@ function OrderGatewayContent({
                   >
                     {option}
                     {option === "Oat" || option === "Almond" || option === "Soy"
-                      ? " (+$0.65)"
+                      ? ` (+${formatInr(PLANT_MILK_SURCHARGE_INR)})`
                       : ""}
                   </Chip>
                 ))}
@@ -526,24 +528,24 @@ function OrderGatewayContent({
               <div className="flex justify-between">
                 <dt className="text-fg-muted">Base drink</dt>
                 <dd className="font-medium tabular-nums text-fg">
-                  ${pricing.base.toFixed(2)}
+                  {formatInr(pricing.base)}
                 </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-fg-muted">Size ({size})</dt>
                 <dd className="font-medium tabular-nums text-fg">
-                  ${pricing.sizeAdd.toFixed(2)}
+                  {formatInr(pricing.sizeAdd)}
                 </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-fg-muted">Milk ({milk})</dt>
                 <dd className="font-medium tabular-nums text-fg">
-                  ${pricing.milkAdd.toFixed(2)}
+                  {formatInr(pricing.milkAdd)}
                 </dd>
               </div>
               <div className="mt-1 flex justify-between border-t border-border pt-2.5 text-base font-semibold text-fg">
                 <dt>Estimated total</dt>
-                <dd className="tabular-nums">${pricing.total.toFixed(2)}</dd>
+                <dd className="tabular-nums">{formatInr(pricing.total)}</dd>
               </div>
             </dl>
 
@@ -648,7 +650,7 @@ function OrderGatewayContent({
                       {item.order_code}
                     </span>
                     <span className="text-xs font-medium tabular-nums text-fg-muted">
-                      ${item.total_amount.toFixed(2)}
+                      {formatInr(item.total_amount)}
                     </span>
                   </div>
                   <p className="mt-1 font-serif text-lg font-semibold text-fg">

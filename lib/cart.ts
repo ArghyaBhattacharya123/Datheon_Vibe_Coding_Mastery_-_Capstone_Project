@@ -1,9 +1,15 @@
 import { useSyncExternalStore } from "react";
-import type { CoffeeCategory, CoffeeTemperature } from "@/data/coffees";
-import type {
-  OrderSize,
-  OrderSweetness,
-  OrderTemperature,
+import {
+  getCoffeeBasePriceInr,
+  type CoffeeCategory,
+  type CoffeeTemperature,
+} from "@/data/coffees";
+import {
+  getPlantMilkSurchargeInr,
+  LARGE_SIZE_SURCHARGE_INR,
+  type OrderSize,
+  type OrderSweetness,
+  type OrderTemperature,
 } from "@/lib/orders";
 
 export const CART_STORAGE_KEY = "brewpath_cart";
@@ -26,12 +32,6 @@ export interface CartItem {
   baristaNote: string;
 }
 
-const BASE_PRICE_BY_CATEGORY: Record<CoffeeCategory, number> = {
-  hot: 4.5,
-  cold: 5.0,
-  alcoholic: 11.5,
-};
-
 export function getDefaultCartMilk(category: CoffeeCategory, milkLabel?: string): CartMilk {
   if (category === "alcoholic") return "None";
   if (!milkLabel || milkLabel === "None") return "None";
@@ -39,13 +39,10 @@ export function getDefaultCartMilk(category: CoffeeCategory, milkLabel?: string)
 }
 
 export function calculateCartItemUnitPrice(item: CartItem): number {
-  const base = BASE_PRICE_BY_CATEGORY[item.category];
-  const sizeAdd = item.size === "Large" ? 0.75 : 0;
-  const milkAdd =
-    item.milk === "Oat" || item.milk === "Almond" || item.milk === "Soy"
-      ? 0.65
-      : 0;
-  return Number((base + sizeAdd + milkAdd).toFixed(2));
+  const base = getCoffeeBasePriceInr(item.slug);
+  const sizeAdd = item.size === "Large" ? LARGE_SIZE_SURCHARGE_INR : 0;
+  const milkAdd = getPlantMilkSurchargeInr(item.milk);
+  return Math.round(base + sizeAdd + milkAdd);
 }
 
 const EMPTY_CART: CartItem[] = [];

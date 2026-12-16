@@ -134,7 +134,7 @@ npm run start
 │   ├── barista/                 # Custom transparent Emily AI Barista mascot emblem
 │   ├── coffees/                 # 114 transparent PNGs (111 drinks + 3 defaults)
 │   └── covers/                  # 3 vertical 3:4 watercolor volume covers
-├── supabase/migrations/         # 001_init.sql - 007_lock_direct_mutations.sql
+├── supabase/migrations/         # 001_init.sql - 008_inr_drink_pricing.sql
 ├── proxy.ts                     # Next.js 16 Proxy session refresh & protected route redirects
 ├── next.config.ts               # Cache Components, devIndicators: false, Security Headers & CSP
 ├── .env.example                 # Environment variable template

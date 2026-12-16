@@ -26,6 +26,7 @@ export interface CoffeeEntry {
   body: CoffeeBody;
   milk: string;
   allergens: readonly CoffeeAllergen[];
+  priceInr: number;
   detailedDescription: string;
   ingredients: readonly string[];
   dietaryNotes: string;
@@ -65,7 +66,130 @@ export const COFFEE_CHAPTERS: readonly CoffeeChapter[] = [
   },
 ] as const;
 
-export const COFFEES: readonly CoffeeEntry[] = [
+export const COFFEE_PRICE_INR_BY_SLUG: Record<string, number> = {
+  // Hot & Warm (48)
+  espresso: 140,
+  doppio: 165,
+  ristretto: 145,
+  lungo: 155,
+  americano: 185,
+  "long-black": 190,
+  "filter-drip-coffee": 175,
+  "pour-over": 240,
+  "french-press": 220,
+  "moka-pot-coffee": 195,
+  aeropress: 230,
+  "siphon-coffee": 280,
+  "red-eye": 215,
+  "espresso-romano": 165,
+  canadiano: 195,
+  "espresso-macchiato": 175,
+  cortado: 200,
+  "piccolo-latte": 205,
+  "flat-white": 235,
+  cappuccino: 225,
+  "wet-dry-cappuccino": 230,
+  "caffe-latte": 235,
+  "latte-macchiato": 240,
+  gibraltar: 210,
+  breve: 250,
+  "caffe-mocha": 265,
+  "white-mocha": 275,
+  "espresso-con-panna": 190,
+  "vienna-coffee": 255,
+  marocchino: 220,
+  bicerin: 270,
+  "dirty-chai": 250,
+  "turkish-coffee": 220,
+  "arabic-qahwa": 230,
+  "indian-filter-coffee": 150,
+  "cafe-au-lait": 215,
+  "cafe-con-leche": 220,
+  "cafe-bombon": 225,
+  "ca-phe-sua-nong": 235,
+  "vietnamese-egg-coffee": 265,
+  "kopi-tubruk": 175,
+  "kopi-tarik": 195,
+  "kopi-gu-you": 220,
+  "cafe-de-olla": 215,
+  "cafe-touba": 210,
+  kaffeost: 250,
+  "yazdi-coffee": 230,
+  "double-double": 190,
+
+  // Cold & Iced (29)
+  "iced-coffee": 195,
+  "iced-americano": 210,
+  "iced-long-black": 215,
+  "cold-brew": 250,
+  "kyoto-style-cold-brew": 295,
+  "nitro-cold-brew": 290,
+  "flash-brew": 245,
+  "espresso-tonic": 265,
+  mazagran: 235,
+  "iced-romano": 210,
+  "iced-latte": 255,
+  "iced-cappuccino": 250,
+  "iced-flat-white": 260,
+  "iced-macchiato": 265,
+  "iced-mocha": 285,
+  "cold-brew-latte": 275,
+  "vietnamese-iced-coffee": 265,
+  "spanish-iced-latte": 275,
+  "dalgona-coffee": 245,
+  "coffee-milk": 210,
+  "greek-frappe": 255,
+  "freddo-espresso": 235,
+  "freddo-cappuccino": 260,
+  "caffe-shakerato": 245,
+  "ice-blended-coffee": 295,
+  affogato: 280,
+  eiskaffee: 310,
+  "kopi-alpukat": 330,
+  "coffee-smoothie": 315,
+
+  // Alcoholic 18+ (34)
+  "irish-coffee": 480,
+  "caffe-corretto": 420,
+  carajillo: 460,
+  barraquito: 490,
+  pharisaer: 470,
+  "rudesheimer-kaffee": 520,
+  kaisermelange: 510,
+  fiaker: 475,
+  "cafe-maria-theresia": 495,
+  "spanish-coffee-flamed": 540,
+  "mexican-coffee": 485,
+  "kentucky-coffee": 495,
+  "highland-gaelic-coffee": 510,
+  "cafe-royale": 515,
+  "cafe-brulot": 535,
+  "kafi-luz": 465,
+  "amaretto-coffee": 480,
+  "baileys-coffee": 495,
+  "nutty-irishman": 515,
+  "keoke-coffee": 500,
+  "cafe-com-cheirinho": 450,
+  "espresso-martini": 560,
+  "black-russian": 490,
+  "white-russian": 520,
+  "cold-brew-old-fashioned": 580,
+  "iced-carajillo": 495,
+  revolver: 575,
+  mudslide: 550,
+  bushwacker: 565,
+  "espresso-margarita": 560,
+  "coffee-negroni": 585,
+  "b-52": 470,
+  "mind-eraser": 510,
+  sicilian: 530,
+};
+
+export function getCoffeeBasePriceInr(slug: string): number {
+  return COFFEE_PRICE_INR_BY_SLUG[slug] ?? 185;
+}
+
+const RAW_COFFEES: readonly Omit<CoffeeEntry, "priceInr">[] = [
   // =========================================================================
   // CATEGORY 1: HOT & WARM COFFEES (48)
   // Sub-chapter: Pure Espresso & Black Extractions (15)
@@ -2644,3 +2768,8 @@ export const COFFEES: readonly CoffeeEntry[] = [
     customizable: ["Decaf espresso","Orange twist swap"],
   },
 ] as const;
+
+export const COFFEES: readonly CoffeeEntry[] = RAW_COFFEES.map((coffee) => ({
+  ...coffee,
+  priceInr: getCoffeeBasePriceInr(coffee.slug),
+}));

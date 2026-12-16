@@ -17,7 +17,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { COFFEES, type CoffeeEntry } from "@/data/coffees";
 import { useSupabaseUser } from "@/lib/auth";
 import { addToCart, type CartMilk } from "@/lib/cart";
-import { fetchSupabaseOrders, type SupabaseMockOrder } from "@/lib/orders";
+import { fetchSupabaseOrders, formatInr, type SupabaseMockOrder } from "@/lib/orders";
 
 function formatOrderTimestamp(iso: string): string {
   try {
@@ -214,7 +214,7 @@ export function OrdersWorkspace() {
 
                   <div className="flex items-center gap-3">
                     <span className="font-serif text-xl font-semibold tabular-nums text-fg">
-                      ${order.total_amount.toFixed(2)}
+                      {formatInr(order.total_amount)}
                     </span>
                     <Button
                       type="button"
@@ -253,7 +253,7 @@ export function OrdersWorkspace() {
                               {line.quantity} × {displayName}
                             </p>
                             <span className="shrink-0 text-xs font-semibold tabular-nums text-fg">
-                              ${line.lineTotal.toFixed(2)}
+                              {formatInr(line.lineTotal)}
                             </span>
                           </div>
                           <p className="mt-0.5 text-xs text-fg-muted">
