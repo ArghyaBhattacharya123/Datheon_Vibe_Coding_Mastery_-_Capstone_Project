@@ -783,3 +783,13 @@ Recapture the 3 Updated INR (₹) Screenshots in docs/screenshots/ for README.md
    - `docs/screenshots/cart-customizer-dark.png` (/cart in Dark Roast theme with 2x Espresso ₹280, 3x Large Oat Iced Coffee ₹855, expanded customizer showing (+₹40) & (+₹50), and ₹1,135 subtotal)
 2. Visually inspected all 3 screenshots and confirmed zero $ currency signs remain and all README image links resolve cleanly on disk.
 ```
+
+
+
+## Part 52 — Transient Network Retry & Friendly Barista Fallback (AiBaristaCard.tsx)
+
+```text
+Add Automatic 1-Retry + Friendly Fallback on Transient /api/barista Network Errors (AiBaristaCard.tsx):
+1. Extracted `postBaristaWithRetry()` in `components/menu/AiBaristaCard.tsx` to automatically wait 500ms and retry once when `fetch("/api/barista")` rejects with a transient network or abort error (`TypeError` / `AbortError`), without double-submitting non-network 4xx/429 responses.
+2. Replaced the technical fallback `"Could not reach /api/barista right now. Please try again in a moment."` with `"Emily stepped away from the espresso bar for a second, please try sending that again."` (maintaining em-dash-free UI copy).
+```

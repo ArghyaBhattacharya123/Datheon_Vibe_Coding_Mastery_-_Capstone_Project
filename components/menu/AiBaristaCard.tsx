@@ -42,6 +42,39 @@ const QUICK_REPLIES: readonly string[] = [
   "I already had a heavy latte, want something crisp",
 ];
 
+const FRIENDLY_BARISTA_NETWORK_ERROR =
+  "Emily stepped away from the espresso bar for a second, please try sending that again.";
+
+/**
+ * Posts a prompt payload to `/api/barista` and retries once after 500ms
+ * on transient network or abort drops before surfacing a friendly fallback.
+ */
+async function postBaristaWithRetry(requestBody: string): Promise<Response> {
+  const sendRequest = () =>
+    fetch("/api/barista", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: requestBody,
+    });
+
+  try {
+    return await sendRequest();
+  } catch (err) {
+    const isTransientDrop =
+      err instanceof TypeError ||
+      (err instanceof DOMException && err.name === "AbortError") ||
+      (err instanceof Error &&
+        (err.name === "AbortError" || err.name === "TypeError"));
+
+    if (!isTransientDrop) {
+      throw err;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return await sendRequest();
+  }
+}
+
 const INITIAL_GREETING: ChatMessage = {
   id: "barista-welcome",
   role: "assistant",
@@ -173,17 +206,15 @@ export function AiBaristaCard() {
     setSending(true);
 
     try {
-      const response = await fetch("/api/barista", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const response = await postBaristaWithRetry(
+        JSON.stringify({
           message: trimmed,
           history: previousUserHistory,
           excludeAllergens,
           includeAlcohol,
           confirmedLegalAge: includeAlcohol ? confirmedLegalAge : false,
         }),
-      });
+      );
 
       const payload = (await response.json()) as {
         reply?: string;
@@ -229,9 +260,7 @@ export function AiBaristaCard() {
 
       setMessages((prev) => [...prev, assistantMsg]);
     } catch {
-      setChatError(
-        "Could not reach /api/barista right now. Please try again in a moment.",
-      );
+      setChatError(FRIENDLY_BARISTA_NETWORK_ERROR);
     } finally {
       setSending(false);
     }
