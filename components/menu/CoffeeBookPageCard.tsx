@@ -10,6 +10,7 @@ import { CoffeeVisual } from "@/components/ui/CoffeeVisual";
 import { COFFEE_CHAPTERS, type CoffeeEntry } from "@/data/coffees";
 import { addToCart, decrementCartItem, useCart } from "@/lib/cart";
 import { insertBrewEntry } from "@/lib/journal";
+import { formatInr } from "@/lib/orders";
 
 interface CoffeeBookPageCardProps {
   coffee: CoffeeEntry;
@@ -198,13 +199,22 @@ export function CoffeeBookPageCard({
         </Chip>
       </div>
 
-      <div className="mt-3 shrink-0">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-fg-muted">
-          {coffee.subCategory}
-        </p>
-        <h3 className="mt-1 font-serif text-xl font-semibold leading-snug tracking-tight text-fg sm:text-[1.55rem]">
-          {coffee.name}
-        </h3>
+      <div className="mt-3 flex shrink-0 items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-fg-muted">
+            {coffee.subCategory}
+          </p>
+          <h3 className="mt-1 font-serif text-xl font-semibold leading-snug tracking-tight text-fg sm:text-[1.55rem]">
+            {coffee.name}
+          </h3>
+        </div>
+
+        <span
+          aria-label={`Base price ${formatInr(coffee.priceInr)}`}
+          className="shrink-0 text-right font-serif text-xl font-semibold tabular-nums leading-snug tracking-tight text-accent-text sm:text-2xl"
+        >
+          {formatInr(coffee.priceInr)}
+        </span>
       </div>
 
       <button

@@ -758,3 +758,15 @@ Switch All 111 Drink Prices & Modifiers to Individual Indian Rupee (₹) Market 
 3. Replaced all USD `$` UI displays and hardcoded `(+$0.65)` strings across `components/cart/CartWorkspace.tsx`, `components/order/OrderGateway.tsx`, `components/orders/OrdersWorkspace.tsx`, and `components/admin/AdminDashboardWorkspace.tsx` with `formatInr()` (`₹`, whole-rupee formatting without redundant `.00`).
 4. Authored `supabase/migrations/008_inr_drink_pricing.sql` (awaiting manual SQL Editor execution) updating `place_mock_order()` to compute canonical server-side INR totals from the 111-drink table (`+₹40` Large, `+₹50` Oat/Almond/Soy) while preserving all security, advisory lock, 10 orders/60m rate limit, and idempotency rules from `007`.
 ```
+
+
+
+## Part 50 — Display Drink Base Price (₹) on Coffee Book Card Front (CoffeeBookPageCard.tsx)
+
+```text
+Display Each Drink's Indian Rupee (₹) Base Price on the Coffee Book Card Front (CoffeeBookPageCard.tsx):
+1. Updated `components/menu/CoffeeBookPageCard.tsx` front header directly beneath the `PAGE XX` / category badge row into a balanced two-column row (`flex shrink-0 items-start justify-between gap-3`):
+   - Left (`min-w-0 flex-1`): sub-category eyebrow and `Fraunces` drink name wrapping cleanly without collision on 360px mobile or 1440px desktop.
+   - Right (`shrink-0 text-right`): drink base price rendered via `formatInr(coffee.priceInr)` (`Fraunces`, `tabular-nums`, theme token `text-accent-text`, zero hardcoded hex colors).
+2. Verified in headless Chrome across 360px and 1440px in Oat Milk and Dark Roast themes across Hot & Warm, Cold & Iced, and Alcoholic tabs with zero overlap, zero horizontal overflow, and zero console errors.
+```
