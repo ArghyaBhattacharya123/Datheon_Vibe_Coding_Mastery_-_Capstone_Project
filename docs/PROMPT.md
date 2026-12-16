@@ -770,3 +770,16 @@ Display Each Drink's Indian Rupee (₹) Base Price on the Coffee Book Card Front
    - Right (`shrink-0 text-right`): drink base price rendered via `formatInr(coffee.priceInr)` (`Fraunces`, `tabular-nums`, theme token `text-accent-text`, zero hardcoded hex colors).
 2. Verified in headless Chrome across 360px and 1440px in Oat Milk and Dark Roast themes across Hot & Warm, Cold & Iced, and Alcoholic tabs with zero overlap, zero horizontal overflow, and zero console errors.
 ```
+
+
+
+## Part 51 — Recapture Updated INR (₹) Screenshots for README
+
+```text
+Recapture the 3 Updated INR (₹) Screenshots in docs/screenshots/ for README.md:
+1. Captured high-DPI 1440px production screenshots directly from https://brewpath.vercel.app/ in headless Chrome:
+   - `docs/screenshots/explore-book-light.png` (Oat Milk theme showing Espresso ₹140 & Doppio ₹165)
+   - `docs/screenshots/explore-book-dark.png` (Dark Roast theme showing Espresso ₹140 & Doppio ₹165)
+   - `docs/screenshots/cart-customizer-dark.png` (/cart in Dark Roast theme with 2x Espresso ₹280, 3x Large Oat Iced Coffee ₹855, expanded customizer showing (+₹40) & (+₹50), and ₹1,135 subtotal)
+2. Visually inspected all 3 screenshots and confirmed zero $ currency signs remain and all README image links resolve cleanly on disk.
+```
