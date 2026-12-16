@@ -793,3 +793,13 @@ Add Automatic 1-Retry + Friendly Fallback on Transient /api/barista Network Erro
 1. Extracted `postBaristaWithRetry()` in `components/menu/AiBaristaCard.tsx` to automatically wait 500ms and retry once when `fetch("/api/barista")` rejects with a transient network or abort error (`TypeError` / `AbortError`), without double-submitting non-network 4xx/429 responses.
 2. Replaced the technical fallback `"Could not reach /api/barista right now. Please try again in a moment."` with `"Emily stepped away from the espresso bar for a second, please try sending that again."` (maintaining em-dash-free UI copy).
 ```
+
+
+
+## Part 53 — Future Scope (Brewpath 2.0 Ecosystem Roadmap) Added to README
+
+```text
+Add Complete "Future Scope (Brewpath 2.0 Ecosystem Roadmap)" Section to README.md:
+1. Appended `## Future Scope (Brewpath 2.0 Ecosystem Roadmap)` to `README.md` right after `## Capstone Roadmap`, clearly separating planned Brewpath 2.0 evolution from the shipped Brewpath v1.0 production capstone.
+2. Included an ASCII Brewpath 2.0 system architecture flow diagram, a 10-module Planned Functional Domains table, and an 8-phase implementation rollout table with zero em-dashes and verified Markdown formatting.
+```

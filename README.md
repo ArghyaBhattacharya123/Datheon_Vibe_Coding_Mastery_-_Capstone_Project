@@ -190,3 +190,67 @@ Full verification details (including **PASS**, **UNRESOLVED**, and **FREE-TIER L
 | **Task 2** | Supabase SSR Auth + `/auth/callback`, `proxy.ts` protection, `waitlist`, real-time `/journal` (`brew_entries` + strict RLS), and idempotent server-priced `/order` & `/cart` via `place_mock_order` | **Done** |
 | **Task 3** | Deterministic safety-first rules barista (`lib/barista-rules.ts`) + server-side `@google/genai` (`/api/barista`), atomic `consume_ai_quota`, `recommendations` persistence, CSP/headers & [Security Audit](docs/SECURITY_AUDIT.md) | **Done** |
 | **Task 4** | Live Vercel deployment ([brewpath.vercel.app](https://brewpath.vercel.app/)), Supabase production redirect allowlist, Single-Admin `/admin` console & live QA verification | **Done** |
+
+
+## Future Scope (Brewpath 2.0 Ecosystem Roadmap)
+
+While **Brewpath v1.0** is a complete, production-deployed AI Barista and coffee discovery capstone featuring simulated café ordering, **Brewpath 2.0** outlines the planned full-stack multi-café commerce, kitchen operations, communications, and business intelligence roadmap. Everything in this section describes future architecture and is not yet implemented in v1.0.
+
+### 1. System Architecture Flow (Brewpath 2.0 Vision)
+
+```text
++-----------------------------------------------------------------------------------+
+|                            CUSTOMER APPLICATION (Web / PWA)                       |
+|   Onboarding & OTP Auth  |  Dynamic Menu & Badges  |  Verified Reviews  |  Cart   |
++-----------------------------------------+-----------------------------------------+
+                                          |
+                                          v
++-----------------------------------------------------------------------------------+
+|                        BACKEND & DATABASE LAYER (Next.js + Postgres)              |
+|      Multi-Role RBAC & RLS  |  Idempotent Order State Machine  |  Pricing Engine  |
++----+--------------------+--------------------+--------------------+---------------+
+     |                    |                    |                    |
+     v                    v                    v                    v
++--------------+  +----------------+  +------------------+  +-----------------------+
+| KITCHEN OPS  |  | PAYMENT SVCS   |  | COMM ENGINE      |  | ADMIN CONSOLE         |
+| Live Queue   |  | Razorpay       |  | Transactional    |  | Catalogue & Badges    |
+| Prep ETAs    |  | HMAC Webhooks  |  | Email/SMS/WA     |  | Staff & Multi-Branch  |
+| Delay Alerts |  | Counter Cash   |  | Opt-In Campaigns |  | CRM & Mutation Audits |
++------+-------+  +--------+-------+  +--------+---------+  +-----------+-----------+
+       |                   |                   |                        |
+       +-------------------+-------------------+------------------------+
+                                               |
+                                               v
++-----------------------------------------------------------------------------------+
+|                     AUTOMATED ETL & ANALYTICS WAREHOUSE                           |
+|       Scheduled Extract, Clean & Deduplicate -> Star-Schema Marts -> Power BI     |
++-----------------------------------------------------------------------------------+
+```
+
+### 2. Planned Functional Domains (10 Core Modules)
+
+| # | Module | Planned Scope & Capabilities |
+| - | ------ | ---------------------------- |
+| 1 | **Customer Auth & Multi-Café Onboarding** | Email and phone OTP verification, guided first-login onboarding, branch or canteen selection, self-service password recovery, active session management, and multi-role RBAC. |
+| 2 | **Dynamic Catalogue & Automated Merchandising Badges** | Admin CRUD for drinks, categories, and per-branch pricing; real-time stock availability toggles; seasonal menus; and rule-based badges (`New Arrival` by publication window, `Bestseller` by rolling sales volume, `Top Rated` above a minimum review threshold). |
+| 3 | **Verified-Purchase Reviews & Ratings** | 5-star ratings, aggregated drink averages, written reviews restricted strictly to verified delivered order items, edit and moderation controls, and automatic rating recalculation. |
+| 4 | **Real Payments & Order Lifecycle** | Razorpay checkout with server-side HMAC webhook verification, cash-at-counter workflow separating order placement from payment collection, counter audio alerts, digital receipts, refund/cancellation handling, and payment reconciliation. |
+| 5 | **Canteen / Kitchen Operations Dashboard** | Dedicated staff queue to accept or reject incoming orders, live prep ETA controls, and real-time status progression (`Order Received` -> `Confirmed` -> `Preparing` -> `Delayed` -> `Ready` -> `Completed` / `Cancelled`) synced directly to customers alongside delay alerts. |
+| 6 | **Transactional & Consent-Based Communications** | Automated Email, SMS, and WhatsApp order/pickup notifications separated cleanly from opt-in promotional campaigns, discount announcements, granular unsubscribe controls, and auditable communication history logs. |
+| 7 | **Promotions, Coupons & Loyalty Rewards** | Configurable discount and coupon code engine, branch/category eligibility checks, usage limits, and customer loyalty reward point accrual and redemption at checkout. |
+| 8 | **Expanded Admin, Staff, Inventory & Multi-Branch Operations** | Dedicated Kitchen Staff, Branch Manager, and Super Admin roles; multi-branch café configuration; ingredient-level inventory tracking with low-stock alerts; and immutable mutation audit trails across administrative actions. |
+| 9 | **Automated ETL & Power BI Business Intelligence** | Scheduled extraction, cleaning, deduplication, and star-schema loading of raw transactional tables into an analytics warehouse feeding Power BI dashboards covering revenue, drink profitability, category mix, peak hours, prep delays, refund rates, and 30-day retention. |
+| 10 | **Continuous Security, Privacy & Observability** | Cookie consent management, privacy and data-retention policies, automated backup and recovery drills, uptime and payment-failure alerting, and ongoing automated plus external penetration testing. |
+
+### 3. 8-Phase Implementation Roadmap
+
+| Phase | Milestone | Primary Deliverables |
+| ----- | --------- | -------------------- |
+| **Phase 1** | Auth, OTP & User Management | Phone/Email OTP verification, first-login onboarding, branch preference binding, password recovery, session revocation, and multi-role RBAC schema. |
+| **Phase 2** | Dynamic Catalogue & Merchandising Rules | Database-backed catalogue/branch pricing CRUD, stock toggles, seasonal schedules, and scheduled `New Arrival`, `Bestseller`, and `Top Rated` badge computation. |
+| **Phase 3** | Real Payments & Order Reconciliation | Razorpay order creation, server-side HMAC webhook handler, cash-at-counter state separation, digital receipts, and refund/reconciliation ledgers. |
+| **Phase 4** | Kitchen Ops & Live Order Tracking | Staff order acceptance/rejection console, counter audio notifications, live prep ETA updates, status state machine, and Supabase Realtime customer sync. |
+| **Phase 5** | Verified Reviews & Communications | Post-delivery verified-purchase review gating, moderation tools, transactional Email/SMS/WhatsApp triggers, and consent-managed promotional messaging. |
+| **Phase 6** | Promotions & Loyalty Rewards Engine | Server-validated coupon codes, rule-based promotional discounts, and points ledger for earning and redeeming loyalty rewards. |
+| **Phase 7** | Automated ETL & Power BI Analytics | Scheduled incremental ETL pipelines, cleansed star-schema fact/dimension tables, and Power BI KPI dashboards (revenue, margin, delays, refunds, retention). |
+| **Phase 8** | Inventory, Multi-Branch & Advanced Operations | Multi-branch tenant isolation, ingredient depletion & low-stock alerts, full admin mutation audit logs, backup drills, and continuous security/pen-test monitoring. |
