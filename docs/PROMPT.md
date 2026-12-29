@@ -803,3 +803,13 @@ Add Complete "Future Scope (Brewpath 2.0 Ecosystem Roadmap)" Section to README.m
 1. Appended `## Future Scope (Brewpath 2.0 Ecosystem Roadmap)` to `README.md` right after `## Capstone Roadmap`, clearly separating planned Brewpath 2.0 evolution from the shipped Brewpath v1.0 production capstone.
 2. Included an ASCII Brewpath 2.0 system architecture flow diagram, a 10-module Planned Functional Domains table, and an 8-phase implementation rollout table with zero em-dashes and verified Markdown formatting.
 ```
+
+
+
+## Part 54 — Free GitHub Actions Keep-Alive Workflow for Supabase
+
+```text
+Add a Free GitHub Actions Keep-Alive Workflow for Supabase (.github/workflows/supabase-keep-alive.yml):
+1. Created `.github/workflows/supabase-keep-alive.yml` triggered every 3 days (`0 6 */3 * *`) plus manual `workflow_dispatch`.
+2. Uses `curl -f -sS` with `secrets.SUPABASE_URL` and `secrets.SUPABASE_ANON_KEY` (zero hardcoded URLs or keys) to ping both `${SUPABASE_URL}/rest/v1/` and a lightweight RLS-safe Postgres query (`${SUPABASE_URL}/rest/v1/brew_entries?select=id&limit=1`) so Supabase registers active DB traffic and fails visibly if unreachable.
+```
