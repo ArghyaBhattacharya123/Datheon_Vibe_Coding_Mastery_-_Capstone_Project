@@ -813,3 +813,14 @@ Add a Free GitHub Actions Keep-Alive Workflow for Supabase (.github/workflows/su
 1. Created `.github/workflows/supabase-keep-alive.yml` triggered every 3 days (`0 6 */3 * *`) plus manual `workflow_dispatch`.
 2. Uses `curl -f -sS` with `secrets.SUPABASE_URL` and `secrets.SUPABASE_ANON_KEY` (zero hardcoded URLs or keys) to ping both `${SUPABASE_URL}/rest/v1/` and a lightweight RLS-safe Postgres query (`${SUPABASE_URL}/rest/v1/brew_entries?select=id&limit=1`) so Supabase registers active DB traffic and fails visibly if unreachable.
 ```
+
+
+
+## Part 55 — Keep .env.example Local-Only (Remove from GitHub Tracking)
+
+```text
+Remove .env.example from GitHub without deleting it locally:
+1. Removed `!.env.example` from `.gitignore` so `.env*` ignores all `.env*` files including `.env.example`.
+2. Ran `git rm --cached .env.example` so `.env.example` stays intact on local disk while being removed from Git tracking / GitHub `HEAD`.
+3. Updated `docs/SECURITY_AUDIT.md` (`git ls-files .env*` lists 0 tracked files) and pushed to `main`.
+```
